@@ -1,0 +1,322 @@
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ProcedimentosList } from "@/components/ProcedimentosList";
+import { AgendamentoForm } from "@/components/AgendamentoForm";
+import { MeusAgendamentos } from "@/components/MeusAgendamentos";
+import { AuthForm } from "@/components/AuthForm";
+import { AdminProfissionais } from "@/components/AdminProfissionais";
+import { AdminProcedimentos } from "@/components/AdminProcedimentos";
+import { AdminCalendario } from "@/components/AdminCalendario";
+import { AdminDashboard } from "@/components/AdminDashboard";
+import { AdminDescontos } from "@/components/AdminDescontos";
+import { PerfilPage } from "@/components/PerfilPage";
+import { useAuth } from "@/hooks/useAuth";
+import { useUserRole } from "@/hooks/useUserRole";
+import { useProfileComplete } from "@/hooks/useProfileComplete";
+import { Button } from "@/components/ui/button";
+import { ClipboardList, CalendarDays, LogOut, Sun, Moon, Shield, UserCircle, Stethoscope, Calendar, HelpCircle, LayoutDashboard, Tag } from "lucide-react";
+import { TutorialModal } from "@/components/TutorialModal";
+import { AdminTutorialModal } from "@/components/AdminTutorialModal";
+import { motion } from "framer-motion";
+import { useTheme } from "next-themes";
+import { useIsMobile } from "@/hooks/use-mobile";
+
+const Index = () => {
+  const { user, loading, signOut } = useAuth();
+  const { isAdmin } = useUserRole();
+  const { isComplete, loading: profileLoading } = useProfileComplete();
+  const navigate = useNavigate();
+  const isMobile = useIsMobile();
+  const isDesktopAdmin = !isMobile && isAdmin;
+  const [activeTab, setActiveTab] = useState("procedimentos");
+  const [showTutorial, setShowTutorial] = useState(() => !localStorage.getItem("instituto-maio-tutorial-visto"));
+  const [showAdminTutorial, setShowAdminTutorial] = useState(false);
+  const adminTutorialTriggered = React.useRef(false);
+  const [adminSubTab, setAdminSubTab] = useState("dashboard");
+
+  const handleTabChange = (value: string) => {
+    setActiveTab(value);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    history.pushState({ tab: value }, "");
+  };
+
+  // Listen for browser back button to restore previous tab
+  useEffect(() => {
+    history.replaceState({ tab: activeTab }, "");
+
+    const handlePopState = (event: PopStateEvent) => {
+      if (event.state?.tab) {
+        setActiveTab(event.state.tab);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [selectedProcedimento, setSelectedProcedimento] = useState<{ id: number; nome: string; tipoAgendamento?: string } | null>(null);
+  const { theme, setTheme } = useTheme();
+
+  useEffect(() => {
+    if (!loading && !profileLoading && user && !isComplete) {
+      navigate("/completar-cadastro", { replace: true });
+    }
+  }, [user, loading, profileLoading, isComplete, navigate]);
+
+  // Auto-open admin tutorial on first admin tab visit
+  useEffect(() => {
+    if (activeTab === "admin" && isAdmin && !adminTutorialTriggered.current && !localStorage.getItem("instituto-maio-admin-tutorial-visto")) {
+      adminTutorialTriggered.current = true;
+      setShowAdminTutorial(true);
+    }
+  }, [activeTab, isAdmin]);
+
+  const handleAgendar = (id: number, nome: string, tipoAgendamento?: string) => {
+    if (!user) {
+      setSelectedProcedimento({ id, nome, tipoAgendamento });
+      setActiveTab("agendamentos");
+      return;
+    }
+    setSelectedProcedimento({ id, nome, tipoAgendamento });
+    setActiveTab("agendamentos");
+  };
+
+  const isAdminTab = activeTab === "admin";
+  const containerClass = isAdminTab && isDesktopAdmin ? "max-w-7xl" : "max-w-2xl";
+
+  const adminSidebarItems = [
+    { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { key: "profissionais", label: "Profissionais", icon: UserCircle },
+    { key: "procedimentos", label: "Procedimentos", icon: Stethoscope },
+    { key: "calendario", label: "Calendário", icon: Calendar },
+    { key: "descontos", label: "Descontos", icon: Tag },
+  ];
+
+  return (
+    <div className="min-h-screen bg-background relative">
+      {/* Header */}
+      <header className="sticky top-0 z-50 bg-card/90 backdrop-blur-2xl shadow-soft relative">
+        <div className={`container ${containerClass} mx-auto px-4 py-3.5 flex items-center justify-between`}>
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl gradient-gold flex items-center justify-center shadow-gold">
+              <span className="text-primary-foreground font-display font-bold text-sm tracking-wide">Vz</span>
+            </div>
+            <div>
+              <h1 className="text-lg font-display font-bold text-foreground leading-none tracking-wide">
+                Vizi
+              </h1>
+              <p className="text-[9px] font-body uppercase tracking-[0.25em] text-muted-foreground mt-0.5">
+                Agendamento inteligente
+              </p>
+            </div>
+          </div>
+
+          {/* Desktop nav removed — bottom bar used on all sizes */}
+
+          <div className="flex items-center gap-1">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setShowTutorial(true)}
+              className="h-8 w-8 rounded-full"
+            >
+              <HelpCircle className="w-4 h-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              className="h-8 w-8 rounded-full"
+            >
+              {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </Button>
+            {user && (
+              <Button variant="ghost" size="icon" onClick={signOut} className="h-8 w-8 rounded-full">
+                <LogOut className="w-4 h-4" />
+              </Button>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Main content */}
+      <main className={`container ${containerClass} mx-auto px-4 py-6 pb-24 relative z-10`}>
+        <Tabs value={activeTab} onValueChange={handleTabChange}>
+          {/* Bottom tab bar — hidden on md+ when admin */}
+          <TabsList className="fixed bottom-0 left-1/2 -translate-x-1/2 z-50 h-[4.5rem] rounded-none md:rounded-2xl md:bottom-4 md:shadow-elevated md:max-w-md w-full bg-card/90 backdrop-blur-2xl shadow-elevated flex justify-center gap-1.5 px-3 pb-1">
+            <TabsTrigger
+              value="procedimentos"
+              className="flex-1 flex flex-col items-center gap-1 h-14 data-[state=active]:gradient-gold-subtle data-[state=active]:text-primary data-[state=active]:shadow-soft rounded-2xl transition-all duration-400"
+            >
+              <ClipboardList className="w-5 h-5" />
+              <span className="text-[9px] font-body tracking-[0.15em] uppercase font-medium">Procedimentos</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="agendamentos"
+              className="flex-1 flex flex-col items-center gap-1 h-14 data-[state=active]:gradient-gold-subtle data-[state=active]:text-primary data-[state=active]:shadow-soft rounded-2xl transition-all duration-400"
+            >
+              <CalendarDays className="w-5 h-5" />
+              <span className="text-[9px] font-body tracking-[0.15em] uppercase font-medium">Agendamentos</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="perfil"
+              className="flex-1 flex flex-col items-center gap-1 h-14 data-[state=active]:gradient-gold-subtle data-[state=active]:text-primary data-[state=active]:shadow-soft rounded-2xl transition-all duration-400"
+            >
+              <UserCircle className="w-5 h-5" />
+              <span className="text-[9px] font-body tracking-[0.15em] uppercase font-medium">Perfil</span>
+            </TabsTrigger>
+            {isAdmin && (
+              <TabsTrigger
+                value="admin"
+                className="flex-1 flex flex-col items-center gap-1 h-14 data-[state=active]:gradient-gold-subtle data-[state=active]:text-primary data-[state=active]:shadow-soft rounded-2xl transition-all duration-400"
+              >
+                <Shield className="w-5 h-5" />
+                <span className="text-[9px] font-body tracking-[0.15em] uppercase font-medium">Admin</span>
+              </TabsTrigger>
+            )}
+          </TabsList>
+
+          <TabsContent value="procedimentos">
+            <ProcedimentosList onAgendar={handleAgendar} />
+          </TabsContent>
+
+          <TabsContent value="agendamentos">
+            {loading ? (
+              <div className="flex justify-center py-16">
+                <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+              </div>
+            ) : !user ? (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="py-8"
+              >
+                <p className="text-center text-muted-foreground font-body mb-6">
+                  Faça login para acessar seus agendamentos
+                </p>
+                <AuthForm />
+              </motion.div>
+            ) : (
+              <div className="space-y-8">
+                <AgendamentoForm preSelectedProcedimento={selectedProcedimento} />
+                <div>
+                  <h3 className="text-xl font-display font-semibold text-foreground mb-4 tracking-wide">
+                    Meus Agendamentos
+                  </h3>
+                  <MeusAgendamentos />
+                </div>
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="perfil">
+            {!user ? (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="py-8">
+                <p className="text-center text-muted-foreground font-body mb-6">
+                  Faça login para acessar seu perfil
+                </p>
+                <AuthForm />
+              </motion.div>
+            ) : (
+              <PerfilPage />
+            )}
+          </TabsContent>
+
+          {isAdmin && (
+            <TabsContent value="admin">
+              {/* Desktop: sidebar + content layout */}
+              {isDesktopAdmin ? (
+                <div className="flex gap-6">
+                  {/* Sidebar */}
+                  <aside className="w-56 shrink-0">
+                    <nav className="sticky top-20 space-y-1">
+                      {adminSidebarItems.map((item) => (
+                        <button
+                          key={item.key}
+                          onClick={() => setAdminSubTab(item.key)}
+                          className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-body transition-all ${
+                            adminSubTab === item.key
+                              ? "bg-primary/10 text-primary font-medium shadow-soft"
+                              : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                          }`}
+                        >
+                          <item.icon className="w-4 h-4" />
+                          {item.label}
+                        </button>
+                      ))}
+                      <div className="pt-2">
+                        <button
+                          onClick={() => setShowAdminTutorial(true)}
+                          className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-body text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-all"
+                        >
+                          <HelpCircle className="w-4 h-4" />
+                          Ajuda
+                        </button>
+                      </div>
+                    </nav>
+                  </aside>
+
+                  {/* Content */}
+                  <div className="flex-1 min-w-0">
+                    {adminSubTab === "dashboard" && <AdminDashboard onNavigate={setAdminSubTab} />}
+                    {adminSubTab === "profissionais" && <AdminProfissionais />}
+                    {adminSubTab === "procedimentos" && <AdminProcedimentos />}
+                    {adminSubTab === "calendario" && <AdminCalendario />}
+                    {adminSubTab === "descontos" && <AdminDescontos />}
+                  </div>
+                </div>
+              ) : (
+                /* Mobile: all 5 tabs including Dashboard + Descontos */
+                <>
+                  <Tabs defaultValue="dashboard" className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className="overflow-x-auto flex-1">
+                        <TabsList className="w-max justify-start bg-muted/50 p-1 h-auto">
+                          <TabsTrigger value="dashboard" className="text-xs gap-1.5 data-[state=active]:bg-card">
+                            <LayoutDashboard className="w-3.5 h-3.5" /> Dashboard
+                          </TabsTrigger>
+                          <TabsTrigger value="profissionais" className="text-xs gap-1.5 data-[state=active]:bg-card">
+                            <UserCircle className="w-3.5 h-3.5" /> Profissionais
+                          </TabsTrigger>
+                          <TabsTrigger value="procedimentos" className="text-xs gap-1.5 data-[state=active]:bg-card">
+                            <Stethoscope className="w-3.5 h-3.5" /> Procedimentos
+                          </TabsTrigger>
+                          <TabsTrigger value="calendario" className="text-xs gap-1.5 data-[state=active]:bg-card">
+                            <Calendar className="w-3.5 h-3.5" /> Calendário
+                          </TabsTrigger>
+                          <TabsTrigger value="descontos" className="text-xs gap-1.5 data-[state=active]:bg-card">
+                            <Tag className="w-3.5 h-3.5" /> Descontos
+                          </TabsTrigger>
+                        </TabsList>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => setShowAdminTutorial(true)}
+                        className="h-8 w-8 rounded-full shrink-0 ml-2"
+                      >
+                        <HelpCircle className="w-4 h-4" />
+                      </Button>
+                    </div>
+                    <TabsContent value="dashboard"><AdminDashboard onNavigate={() => {}} /></TabsContent>
+                    <TabsContent value="profissionais"><AdminProfissionais /></TabsContent>
+                    <TabsContent value="procedimentos"><AdminProcedimentos /></TabsContent>
+                    <TabsContent value="calendario"><AdminCalendario /></TabsContent>
+                    <TabsContent value="descontos"><AdminDescontos /></TabsContent>
+                  </Tabs>
+                </>
+              )}
+            </TabsContent>
+          )}
+        </Tabs>
+      </main>
+      <TutorialModal open={showTutorial} onOpenChange={setShowTutorial} />
+      <AdminTutorialModal open={showAdminTutorial} onOpenChange={setShowAdminTutorial} />
+    </div>
+  );
+};
+
+export default Index;
+
+

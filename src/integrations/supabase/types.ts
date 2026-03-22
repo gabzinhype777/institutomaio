@@ -1,0 +1,586 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.1"
+  }
+  public: {
+    Tables: {
+      agendamentos: {
+        Row: {
+          cpf: string | null
+          created_at: string | null
+          data_horario: string
+          data_horario_fim: string | null
+          id: string
+          motivo_cancelamento: string | null
+          observacoes: string | null
+          presenca_confirmada_em: string | null
+          procedimento_id: number
+          profissional_id: string | null
+          registrado_clairis: boolean
+          status: string
+          user_id: string
+        }
+        Insert: {
+          cpf?: string | null
+          created_at?: string | null
+          data_horario: string
+          data_horario_fim?: string | null
+          id?: string
+          motivo_cancelamento?: string | null
+          observacoes?: string | null
+          presenca_confirmada_em?: string | null
+          procedimento_id: number
+          profissional_id?: string | null
+          registrado_clairis?: boolean
+          status?: string
+          user_id: string
+        }
+        Update: {
+          cpf?: string | null
+          created_at?: string | null
+          data_horario?: string
+          data_horario_fim?: string | null
+          id?: string
+          motivo_cancelamento?: string | null
+          observacoes?: string | null
+          presenca_confirmada_em?: string | null
+          procedimento_id?: number
+          profissional_id?: string | null
+          registrado_clairis?: boolean
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agendamentos_procedimento_id_fkey"
+            columns: ["procedimento_id"]
+            isOneToOne: false
+            referencedRelation: "procedimentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agendamentos_profissional_id_fkey"
+            columns: ["profissional_id"]
+            isOneToOne: false
+            referencedRelation: "profissionais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agendamentos_user_id_profiles_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agendamentos_user_id_profiles_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "view_atendimento_bot"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      descontos_paciente: {
+        Row: {
+          ativo: boolean
+          created_at: string | null
+          criado_por: string | null
+          id: string
+          motivo: string | null
+          tipo: string
+          user_id: string
+          validade: string | null
+          valor: number
+        }
+        Insert: {
+          ativo?: boolean
+          created_at?: string | null
+          criado_por?: string | null
+          id?: string
+          motivo?: string | null
+          tipo?: string
+          user_id: string
+          validade?: string | null
+          valor: number
+        }
+        Update: {
+          ativo?: boolean
+          created_at?: string | null
+          criado_por?: string | null
+          id?: string
+          motivo?: string | null
+          tipo?: string
+          user_id?: string
+          validade?: string | null
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "descontos_paciente_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "descontos_paciente_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "view_atendimento_bot"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "descontos_paciente_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "descontos_paciente_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "view_atendimento_bot"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      excecoes_profissional: {
+        Row: {
+          created_at: string | null
+          data: string
+          descricao: string | null
+          id: string
+          profissional_id: string
+          tipo: string
+        }
+        Insert: {
+          created_at?: string | null
+          data: string
+          descricao?: string | null
+          id?: string
+          profissional_id: string
+          tipo?: string
+        }
+        Update: {
+          created_at?: string | null
+          data?: string
+          descricao?: string | null
+          id?: string
+          profissional_id?: string
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "excecoes_profissional_profissional_id_fkey"
+            columns: ["profissional_id"]
+            isOneToOne: false
+            referencedRelation: "profissionais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      horarios_profissional: {
+        Row: {
+          created_at: string | null
+          dia_semana: number
+          hora_fim: string
+          hora_inicio: string
+          id: string
+          profissional_id: string
+          tipo: string
+        }
+        Insert: {
+          created_at?: string | null
+          dia_semana: number
+          hora_fim: string
+          hora_inicio: string
+          id?: string
+          profissional_id: string
+          tipo?: string
+        }
+        Update: {
+          created_at?: string | null
+          dia_semana?: number
+          hora_fim?: string
+          hora_inicio?: string
+          id?: string
+          profissional_id?: string
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "horarios_profissional_profissional_id_fkey"
+            columns: ["profissional_id"]
+            isOneToOne: false
+            referencedRelation: "profissionais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      procedimentos: {
+        Row: {
+          ativo: boolean
+          created_at: string | null
+          descricao: string | null
+          duracao_minutos: number
+          especialidade: string
+          id: number
+          nome_popular: string | null
+          preco: number
+          procedimento: string
+        }
+        Insert: {
+          ativo?: boolean
+          created_at?: string | null
+          descricao?: string | null
+          duracao_minutos?: number
+          especialidade: string
+          id?: number
+          nome_popular?: string | null
+          preco: number
+          procedimento: string
+        }
+        Update: {
+          ativo?: boolean
+          created_at?: string | null
+          descricao?: string | null
+          duracao_minutos?: number
+          especialidade?: string
+          id?: number
+          nome_popular?: string | null
+          preco?: number
+          procedimento?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          accepts_email: boolean | null
+          accepts_whatsapp: boolean | null
+          birth_date: string | null
+          cpf: string | null
+          created_at: string | null
+          email: string | null
+          full_name: string | null
+          gender: string | null
+          id: string
+          phone: string | null
+          role: string | null
+        }
+        Insert: {
+          accepts_email?: boolean | null
+          accepts_whatsapp?: boolean | null
+          birth_date?: string | null
+          cpf?: string | null
+          created_at?: string | null
+          email?: string | null
+          full_name?: string | null
+          gender?: string | null
+          id: string
+          phone?: string | null
+          role?: string | null
+        }
+        Update: {
+          accepts_email?: boolean | null
+          accepts_whatsapp?: boolean | null
+          birth_date?: string | null
+          cpf?: string | null
+          created_at?: string | null
+          email?: string | null
+          full_name?: string | null
+          gender?: string | null
+          id?: string
+          phone?: string | null
+          role?: string | null
+        }
+        Relationships: []
+      }
+      profissionais: {
+        Row: {
+          ativo: boolean
+          created_at: string | null
+          especialidade: string
+          id: string
+          nome: string
+        }
+        Insert: {
+          ativo?: boolean
+          created_at?: string | null
+          especialidade: string
+          id?: string
+          nome: string
+        }
+        Update: {
+          ativo?: boolean
+          created_at?: string | null
+          especialidade?: string
+          id?: string
+          nome?: string
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      view_atendimento_bot: {
+        Row: {
+          cpf: string | null
+          full_name: string | null
+          id: string | null
+          phone: string | null
+        }
+        Insert: {
+          cpf?: string | null
+          full_name?: string | null
+          id?: string | null
+          phone?: string | null
+        }
+        Update: {
+          cpf?: string | null
+          full_name?: string | null
+          id?: string | null
+          phone?: string | null
+        }
+        Relationships: []
+      }
+    }
+    Functions: {
+      admin_cadastrar_paciente: {
+        Args: {
+          _birth_date?: string
+          _cpf: string
+          _full_name: string
+          _gender?: string
+          _phone: string
+        }
+        Returns: string
+      }
+      agendar_consulta: {
+        Args: {
+          _data_horario: string
+          _observacoes?: string
+          _procedimento_id: number
+          _profissional_id: string
+          _user_id: string
+        }
+        Returns: string
+      }
+      buscar_agendamento_completo: {
+        Args: { p_cpf: string }
+        Returns: {
+          cpf: string | null
+          created_at: string | null
+          data_horario: string
+          data_horario_fim: string | null
+          id: string
+          motivo_cancelamento: string | null
+          observacoes: string | null
+          presenca_confirmada_em: string | null
+          procedimento_id: number
+          profissional_id: string | null
+          registrado_clairis: boolean
+          status: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "agendamentos"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      buscar_paciente_por_cpf: {
+        Args: { _cpf: string }
+        Returns: {
+          full_name: string
+          id: string
+          phone: string
+        }[]
+      }
+      check_horario_disponivel: {
+        Args: {
+          _data_horario: string
+          _duracao_minutos: number
+          _profissional_id: string
+        }
+        Returns: boolean
+      }
+      contar_atendimentos_com_profissional: {
+        Args: { _profissional_id: string; _user_id: string }
+        Returns: number
+      }
+      get_dias_trabalho: {
+        Args: { _profissional_id: string }
+        Returns: number[]
+      }
+      get_horarios_disponiveis: {
+        Args: {
+          _data: string
+          _duracao_minutos: number
+          _profissional_id: string
+        }
+        Returns: {
+          horario: string
+        }[]
+      }
+      get_horarios_ocupados: {
+        Args: { _data: string; _profissional_id: string }
+        Returns: {
+          fim: string
+          inicio: string
+        }[]
+      }
+      get_profissional_preferido: {
+        Args: { _especialidade: string; _user_id: string }
+        Returns: {
+          profissional_id: string
+          profissional_nome: string
+          total_atendimentos: number
+        }[]
+      }
+      get_user_role: { Args: { _user_id: string }; Returns: string }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const
+
+
