@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       agendamentos: {
         Row: {
+          clinic_id: string | null
           cpf: string | null
           created_at: string | null
           data_horario: string
@@ -31,6 +32,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          clinic_id?: string | null
           cpf?: string | null
           created_at?: string | null
           data_horario: string
@@ -46,6 +48,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          clinic_id?: string | null
           cpf?: string | null
           created_at?: string | null
           data_horario?: string
@@ -61,6 +64,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "agendamentos_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "agendamentos_procedimento_id_fkey"
             columns: ["procedimento_id"]
@@ -91,9 +101,64 @@ export type Database = {
           },
         ]
       }
+      clinics: {
+        Row: {
+          active: boolean
+          address: string | null
+          city: string | null
+          created_at: string | null
+          id: string
+          logo_url: string | null
+          name: string
+          owner_id: string | null
+          phone: string | null
+          plan: string
+          primary_color: string | null
+          slug: string
+          specialty: string | null
+          state: string | null
+          trial_ends_at: string | null
+        }
+        Insert: {
+          active?: boolean
+          address?: string | null
+          city?: string | null
+          created_at?: string | null
+          id?: string
+          logo_url?: string | null
+          name: string
+          owner_id?: string | null
+          phone?: string | null
+          plan?: string
+          primary_color?: string | null
+          slug: string
+          specialty?: string | null
+          state?: string | null
+          trial_ends_at?: string | null
+        }
+        Update: {
+          active?: boolean
+          address?: string | null
+          city?: string | null
+          created_at?: string | null
+          id?: string
+          logo_url?: string | null
+          name?: string
+          owner_id?: string | null
+          phone?: string | null
+          plan?: string
+          primary_color?: string | null
+          slug?: string
+          specialty?: string | null
+          state?: string | null
+          trial_ends_at?: string | null
+        }
+        Relationships: []
+      }
       descontos_paciente: {
         Row: {
           ativo: boolean
+          clinic_id: string | null
           created_at: string | null
           criado_por: string | null
           id: string
@@ -105,6 +170,7 @@ export type Database = {
         }
         Insert: {
           ativo?: boolean
+          clinic_id?: string | null
           created_at?: string | null
           criado_por?: string | null
           id?: string
@@ -116,6 +182,7 @@ export type Database = {
         }
         Update: {
           ativo?: boolean
+          clinic_id?: string | null
           created_at?: string | null
           criado_por?: string | null
           id?: string
@@ -126,6 +193,13 @@ export type Database = {
           valor?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "descontos_paciente_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "descontos_paciente_criado_por_fkey"
             columns: ["criado_por"]
@@ -158,6 +232,7 @@ export type Database = {
       }
       excecoes_profissional: {
         Row: {
+          clinic_id: string | null
           created_at: string | null
           data: string
           descricao: string | null
@@ -166,6 +241,7 @@ export type Database = {
           tipo: string
         }
         Insert: {
+          clinic_id?: string | null
           created_at?: string | null
           data: string
           descricao?: string | null
@@ -174,6 +250,7 @@ export type Database = {
           tipo?: string
         }
         Update: {
+          clinic_id?: string | null
           created_at?: string | null
           data?: string
           descricao?: string | null
@@ -182,6 +259,13 @@ export type Database = {
           tipo?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "excecoes_profissional_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "excecoes_profissional_profissional_id_fkey"
             columns: ["profissional_id"]
@@ -193,6 +277,7 @@ export type Database = {
       }
       horarios_profissional: {
         Row: {
+          clinic_id: string | null
           created_at: string | null
           dia_semana: number
           hora_fim: string
@@ -202,6 +287,7 @@ export type Database = {
           tipo: string
         }
         Insert: {
+          clinic_id?: string | null
           created_at?: string | null
           dia_semana: number
           hora_fim: string
@@ -211,6 +297,7 @@ export type Database = {
           tipo?: string
         }
         Update: {
+          clinic_id?: string | null
           created_at?: string | null
           dia_semana?: number
           hora_fim?: string
@@ -220,6 +307,13 @@ export type Database = {
           tipo?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "horarios_profissional_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "horarios_profissional_profissional_id_fkey"
             columns: ["profissional_id"]
@@ -232,6 +326,7 @@ export type Database = {
       procedimentos: {
         Row: {
           ativo: boolean
+          clinic_id: string | null
           created_at: string | null
           descricao: string | null
           duracao_minutos: number
@@ -240,9 +335,11 @@ export type Database = {
           nome_popular: string | null
           preco: number
           procedimento: string
+          tipo_agendamento: string
         }
         Insert: {
           ativo?: boolean
+          clinic_id?: string | null
           created_at?: string | null
           descricao?: string | null
           duracao_minutos?: number
@@ -251,9 +348,11 @@ export type Database = {
           nome_popular?: string | null
           preco: number
           procedimento: string
+          tipo_agendamento?: string
         }
         Update: {
           ativo?: boolean
+          clinic_id?: string | null
           created_at?: string | null
           descricao?: string | null
           duracao_minutos?: number
@@ -262,14 +361,24 @@ export type Database = {
           nome_popular?: string | null
           preco?: number
           procedimento?: string
+          tipo_agendamento?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "procedimentos_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
           accepts_email: boolean | null
           accepts_whatsapp: boolean | null
           birth_date: string | null
+          clinic_id: string | null
           cpf: string | null
           created_at: string | null
           email: string | null
@@ -283,6 +392,7 @@ export type Database = {
           accepts_email?: boolean | null
           accepts_whatsapp?: boolean | null
           birth_date?: string | null
+          clinic_id?: string | null
           cpf?: string | null
           created_at?: string | null
           email?: string | null
@@ -296,6 +406,7 @@ export type Database = {
           accepts_email?: boolean | null
           accepts_whatsapp?: boolean | null
           birth_date?: string | null
+          clinic_id?: string | null
           cpf?: string | null
           created_at?: string | null
           email?: string | null
@@ -305,11 +416,20 @@ export type Database = {
           phone?: string | null
           role?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profissionais: {
         Row: {
           ativo: boolean
+          clinic_id: string | null
           created_at: string | null
           especialidade: string
           id: string
@@ -317,6 +437,7 @@ export type Database = {
         }
         Insert: {
           ativo?: boolean
+          clinic_id?: string | null
           created_at?: string | null
           especialidade: string
           id?: string
@@ -324,12 +445,21 @@ export type Database = {
         }
         Update: {
           ativo?: boolean
+          clinic_id?: string | null
           created_at?: string | null
           especialidade?: string
           id?: string
           nome?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profissionais_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
@@ -379,6 +509,7 @@ export type Database = {
       buscar_agendamento_completo: {
         Args: { p_cpf: string }
         Returns: {
+          clinic_id: string | null
           cpf: string | null
           created_at: string | null
           data_horario: string
@@ -582,5 +713,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-
-
