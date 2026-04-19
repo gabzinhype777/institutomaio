@@ -140,6 +140,7 @@ export function AdminCalendario() {
   const [showHistorico, setShowHistorico] = useState(false);
   const [historicoUserId, setHistoricoUserId] = useState("");
   const [historicoFullName, setHistoricoFullName] = useState("");
+  const [copiedTicket, setCopiedTicket] = useState(false);
   const weekStart = startOfWeek(currentDate, { weekStartsOn: 1 });
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
 
