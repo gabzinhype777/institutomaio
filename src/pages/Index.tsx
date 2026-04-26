@@ -13,6 +13,7 @@ import { AdminDescontos } from "@/components/AdminDescontos";
 import { PerfilPage } from "@/components/PerfilPage";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
+import { useActiveClinic } from "@/hooks/useActiveClinic";
 import { useProfileComplete } from "@/hooks/useProfileComplete";
 import { Button } from "@/components/ui/button";
 import { ClipboardList, CalendarDays, LogOut, Sun, Moon, Shield, UserCircle, Stethoscope, Calendar, HelpCircle, LayoutDashboard, Tag } from "lucide-react";
@@ -21,6 +22,7 @@ import { AdminTutorialModal } from "@/components/AdminTutorialModal";
 import { motion } from "framer-motion";
 import { useTheme } from "next-themes";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { applyClinicTheme } from "@/lib/clinicTheme";
 
 const Index = () => {
   const { user, loading, signOut } = useAuth();
