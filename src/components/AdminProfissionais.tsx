@@ -79,6 +79,7 @@ export function AdminProfissionais() {
 
   const upsertMutation = useMutation({
     mutationFn: async (prof: { id?: string; nome: string; especialidades: string[] }) => {
+      if (!clinic) throw new Error("Sem clínica ativa");
       const especialidade = prof.especialidades.join(", ");
       if (prof.id) {
         const { error } = await supabase
@@ -89,13 +90,14 @@ export function AdminProfissionais() {
       } else {
         const { data, error } = await supabase
           .from("profissionais")
-          .insert({ nome: prof.nome, especialidade })
+          .insert({ nome: prof.nome, especialidade, clinic_id: clinic.id })
           .select("id")
           .single();
         if (error) throw error;
 
-        // Auto-create default working hours for the new professional
+        // Auto-create default working hours
         const defaultHorarios: Array<{
+          clinic_id: string;
           profissional_id: string;
           dia_semana: number;
           hora_inicio: string;
@@ -103,17 +105,15 @@ export function AdminProfissionais() {
           tipo: string;
         }> = [];
 
-        // Mon-Fri: 08:00-12:00 + break 12:00-14:00 + 14:00-18:00
         for (const dia of [1, 2, 3, 4, 5]) {
           defaultHorarios.push(
-            { profissional_id: data.id, dia_semana: dia, hora_inicio: "08:00", hora_fim: "12:00", tipo: "expediente" },
-            { profissional_id: data.id, dia_semana: dia, hora_inicio: "12:00", hora_fim: "14:00", tipo: "intervalo" },
-            { profissional_id: data.id, dia_semana: dia, hora_inicio: "14:00", hora_fim: "18:00", tipo: "expediente" },
+            { clinic_id: clinic.id, profissional_id: data.id, dia_semana: dia, hora_inicio: "08:00", hora_fim: "12:00", tipo: "expediente" },
+            { clinic_id: clinic.id, profissional_id: data.id, dia_semana: dia, hora_inicio: "12:00", hora_fim: "14:00", tipo: "intervalo" },
+            { clinic_id: clinic.id, profissional_id: data.id, dia_semana: dia, hora_inicio: "14:00", hora_fim: "18:00", tipo: "expediente" },
           );
         }
-        // Saturday: 08:00-12:00
         defaultHorarios.push(
-          { profissional_id: data.id, dia_semana: 6, hora_inicio: "08:00", hora_fim: "12:00", tipo: "expediente" },
+          { clinic_id: clinic.id, profissional_id: data.id, dia_semana: 6, hora_inicio: "08:00", hora_fim: "12:00", tipo: "expediente" },
         );
 
         await supabase.from("horarios_profissional").insert(defaultHorarios);
