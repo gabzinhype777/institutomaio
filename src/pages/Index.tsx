@@ -13,6 +13,7 @@ import { AdminDescontos } from "@/components/AdminDescontos";
 import { PerfilPage } from "@/components/PerfilPage";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
+import { useActiveClinic } from "@/hooks/useActiveClinic";
 import { useProfileComplete } from "@/hooks/useProfileComplete";
 import { Button } from "@/components/ui/button";
 import { ClipboardList, CalendarDays, LogOut, Sun, Moon, Shield, UserCircle, Stethoscope, Calendar, HelpCircle, LayoutDashboard, Tag } from "lucide-react";
@@ -21,10 +22,13 @@ import { AdminTutorialModal } from "@/components/AdminTutorialModal";
 import { motion } from "framer-motion";
 import { useTheme } from "next-themes";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { applyClinicTheme } from "@/lib/clinicTheme";
 
 const Index = () => {
   const { user, loading, signOut } = useAuth();
-  const { isAdmin } = useUserRole();
+  const { isAdmin: legacyAdmin } = useUserRole();
+  const { clinic, isAdmin: clinicAdmin } = useActiveClinic();
+  const isAdmin = clinicAdmin || legacyAdmin;
   const { isComplete, loading: profileLoading } = useProfileComplete();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
@@ -64,6 +68,11 @@ const Index = () => {
     }
   }, [user, loading, profileLoading, isComplete, navigate]);
 
+  // Apply clinic branding (primary color)
+  useEffect(() => {
+    if (clinic?.primary_color) applyClinicTheme(clinic.primary_color);
+  }, [clinic?.primary_color]);
+
   // Auto-open admin tutorial on first admin tab visit
   useEffect(() => {
     if (activeTab === "admin" && isAdmin && !adminTutorialTriggered.current && !localStorage.getItem("instituto-maio-admin-tutorial-visto")) {
@@ -99,15 +108,21 @@ const Index = () => {
       <header className="sticky top-0 z-50 bg-card/90 backdrop-blur-2xl shadow-soft relative">
         <div className={`container ${containerClass} mx-auto px-4 py-3.5 flex items-center justify-between`}>
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl gradient-gold flex items-center justify-center shadow-gold">
-              <span className="text-primary-foreground font-display font-bold text-sm tracking-wide">Vz</span>
-            </div>
+            {clinic?.logo_url ? (
+              <img src={clinic.logo_url} alt={clinic.name} className="w-9 h-9 rounded-xl object-cover shadow-gold" />
+            ) : (
+              <div className="w-9 h-9 rounded-xl gradient-gold flex items-center justify-center shadow-gold">
+                <span className="text-primary-foreground font-display font-bold text-sm tracking-wide">
+                  {clinic?.name?.slice(0, 2).toUpperCase() ?? "Vz"}
+                </span>
+              </div>
+            )}
             <div>
               <h1 className="text-lg font-display font-bold text-foreground leading-none tracking-wide">
-                Vizi
+                {clinic?.name ?? "Vizi"}
               </h1>
               <p className="text-[9px] font-body uppercase tracking-[0.25em] text-muted-foreground mt-0.5">
-                Agendamento inteligente
+                {clinic ? "Powered by Vizi" : "Agendamento inteligente"}
               </p>
             </div>
           </div>

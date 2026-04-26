@@ -57,7 +57,11 @@ export function AdminExcecoesProfissional({ profissionalId, profissionalNome, op
   const addMutation = useMutation({
     mutationFn: async () => {
       if (!selectedDate) return;
+      const { data: prof } = await supabase
+        .from("profissionais").select("clinic_id").eq("id", profissionalId).single();
+      if (!prof?.clinic_id) throw new Error("Profissional sem clínica");
       const { error } = await supabase.from("excecoes_profissional").insert({
+        clinic_id: prof.clinic_id,
         profissional_id: profissionalId,
         data: format(selectedDate, "yyyy-MM-dd"),
         tipo,

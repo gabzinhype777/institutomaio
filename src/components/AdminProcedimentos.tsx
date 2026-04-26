@@ -24,9 +24,12 @@ interface Procedimento {
   descricao: string | null;
 }
 
+import { useActiveClinic } from "@/hooks/useActiveClinic";
+
 export function AdminProcedimentos() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const { clinic } = useActiveClinic();
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [procedimento, setProcedimento] = useState("");
@@ -37,11 +40,13 @@ export function AdminProcedimentos() {
   const [descricao, setDescricao] = useState("");
 
   const { data: procedimentos = [], isLoading } = useQuery({
-    queryKey: ["admin-procedimentos"],
+    queryKey: ["admin-procedimentos", clinic?.id],
+    enabled: !!clinic,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("procedimentos")
         .select("*")
+        .eq("clinic_id", clinic!.id)
         .order("especialidade, procedimento");
       if (error) throw error;
       return data as unknown as Procedimento[];
@@ -61,6 +66,7 @@ export function AdminProcedimentos() {
         } as any).eq("id", p.id);
         if (error) throw error;
       } else {
+        if (!clinic) throw new Error("Sem clínica ativa");
         const { error } = await supabase.from("procedimentos").insert({
           procedimento: p.procedimento,
           nome_popular: p.nome_popular,
@@ -68,6 +74,7 @@ export function AdminProcedimentos() {
           preco: p.preco,
           duracao_minutos: p.duracao_minutos,
           descricao: p.descricao,
+          clinic_id: clinic.id,
         } as any);
         if (error) throw error;
       }

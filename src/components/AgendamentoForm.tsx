@@ -218,15 +218,23 @@ export function AgendamentoForm({ preSelectedProcedimento }: AgendamentoFormProp
         // Direct insert for avaliação (no professional)
         const duracao = selectedProcedimento?.duracao_minutos ?? 30;
         const dataFim = new Date(dataHorario.getTime() + duracao * 60000);
-        const { error } = await supabase.from("agendamentos").insert({
-          user_id: user.id,
-          procedimento_id: Number(procedimentoId),
-          profissional_id: null,
-          data_horario: dataHorario.toISOString(),
-          data_horario_fim: dataFim.toISOString(),
-          observacoes: observacoes || null,
-        });
-        submitError = error;
+        // Look up clinic_id from procedimento
+        const { data: proc } = await supabase
+          .from("procedimentos").select("clinic_id").eq("id", Number(procedimentoId)).single();
+        if (!proc?.clinic_id) {
+          submitError = new Error("Procedimento sem clínica");
+        } else {
+          const { error } = await supabase.from("agendamentos").insert({
+            clinic_id: proc.clinic_id,
+            user_id: user.id,
+            procedimento_id: Number(procedimentoId),
+            profissional_id: null,
+            data_horario: dataHorario.toISOString(),
+            data_horario_fim: dataFim.toISOString(),
+            observacoes: observacoes || null,
+          });
+          submitError = error;
+        }
       } else {
         // Use atomic RPC function for professional-based appointments
         const { error } = await supabase.rpc("agendar_consulta", {
