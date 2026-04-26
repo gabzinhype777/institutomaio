@@ -235,6 +235,7 @@ export function AgendamentoForm({ preSelectedProcedimento }: AgendamentoFormProp
           });
           submitError = error;
         }
+      } else {
         // Use atomic RPC function for professional-based appointments
         const { error } = await supabase.rpc("agendar_consulta", {
           _user_id: user.id,
