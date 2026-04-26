@@ -16,7 +16,7 @@ export type Database = {
     Tables: {
       agendamentos: {
         Row: {
-          clinic_id: string | null
+          clinic_id: string
           cpf: string | null
           created_at: string | null
           data_horario: string
@@ -32,7 +32,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
-          clinic_id?: string | null
+          clinic_id: string
           cpf?: string | null
           created_at?: string | null
           data_horario: string
@@ -48,7 +48,7 @@ export type Database = {
           user_id: string
         }
         Update: {
-          clinic_id?: string | null
+          clinic_id?: string
           cpf?: string | null
           created_at?: string | null
           data_horario?: string
@@ -101,6 +101,38 @@ export type Database = {
           },
         ]
       }
+      clinic_members: {
+        Row: {
+          clinic_id: string
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["clinic_role"]
+          user_id: string
+        }
+        Insert: {
+          clinic_id: string
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["clinic_role"]
+          user_id: string
+        }
+        Update: {
+          clinic_id?: string
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["clinic_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clinic_members_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       clinics: {
         Row: {
           active: boolean
@@ -110,14 +142,20 @@ export type Database = {
           id: string
           logo_url: string | null
           name: string
+          onboarding_completo: boolean
           owner_id: string | null
           phone: string | null
           plan: string
           primary_color: string | null
+          settings: Json
           slug: string
           specialty: string | null
           state: string | null
+          termo_cliente: string
+          termo_profissional: string
+          termo_servico: string
           trial_ends_at: string | null
+          vertical: string
         }
         Insert: {
           active?: boolean
@@ -127,14 +165,20 @@ export type Database = {
           id?: string
           logo_url?: string | null
           name: string
+          onboarding_completo?: boolean
           owner_id?: string | null
           phone?: string | null
           plan?: string
           primary_color?: string | null
+          settings?: Json
           slug: string
           specialty?: string | null
           state?: string | null
+          termo_cliente?: string
+          termo_profissional?: string
+          termo_servico?: string
           trial_ends_at?: string | null
+          vertical?: string
         }
         Update: {
           active?: boolean
@@ -144,21 +188,27 @@ export type Database = {
           id?: string
           logo_url?: string | null
           name?: string
+          onboarding_completo?: boolean
           owner_id?: string | null
           phone?: string | null
           plan?: string
           primary_color?: string | null
+          settings?: Json
           slug?: string
           specialty?: string | null
           state?: string | null
+          termo_cliente?: string
+          termo_profissional?: string
+          termo_servico?: string
           trial_ends_at?: string | null
+          vertical?: string
         }
         Relationships: []
       }
       descontos_paciente: {
         Row: {
           ativo: boolean
-          clinic_id: string | null
+          clinic_id: string
           created_at: string | null
           criado_por: string | null
           id: string
@@ -170,7 +220,7 @@ export type Database = {
         }
         Insert: {
           ativo?: boolean
-          clinic_id?: string | null
+          clinic_id: string
           created_at?: string | null
           criado_por?: string | null
           id?: string
@@ -182,7 +232,7 @@ export type Database = {
         }
         Update: {
           ativo?: boolean
-          clinic_id?: string | null
+          clinic_id?: string
           created_at?: string | null
           criado_por?: string | null
           id?: string
@@ -232,7 +282,7 @@ export type Database = {
       }
       excecoes_profissional: {
         Row: {
-          clinic_id: string | null
+          clinic_id: string
           created_at: string | null
           data: string
           descricao: string | null
@@ -241,7 +291,7 @@ export type Database = {
           tipo: string
         }
         Insert: {
-          clinic_id?: string | null
+          clinic_id: string
           created_at?: string | null
           data: string
           descricao?: string | null
@@ -250,7 +300,7 @@ export type Database = {
           tipo?: string
         }
         Update: {
-          clinic_id?: string | null
+          clinic_id?: string
           created_at?: string | null
           data?: string
           descricao?: string | null
@@ -277,7 +327,7 @@ export type Database = {
       }
       horarios_profissional: {
         Row: {
-          clinic_id: string | null
+          clinic_id: string
           created_at: string | null
           dia_semana: number
           hora_fim: string
@@ -287,7 +337,7 @@ export type Database = {
           tipo: string
         }
         Insert: {
-          clinic_id?: string | null
+          clinic_id: string
           created_at?: string | null
           dia_semana: number
           hora_fim: string
@@ -297,7 +347,7 @@ export type Database = {
           tipo?: string
         }
         Update: {
-          clinic_id?: string | null
+          clinic_id?: string
           created_at?: string | null
           dia_semana?: number
           hora_fim?: string
@@ -326,7 +376,7 @@ export type Database = {
       procedimentos: {
         Row: {
           ativo: boolean
-          clinic_id: string | null
+          clinic_id: string
           created_at: string | null
           descricao: string | null
           duracao_minutos: number
@@ -339,7 +389,7 @@ export type Database = {
         }
         Insert: {
           ativo?: boolean
-          clinic_id?: string | null
+          clinic_id: string
           created_at?: string | null
           descricao?: string | null
           duracao_minutos?: number
@@ -352,7 +402,7 @@ export type Database = {
         }
         Update: {
           ativo?: boolean
-          clinic_id?: string | null
+          clinic_id?: string
           created_at?: string | null
           descricao?: string | null
           duracao_minutos?: number
@@ -429,7 +479,7 @@ export type Database = {
       profissionais: {
         Row: {
           ativo: boolean
-          clinic_id: string | null
+          clinic_id: string
           created_at: string | null
           especialidade: string
           id: string
@@ -437,7 +487,7 @@ export type Database = {
         }
         Insert: {
           ativo?: boolean
-          clinic_id?: string | null
+          clinic_id: string
           created_at?: string | null
           especialidade: string
           id?: string
@@ -445,7 +495,7 @@ export type Database = {
         }
         Update: {
           ativo?: boolean
-          clinic_id?: string | null
+          clinic_id?: string
           created_at?: string | null
           especialidade?: string
           id?: string
@@ -460,6 +510,48 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      vertical_templates: {
+        Row: {
+          categorias: Json
+          cor_primaria: string
+          created_at: string
+          descricao: string | null
+          icone: string
+          id: string
+          servicos_seed: Json
+          termo_cliente: string
+          termo_profissional: string
+          termo_servico: string
+          vertical: string
+        }
+        Insert: {
+          categorias?: Json
+          cor_primaria?: string
+          created_at?: string
+          descricao?: string | null
+          icone?: string
+          id?: string
+          servicos_seed?: Json
+          termo_cliente: string
+          termo_profissional: string
+          termo_servico: string
+          vertical: string
+        }
+        Update: {
+          categorias?: Json
+          cor_primaria?: string
+          created_at?: string
+          descricao?: string | null
+          icone?: string
+          id?: string
+          servicos_seed?: Json
+          termo_cliente?: string
+          termo_profissional?: string
+          termo_servico?: string
+          vertical?: string
+        }
+        Relationships: []
       }
     }
     Views: {
@@ -509,7 +601,7 @@ export type Database = {
       buscar_agendamento_completo: {
         Args: { p_cpf: string }
         Returns: {
-          clinic_id: string | null
+          clinic_id: string
           cpf: string | null
           created_at: string | null
           data_horario: string
@@ -551,6 +643,10 @@ export type Database = {
         Args: { _profissional_id: string; _user_id: string }
         Returns: number
       }
+      criar_clinica: {
+        Args: { _name: string; _slug: string; _vertical: string }
+        Returns: string
+      }
       get_dias_trabalho: {
         Args: { _profissional_id: string }
         Returns: number[]
@@ -581,9 +677,22 @@ export type Database = {
         }[]
       }
       get_user_role: { Args: { _user_id: string }; Returns: string }
+      has_clinic_role: {
+        Args: {
+          _clinic_id: string
+          _roles: Database["public"]["Enums"]["clinic_role"][]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_clinic_member: {
+        Args: { _clinic_id: string; _user_id: string }
+        Returns: boolean
+      }
+      user_clinics: { Args: { _user_id: string }; Returns: string[] }
     }
     Enums: {
-      [_ in never]: never
+      clinic_role: "owner" | "admin" | "professional" | "reception"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -710,6 +819,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      clinic_role: ["owner", "admin", "professional", "reception"],
+    },
   },
 } as const
