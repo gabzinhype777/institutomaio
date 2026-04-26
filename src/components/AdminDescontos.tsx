@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useActiveClinic } from "@/hooks/useActiveClinic";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,6 +32,7 @@ function formatCpfInput(value: string): string {
 
 export function AdminDescontos() {
   const { user } = useAuth();
+  const { clinic } = useActiveClinic();
   const queryClient = useQueryClient();
 
   // CPF search
@@ -101,7 +103,9 @@ export function AdminDescontos() {
     }
     setSaving(true);
     try {
+      if (!clinic) { toast.error("Sem clínica ativa."); setSaving(false); return; }
       const { error } = await supabase.from("descontos_paciente" as any).insert({
+        clinic_id: clinic.id,
         user_id: patient.id,
         tipo,
         valor: numVal,
