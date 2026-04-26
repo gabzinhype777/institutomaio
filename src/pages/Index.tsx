@@ -26,7 +26,9 @@ import { applyClinicTheme } from "@/lib/clinicTheme";
 
 const Index = () => {
   const { user, loading, signOut } = useAuth();
-  const { isAdmin } = useUserRole();
+  const { isAdmin: legacyAdmin } = useUserRole();
+  const { clinic, isAdmin: clinicAdmin } = useActiveClinic();
+  const isAdmin = clinicAdmin || legacyAdmin;
   const { isComplete, loading: profileLoading } = useProfileComplete();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
@@ -65,6 +67,11 @@ const Index = () => {
       navigate("/completar-cadastro", { replace: true });
     }
   }, [user, loading, profileLoading, isComplete, navigate]);
+
+  // Apply clinic branding (primary color)
+  useEffect(() => {
+    if (clinic?.primary_color) applyClinicTheme(clinic.primary_color);
+  }, [clinic?.primary_color]);
 
   // Auto-open admin tutorial on first admin tab visit
   useEffect(() => {
