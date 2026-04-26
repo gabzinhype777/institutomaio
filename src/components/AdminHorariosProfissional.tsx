@@ -119,8 +119,15 @@ export function AdminHorariosProfissional({ profissionalId, profissionalNome, op
         .eq("profissional_id", profissionalId);
       if (delError) throw delError;
 
+      // Get clinic_id from professional
+      const { data: prof } = await supabase
+        .from("profissionais").select("clinic_id").eq("id", profissionalId).single();
+      if (!prof?.clinic_id) throw new Error("Profissional sem clínica");
+      const clinicId = prof.clinic_id;
+
       // Build new records
       const records: Array<{
+        clinic_id: string;
         profissional_id: string;
         dia_semana: number;
         hora_inicio: string;
@@ -133,37 +140,13 @@ export function AdminHorariosProfissional({ profissionalId, profissionalNome, op
         if (!dc?.ativo) continue;
 
         if (dc.intervalo_ativo && dc.intervalo_inicio && dc.intervalo_fim) {
-          // Split into two expediente blocks around the break
-          records.push({
-            profissional_id: profissionalId,
-            dia_semana: dia.value,
-            hora_inicio: dc.expediente_inicio,
-            hora_fim: dc.intervalo_inicio,
-            tipo: "expediente",
-          });
-          records.push({
-            profissional_id: profissionalId,
-            dia_semana: dia.value,
-            hora_inicio: dc.intervalo_inicio,
-            hora_fim: dc.intervalo_fim,
-            tipo: "intervalo",
-          });
-          records.push({
-            profissional_id: profissionalId,
-            dia_semana: dia.value,
-            hora_inicio: dc.intervalo_fim,
-            hora_fim: dc.expediente_fim,
-            tipo: "expediente",
-          });
+          records.push(
+            { clinic_id: clinicId, profissional_id: profissionalId, dia_semana: dia.value, hora_inicio: dc.expediente_inicio, hora_fim: dc.intervalo_inicio, tipo: "expediente" },
+            { clinic_id: clinicId, profissional_id: profissionalId, dia_semana: dia.value, hora_inicio: dc.intervalo_inicio, hora_fim: dc.intervalo_fim, tipo: "intervalo" },
+            { clinic_id: clinicId, profissional_id: profissionalId, dia_semana: dia.value, hora_inicio: dc.intervalo_fim, hora_fim: dc.expediente_fim, tipo: "expediente" },
+          );
         } else {
-          // Single expediente block
-          records.push({
-            profissional_id: profissionalId,
-            dia_semana: dia.value,
-            hora_inicio: dc.expediente_inicio,
-            hora_fim: dc.expediente_fim,
-            tipo: "expediente",
-          });
+          records.push({ clinic_id: clinicId, profissional_id: profissionalId, dia_semana: dia.value, hora_inicio: dc.expediente_inicio, hora_fim: dc.expediente_fim, tipo: "expediente" });
         }
       }
 
