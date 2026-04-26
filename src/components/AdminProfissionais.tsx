@@ -24,9 +24,12 @@ interface Profissional {
   ativo: boolean;
 }
 
+import { useActiveClinic } from "@/hooks/useActiveClinic";
+
 export function AdminProfissionais() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const { clinic } = useActiveClinic();
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [nome, setNome] = useState("");
@@ -37,11 +40,13 @@ export function AdminProfissionais() {
   const [excecoesProfNome, setExcecoesProfNome] = useState("");
 
   const { data: profissionais = [], isLoading } = useQuery({
-    queryKey: ["admin-profissionais"],
+    queryKey: ["admin-profissionais", clinic?.id],
+    enabled: !!clinic,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profissionais")
         .select("*")
+        .eq("clinic_id", clinic!.id)
         .order("nome");
       if (error) throw error;
       return data as Profissional[];
