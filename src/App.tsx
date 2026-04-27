@@ -8,6 +8,7 @@ import Index from "./pages/Index";
 import CompletarCadastro from "./pages/CompletarCadastro";
 import Onboarding from "./pages/Onboarding";
 import NotFound from "./pages/NotFound";
+import ProfissionalPortal from "./pages/ProfissionalPortal";
 
 const queryClient = new QueryClient();
 
@@ -22,6 +23,7 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/completar-cadastro" element={<CompletarCadastro />} />
             <Route path="/onboarding" element={<Onboarding />} />
+            <Route path="/profissional" element={<ProfissionalPortal />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
