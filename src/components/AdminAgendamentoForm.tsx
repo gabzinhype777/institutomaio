@@ -654,6 +654,56 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
         </div>
       )}
 
+      {/* Sala / Recurso */}
+      {patient && profissionalId && salas && salas.length > 0 && (
+        <div>
+          <Label className={labelClass}>
+            <DoorOpen className="inline w-3 h-3 mr-1" /> Sala / recurso (opcional)
+          </Label>
+          <Select value={salaId || "none"} onValueChange={(v) => setSalaId(v === "none" ? "" : v)}>
+            <SelectTrigger className={selectClass}>
+              <SelectValue placeholder="Sem sala específica" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">Sem sala específica</SelectItem>
+              {salas.map((s: any) => (
+                <SelectItem key={s.id} value={s.id}>
+                  {s.nome} <span className="text-muted-foreground text-xs ml-1 capitalize">({s.tipo})</span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+
+      {/* Pacote do cliente */}
+      {patient && profissionalId && pacotesCliente && pacotesCliente.length > 0 && (
+        <div>
+          <Label className={labelClass}>
+            <Package className="inline w-3 h-3 mr-1" /> Usar pacote do cliente (opcional)
+          </Label>
+          <Select value={pacoteClienteId || "none"} onValueChange={(v) => setPacoteClienteId(v === "none" ? "" : v)}>
+            <SelectTrigger className={selectClass}>
+              <SelectValue placeholder="Não usar pacote" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">Não usar pacote</SelectItem>
+              {pacotesCliente.map((pc: any) => {
+                const restante = pc.total_sessoes - pc.sessoes_usadas;
+                return (
+                  <SelectItem key={pc.id} value={pc.id}>
+                    {pc.pacotes?.nome ?? "Pacote"} — {restante}/{pc.total_sessoes} restantes
+                  </SelectItem>
+                );
+              })}
+            </SelectContent>
+          </Select>
+          <p className="text-[10px] text-muted-foreground mt-1">
+            A sessão será debitada do pacote ao concluir o atendimento.
+          </p>
+        </div>
+      )}
+
       {/* Observações */}
       {patient && (
         <div>
