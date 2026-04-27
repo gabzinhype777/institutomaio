@@ -15,13 +15,15 @@ import { AdminTransacoes } from "@/components/AdminTransacoes";
 import { AdminClientes } from "@/components/AdminClientes";
 import { AdminAvaliacoes } from "@/components/AdminAvaliacoes";
 import { AdminCampanhas } from "@/components/AdminCampanhas";
+import { AdminSalas } from "@/components/AdminSalas";
+import { AdminPacotes } from "@/components/AdminPacotes";
 import { PerfilPage } from "@/components/PerfilPage";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useActiveClinic } from "@/hooks/useActiveClinic";
 import { useProfileComplete } from "@/hooks/useProfileComplete";
 import { Button } from "@/components/ui/button";
-import { ClipboardList, CalendarDays, LogOut, Sun, Moon, Shield, UserCircle, Stethoscope, Calendar, HelpCircle, LayoutDashboard, Tag, TrendingUp, Receipt, Users, Star, Megaphone } from "lucide-react";
+import { ClipboardList, CalendarDays, LogOut, Sun, Moon, Shield, UserCircle, Stethoscope, Calendar, HelpCircle, LayoutDashboard, Tag, TrendingUp, Receipt, Users, Star, Megaphone, DoorOpen, Package } from "lucide-react";
 import { TutorialModal } from "@/components/TutorialModal";
 import { AdminTutorialModal } from "@/components/AdminTutorialModal";
 import { motion } from "framer-motion";
@@ -109,6 +111,8 @@ const Index = () => {
     { key: "avaliacoes", label: "Avaliações", icon: Star },
     { key: "profissionais", label: "Profissionais", icon: UserCircle },
     { key: "procedimentos", label: "Procedimentos", icon: Stethoscope },
+    { key: "salas", label: "Salas & Recursos", icon: DoorOpen },
+    { key: "pacotes", label: "Pacotes", icon: Package },
     { key: "descontos", label: "Descontos", icon: Tag },
   ];
 
@@ -293,6 +297,8 @@ const Index = () => {
                     {adminSubTab === "profissionais" && <AdminProfissionais />}
                     {adminSubTab === "procedimentos" && <AdminProcedimentos />}
                     {adminSubTab === "calendario" && <AdminCalendario />}
+                    {adminSubTab === "salas" && <AdminSalas />}
+                    {adminSubTab === "pacotes" && <AdminPacotes />}
                     {adminSubTab === "descontos" && <AdminDescontos />}
                   </div>
                 </div>
@@ -330,6 +336,12 @@ const Index = () => {
                           <TabsTrigger value="avaliacoes" className="text-xs gap-1.5 data-[state=active]:bg-card">
                             <Star className="w-3.5 h-3.5" /> Avaliações
                           </TabsTrigger>
+                          <TabsTrigger value="salas" className="text-xs gap-1.5 data-[state=active]:bg-card">
+                            <DoorOpen className="w-3.5 h-3.5" /> Salas
+                          </TabsTrigger>
+                          <TabsTrigger value="pacotes" className="text-xs gap-1.5 data-[state=active]:bg-card">
+                            <Package className="w-3.5 h-3.5" /> Pacotes
+                          </TabsTrigger>
                           <TabsTrigger value="descontos" className="text-xs gap-1.5 data-[state=active]:bg-card">
                             <Tag className="w-3.5 h-3.5" /> Descontos
                           </TabsTrigger>
@@ -353,6 +365,8 @@ const Index = () => {
                     <TabsContent value="clientes"><AdminClientes /></TabsContent>
                     <TabsContent value="campanhas"><AdminCampanhas /></TabsContent>
                     <TabsContent value="avaliacoes"><AdminAvaliacoes /></TabsContent>
+                    <TabsContent value="salas"><AdminSalas /></TabsContent>
+                    <TabsContent value="pacotes"><AdminPacotes /></TabsContent>
                     <TabsContent value="descontos"><AdminDescontos /></TabsContent>
                   </Tabs>
                 </>
