@@ -101,6 +101,138 @@ export type Database = {
           },
         ]
       }
+      anamneses: {
+        Row: {
+          campos: Json
+          cliente_id: string
+          clinic_id: string
+          created_at: string
+          id: string
+          observacoes: string | null
+          profissional_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          campos?: Json
+          cliente_id: string
+          clinic_id: string
+          created_at?: string
+          id?: string
+          observacoes?: string | null
+          profissional_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          campos?: Json
+          cliente_id?: string
+          clinic_id?: string
+          created_at?: string
+          id?: string
+          observacoes?: string | null
+          profissional_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "anamneses_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes_clinica"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      anotacoes_cliente: {
+        Row: {
+          autor_id: string | null
+          cliente_id: string
+          clinic_id: string
+          conteudo: string
+          created_at: string
+          id: string
+          importante: boolean
+        }
+        Insert: {
+          autor_id?: string | null
+          cliente_id: string
+          clinic_id: string
+          conteudo: string
+          created_at?: string
+          id?: string
+          importante?: boolean
+        }
+        Update: {
+          autor_id?: string | null
+          cliente_id?: string
+          clinic_id?: string
+          conteudo?: string
+          created_at?: string
+          id?: string
+          importante?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "anotacoes_cliente_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes_clinica"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      avaliacoes: {
+        Row: {
+          agendamento_id: string | null
+          cliente_id: string | null
+          clinic_id: string
+          comentario: string | null
+          created_at: string
+          id: string
+          nota: number
+          nps: number | null
+          profissional_id: string | null
+          publico: boolean
+          respondido_em: string
+          token_publico: string | null
+        }
+        Insert: {
+          agendamento_id?: string | null
+          cliente_id?: string | null
+          clinic_id: string
+          comentario?: string | null
+          created_at?: string
+          id?: string
+          nota: number
+          nps?: number | null
+          profissional_id?: string | null
+          publico?: boolean
+          respondido_em?: string
+          token_publico?: string | null
+        }
+        Update: {
+          agendamento_id?: string | null
+          cliente_id?: string | null
+          clinic_id?: string
+          comentario?: string | null
+          created_at?: string
+          id?: string
+          nota?: number
+          nps?: number | null
+          profissional_id?: string | null
+          publico?: boolean
+          respondido_em?: string
+          token_publico?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "avaliacoes_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes_clinica"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       caixa_diario: {
         Row: {
           aberto_em: string
@@ -146,6 +278,117 @@ export type Database = {
           saldo_inicial?: number
           saldo_real?: number | null
           status?: string
+        }
+        Relationships: []
+      }
+      campanhas: {
+        Row: {
+          ativa: boolean
+          canal: string
+          clinic_id: string
+          created_at: string
+          cupom_codigo: string | null
+          cupom_desconto: number | null
+          gatilho_dias: number | null
+          id: string
+          nome: string
+          template: string
+          tipo: string
+          updated_at: string
+        }
+        Insert: {
+          ativa?: boolean
+          canal?: string
+          clinic_id: string
+          created_at?: string
+          cupom_codigo?: string | null
+          cupom_desconto?: number | null
+          gatilho_dias?: number | null
+          id?: string
+          nome: string
+          template: string
+          tipo: string
+          updated_at?: string
+        }
+        Update: {
+          ativa?: boolean
+          canal?: string
+          clinic_id?: string
+          created_at?: string
+          cupom_codigo?: string | null
+          cupom_desconto?: number | null
+          gatilho_dias?: number | null
+          id?: string
+          nome?: string
+          template?: string
+          tipo?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      clientes_clinica: {
+        Row: {
+          clinic_id: string
+          cpf: string | null
+          created_at: string
+          data_nascimento: string | null
+          email: string | null
+          id: string
+          nome: string
+          observacoes_privadas: string | null
+          origem: string | null
+          primeira_visita: string | null
+          risco_churn: string
+          tags: string[] | null
+          telefone: string | null
+          ticket_medio: number
+          total_gasto: number
+          total_visitas: number
+          ultima_visita: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          clinic_id: string
+          cpf?: string | null
+          created_at?: string
+          data_nascimento?: string | null
+          email?: string | null
+          id?: string
+          nome: string
+          observacoes_privadas?: string | null
+          origem?: string | null
+          primeira_visita?: string | null
+          risco_churn?: string
+          tags?: string[] | null
+          telefone?: string | null
+          ticket_medio?: number
+          total_gasto?: number
+          total_visitas?: number
+          ultima_visita?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          clinic_id?: string
+          cpf?: string | null
+          created_at?: string
+          data_nascimento?: string | null
+          email?: string | null
+          id?: string
+          nome?: string
+          observacoes_privadas?: string | null
+          origem?: string | null
+          primeira_visita?: string | null
+          risco_churn?: string
+          tags?: string[] | null
+          telefone?: string | null
+          ticket_medio?: number
+          total_gasto?: number
+          total_visitas?: number
+          ultima_visita?: string | null
+          updated_at?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -406,6 +649,86 @@ export type Database = {
           },
         ]
       }
+      fidelidade_config: {
+        Row: {
+          ativo: boolean
+          clinic_id: string
+          created_at: string
+          id: string
+          pontos_para_resgate: number
+          pontos_por_real: number
+          updated_at: string
+          validade_dias: number
+          valor_resgate: number
+        }
+        Insert: {
+          ativo?: boolean
+          clinic_id: string
+          created_at?: string
+          id?: string
+          pontos_para_resgate?: number
+          pontos_por_real?: number
+          updated_at?: string
+          validade_dias?: number
+          valor_resgate?: number
+        }
+        Update: {
+          ativo?: boolean
+          clinic_id?: string
+          created_at?: string
+          id?: string
+          pontos_para_resgate?: number
+          pontos_por_real?: number
+          updated_at?: string
+          validade_dias?: number
+          valor_resgate?: number
+        }
+        Relationships: []
+      }
+      fidelidade_pontos: {
+        Row: {
+          agendamento_id: string | null
+          cliente_id: string
+          clinic_id: string
+          created_at: string
+          expira_em: string | null
+          id: string
+          motivo: string | null
+          pontos: number
+          tipo: string
+        }
+        Insert: {
+          agendamento_id?: string | null
+          cliente_id: string
+          clinic_id: string
+          created_at?: string
+          expira_em?: string | null
+          id?: string
+          motivo?: string | null
+          pontos: number
+          tipo?: string
+        }
+        Update: {
+          agendamento_id?: string | null
+          cliente_id?: string
+          clinic_id?: string
+          created_at?: string
+          expira_em?: string | null
+          id?: string
+          motivo?: string | null
+          pontos?: number
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fidelidade_pontos_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes_clinica"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       horarios_profissional: {
         Row: {
           clinic_id: string
@@ -450,6 +773,116 @@ export type Database = {
             columns: ["profissional_id"]
             isOneToOne: false
             referencedRelation: "profissionais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lista_espera: {
+        Row: {
+          cliente_id: string | null
+          clinic_id: string
+          created_at: string
+          data_preferida: string | null
+          id: string
+          notificado_em: string | null
+          observacoes: string | null
+          periodo: string | null
+          prioridade: number
+          procedimento_id: number | null
+          profissional_id: string | null
+          status: string
+          user_id: string | null
+        }
+        Insert: {
+          cliente_id?: string | null
+          clinic_id: string
+          created_at?: string
+          data_preferida?: string | null
+          id?: string
+          notificado_em?: string | null
+          observacoes?: string | null
+          periodo?: string | null
+          prioridade?: number
+          procedimento_id?: number | null
+          profissional_id?: string | null
+          status?: string
+          user_id?: string | null
+        }
+        Update: {
+          cliente_id?: string | null
+          clinic_id?: string
+          created_at?: string
+          data_preferida?: string | null
+          id?: string
+          notificado_em?: string | null
+          observacoes?: string | null
+          periodo?: string | null
+          prioridade?: number
+          procedimento_id?: number | null
+          profissional_id?: string | null
+          status?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lista_espera_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes_clinica"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mensagens_enviadas: {
+        Row: {
+          campanha_id: string | null
+          canal: string
+          cliente_id: string | null
+          clinic_id: string
+          conteudo: string
+          destino: string
+          enviado_em: string
+          erro: string | null
+          id: string
+          status: string
+        }
+        Insert: {
+          campanha_id?: string | null
+          canal: string
+          cliente_id?: string | null
+          clinic_id: string
+          conteudo: string
+          destino: string
+          enviado_em?: string
+          erro?: string | null
+          id?: string
+          status?: string
+        }
+        Update: {
+          campanha_id?: string | null
+          canal?: string
+          cliente_id?: string | null
+          clinic_id?: string
+          conteudo?: string
+          destino?: string
+          enviado_em?: string
+          erro?: string | null
+          id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mensagens_enviadas_campanha_id_fkey"
+            columns: ["campanha_id"]
+            isOneToOne: false
+            referencedRelation: "campanhas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mensagens_enviadas_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes_clinica"
             referencedColumns: ["id"]
           },
         ]
@@ -781,6 +1214,16 @@ export type Database = {
         }
         Returns: string
       }
+      aniversariantes_mes: {
+        Args: { _clinic_id: string; _mes: number }
+        Returns: {
+          dia: number
+          id: string
+          nome: string
+          telefone: string
+          total_gasto: number
+        }[]
+      }
       buscar_agendamento_completo: {
         Args: { p_cpf: string }
         Returns: {
@@ -821,6 +1264,18 @@ export type Database = {
           _profissional_id: string
         }
         Returns: boolean
+      }
+      clientes_em_risco: {
+        Args: { _clinic_id: string; _dias_sem_voltar?: number }
+        Returns: {
+          dias_ausente: number
+          id: string
+          nome: string
+          telefone: string
+          total_gasto: number
+          total_visitas: number
+          ultima_visita: string
+        }[]
       }
       contar_atendimentos_com_profissional: {
         Args: { _profissional_id: string; _user_id: string }
