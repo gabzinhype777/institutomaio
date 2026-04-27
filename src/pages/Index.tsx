@@ -116,6 +116,7 @@ const Index = () => {
     { key: "salas", label: "Salas & Recursos", icon: DoorOpen },
     { key: "pacotes", label: "Pacotes", icon: Package },
     { key: "espera", label: "Lista de Espera", icon: Hourglass },
+    { key: "unidades", label: "Unidades", icon: Building2 },
     { key: "descontos", label: "Descontos", icon: Tag },
   ];
 
@@ -303,6 +304,7 @@ const Index = () => {
                     {adminSubTab === "salas" && <AdminSalas />}
                     {adminSubTab === "pacotes" && <AdminPacotes />}
                     {adminSubTab === "espera" && <AdminListaEspera />}
+                    {adminSubTab === "unidades" && <AdminUnidades />}
                     {adminSubTab === "descontos" && <AdminDescontos />}
                   </div>
                 </div>
