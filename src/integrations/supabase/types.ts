@@ -31,6 +31,7 @@ export type Database = {
           registrado_clairis: boolean
           sala_id: string | null
           status: string
+          unidade_id: string | null
           user_id: string
         }
         Insert: {
@@ -49,6 +50,7 @@ export type Database = {
           registrado_clairis?: boolean
           sala_id?: string | null
           status?: string
+          unidade_id?: string | null
           user_id: string
         }
         Update: {
@@ -67,6 +69,7 @@ export type Database = {
           registrado_clairis?: boolean
           sala_id?: string | null
           status?: string
+          unidade_id?: string | null
           user_id?: string
         }
         Relationships: [
@@ -1186,6 +1189,8 @@ export type Database = {
           especialidade: string
           id: string
           nome: string
+          unidade_id_padrao: string | null
+          user_id: string | null
         }
         Insert: {
           ativo?: boolean
@@ -1194,6 +1199,8 @@ export type Database = {
           especialidade: string
           id?: string
           nome: string
+          unidade_id_padrao?: string | null
+          user_id?: string | null
         }
         Update: {
           ativo?: boolean
@@ -1202,6 +1209,8 @@ export type Database = {
           especialidade?: string
           id?: string
           nome?: string
+          unidade_id_padrao?: string | null
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -1224,6 +1233,7 @@ export type Database = {
           nome: string
           observacoes: string | null
           tipo: string
+          unidade_id: string | null
         }
         Insert: {
           ativo?: boolean
@@ -1235,6 +1245,7 @@ export type Database = {
           nome: string
           observacoes?: string | null
           tipo?: string
+          unidade_id?: string | null
         }
         Update: {
           ativo?: boolean
@@ -1246,6 +1257,7 @@ export type Database = {
           nome?: string
           observacoes?: string | null
           tipo?: string
+          unidade_id?: string | null
         }
         Relationships: []
       }
@@ -1315,6 +1327,54 @@ export type Database = {
           user_id?: string | null
           valor_bruto?: number
           valor_liquido?: number
+        }
+        Relationships: []
+      }
+      unidades: {
+        Row: {
+          ativo: boolean
+          cidade: string | null
+          clinic_id: string
+          cor: string | null
+          created_at: string
+          endereco: string | null
+          estado: string | null
+          id: string
+          nome: string
+          principal: boolean
+          slug: string | null
+          telefone: string | null
+          updated_at: string
+        }
+        Insert: {
+          ativo?: boolean
+          cidade?: string | null
+          clinic_id: string
+          cor?: string | null
+          created_at?: string
+          endereco?: string | null
+          estado?: string | null
+          id?: string
+          nome: string
+          principal?: boolean
+          slug?: string | null
+          telefone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean
+          cidade?: string | null
+          clinic_id?: string
+          cor?: string | null
+          created_at?: string
+          endereco?: string | null
+          estado?: string | null
+          id?: string
+          nome?: string
+          principal?: boolean
+          slug?: string | null
+          telefone?: string | null
+          updated_at?: string
         }
         Relationships: []
       }
@@ -1395,6 +1455,26 @@ export type Database = {
         }
         Returns: string
       }
+      agenda_profissional_logado: {
+        Args: {
+          _data_fim: string
+          _data_inicio: string
+          _profissional_id: string
+        }
+        Returns: {
+          cliente_nome: string
+          cliente_telefone: string
+          data_horario: string
+          data_horario_fim: string
+          duracao_minutos: number
+          id: string
+          observacoes: string
+          procedimento_nome: string
+          sala_id: string
+          status: string
+          unidade_id: string
+        }[]
+      }
       agendar_consulta: {
         Args: {
           _data_horario: string
@@ -1433,6 +1513,7 @@ export type Database = {
           registrado_clairis: boolean
           sala_id: string | null
           status: string
+          unidade_id: string | null
           user_id: string
         }[]
         SetofOptions: {
@@ -1468,6 +1549,19 @@ export type Database = {
           total_gasto: number
           total_visitas: number
           ultima_visita: string
+        }[]
+      }
+      comissoes_profissional_periodo: {
+        Args: {
+          _data_fim: string
+          _data_inicio: string
+          _profissional_id: string
+        }
+        Returns: {
+          comissao_total: number
+          detalhes: Json
+          faturamento: number
+          total_atendimentos: number
         }[]
       }
       consumir_sessao_pacote: {
@@ -1535,6 +1629,15 @@ export type Database = {
       is_clinic_member: {
         Args: { _clinic_id: string; _user_id: string }
         Returns: boolean
+      }
+      meus_profissionais: {
+        Args: never
+        Returns: {
+          clinic_id: string
+          especialidade: string
+          id: string
+          nome: string
+        }[]
       }
       ranking_profissionais: {
         Args: { _clinic_id: string; _data_fim: string; _data_inicio: string }

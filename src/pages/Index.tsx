@@ -18,13 +18,14 @@ import { AdminCampanhas } from "@/components/AdminCampanhas";
 import { AdminSalas } from "@/components/AdminSalas";
 import { AdminPacotes } from "@/components/AdminPacotes";
 import { AdminListaEspera } from "@/components/AdminListaEspera";
+import { AdminUnidades } from "@/components/AdminUnidades";
 import { PerfilPage } from "@/components/PerfilPage";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useActiveClinic } from "@/hooks/useActiveClinic";
 import { useProfileComplete } from "@/hooks/useProfileComplete";
 import { Button } from "@/components/ui/button";
-import { ClipboardList, CalendarDays, LogOut, Sun, Moon, Shield, UserCircle, Stethoscope, Calendar, HelpCircle, LayoutDashboard, Tag, TrendingUp, Receipt, Users, Star, Megaphone, DoorOpen, Package, Hourglass } from "lucide-react";
+import { ClipboardList, CalendarDays, LogOut, Sun, Moon, Shield, UserCircle, Stethoscope, Calendar, HelpCircle, LayoutDashboard, Tag, TrendingUp, Receipt, Users, Star, Megaphone, DoorOpen, Package, Hourglass, Building2 } from "lucide-react";
 import { TutorialModal } from "@/components/TutorialModal";
 import { AdminTutorialModal } from "@/components/AdminTutorialModal";
 import { motion } from "framer-motion";
@@ -115,6 +116,7 @@ const Index = () => {
     { key: "salas", label: "Salas & Recursos", icon: DoorOpen },
     { key: "pacotes", label: "Pacotes", icon: Package },
     { key: "espera", label: "Lista de Espera", icon: Hourglass },
+    { key: "unidades", label: "Unidades", icon: Building2 },
     { key: "descontos", label: "Descontos", icon: Tag },
   ];
 
@@ -302,6 +304,7 @@ const Index = () => {
                     {adminSubTab === "salas" && <AdminSalas />}
                     {adminSubTab === "pacotes" && <AdminPacotes />}
                     {adminSubTab === "espera" && <AdminListaEspera />}
+                    {adminSubTab === "unidades" && <AdminUnidades />}
                     {adminSubTab === "descontos" && <AdminDescontos />}
                   </div>
                 </div>
@@ -348,6 +351,9 @@ const Index = () => {
                           <TabsTrigger value="espera" className="text-xs gap-1.5 data-[state=active]:bg-card">
                             <Hourglass className="w-3.5 h-3.5" /> Espera
                           </TabsTrigger>
+                          <TabsTrigger value="unidades" className="text-xs gap-1.5 data-[state=active]:bg-card">
+                            <Building2 className="w-3.5 h-3.5" /> Unidades
+                          </TabsTrigger>
                           <TabsTrigger value="descontos" className="text-xs gap-1.5 data-[state=active]:bg-card">
                             <Tag className="w-3.5 h-3.5" /> Descontos
                           </TabsTrigger>
@@ -374,6 +380,7 @@ const Index = () => {
                     <TabsContent value="salas"><AdminSalas /></TabsContent>
                     <TabsContent value="pacotes"><AdminPacotes /></TabsContent>
                     <TabsContent value="espera"><AdminListaEspera /></TabsContent>
+                    <TabsContent value="unidades"><AdminUnidades /></TabsContent>
                     <TabsContent value="descontos"><AdminDescontos /></TabsContent>
                   </Tabs>
                 </>
