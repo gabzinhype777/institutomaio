@@ -13,7 +13,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { CalendarIcon, Clock, Search, User, Phone, Send, Loader2, UserPlus, Star } from "lucide-react";
+import { CalendarIcon, Clock, Search, User, Phone, Send, Loader2, UserPlus, Star, DoorOpen, Package } from "lucide-react";
+import { useActiveClinic } from "@/hooks/useActiveClinic";
 import { cn } from "@/lib/utils";
 
 export interface PrefilledPatient {
@@ -58,7 +59,10 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
   const [date, setDate] = useState<Date>();
   const [horario, setHorario] = useState("");
   const [observacoes, setObservacoes] = useState("");
+  const [salaId, setSalaId] = useState<string>("");
+  const [pacoteClienteId, setPacoteClienteId] = useState<string>("");
   const [loading, setLoading] = useState(false);
+  const { clinic } = useActiveClinic();
 
   // Sync prefilled props
   useEffect(() => {
@@ -99,7 +103,41 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
     enabled: !!selectedProcedimento,
   });
 
-  // Preferred professional for this patient + specialty
+  // Salas ativas da clínica
+  const { data: salas } = useQuery({
+    queryKey: ["salas-ativas", clinic?.id],
+    queryFn: async () => {
+      if (!clinic) return [];
+      const { data, error } = await supabase
+        .from("salas").select("id, nome, tipo")
+        .eq("clinic_id", clinic.id).eq("ativo", true).order("nome");
+      if (error) throw error;
+      return data ?? [];
+    },
+    enabled: !!clinic?.id,
+  });
+
+  // Pacotes ativos do cliente (saldo > 0)
+  const { data: pacotesCliente } = useQuery({
+    queryKey: ["pacotes-cliente-ativos", patient?.id, procedimentoId],
+    queryFn: async () => {
+      if (!patient || !clinic) return [];
+      const { data, error } = await supabase
+        .from("pacotes_cliente")
+        .select("id, total_sessoes, sessoes_usadas, data_validade, pacotes(nome, procedimento_id)")
+        .eq("clinic_id", clinic.id)
+        .eq("user_id", patient.id)
+        .eq("status", "ativo")
+        .gte("data_validade", new Date().toISOString().slice(0, 10));
+      if (error) throw error;
+      // Filtrar: pacote genérico (procedimento_id null) OU bate com procedimento selecionado
+      return (data ?? []).filter((pc: any) =>
+        !pc.pacotes?.procedimento_id ||
+        String(pc.pacotes.procedimento_id) === procedimentoId
+      );
+    },
+    enabled: !!patient && !!clinic?.id,
+  });
   const { data: preferidoData } = useQuery({
     queryKey: ["profissional-preferido", patient?.id, selectedProcedimento?.especialidade],
     queryFn: async () => {
@@ -238,6 +276,8 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
     setDate(undefined);
     setHorario("");
     setObservacoes("");
+    setSalaId("");
+    setPacoteClienteId("");
     setNewName("");
     setNewPhone("");
     setNewGender("");
@@ -257,8 +297,25 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
       const [h, m] = horario.split(":").map(Number);
       const dataHorario = new Date(date);
       dataHorario.setHours(h, m, 0, 0);
+      const duracao = selectedProcedimento?.duracao_minutos ?? 30;
+      const dataFim = new Date(dataHorario.getTime() + duracao * 60_000);
 
-      const { error } = await supabase.rpc("agendar_consulta", {
+      // Verifica conflito de sala antes
+      if (salaId) {
+        const { data: conflito, error: cErr } = await supabase.rpc("verificar_conflito_sala", {
+          _sala_id: salaId,
+          _inicio: dataHorario.toISOString(),
+          _fim: dataFim.toISOString(),
+        });
+        if (cErr) throw cErr;
+        if (conflito) {
+          toast.error("Sala/recurso já ocupado neste horário.");
+          setLoading(false);
+          return;
+        }
+      }
+
+      const { data: novoId, error } = await supabase.rpc("agendar_consulta", {
         _user_id: patient.id,
         _procedimento_id: Number(procedimentoId),
         _profissional_id: profissionalId,
@@ -276,6 +333,17 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
         throw error;
       }
 
+      // Vincular sala e/ou pacote ao agendamento recém-criado
+      const agendamentoId = novoId as unknown as string;
+      if (agendamentoId && (salaId || pacoteClienteId)) {
+        const patch: Record<string, any> = {};
+        if (salaId) patch.sala_id = salaId;
+        if (pacoteClienteId) patch.pacote_cliente_id = pacoteClienteId;
+        const { error: upErr } = await supabase
+          .from("agendamentos").update(patch).eq("id", agendamentoId);
+        if (upErr) toast.warning(`Agendamento criado, mas falhou ao vincular sala/pacote: ${upErr.message}`);
+      }
+
       const procNome = selectedProcedimento?.nome_popular || selectedProcedimento?.procedimento || "";
       const profNome = profissionais?.find((p) => p.id === profissionalId)?.nome;
       toast.success("Agendamento criado!", {
@@ -284,6 +352,7 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
 
       queryClient.invalidateQueries({ queryKey: ["admin-agendamentos"] });
       queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["pacotes-cliente-ativos"] });
       resetForm();
       onSuccess?.();
     } catch (err: any) {
@@ -582,6 +651,56 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
               )}
             </SelectContent>
           </Select>
+        </div>
+      )}
+
+      {/* Sala / Recurso */}
+      {patient && profissionalId && salas && salas.length > 0 && (
+        <div>
+          <Label className={labelClass}>
+            <DoorOpen className="inline w-3 h-3 mr-1" /> Sala / recurso (opcional)
+          </Label>
+          <Select value={salaId || "none"} onValueChange={(v) => setSalaId(v === "none" ? "" : v)}>
+            <SelectTrigger className={selectClass}>
+              <SelectValue placeholder="Sem sala específica" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">Sem sala específica</SelectItem>
+              {salas.map((s: any) => (
+                <SelectItem key={s.id} value={s.id}>
+                  {s.nome} <span className="text-muted-foreground text-xs ml-1 capitalize">({s.tipo})</span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+
+      {/* Pacote do cliente */}
+      {patient && profissionalId && pacotesCliente && pacotesCliente.length > 0 && (
+        <div>
+          <Label className={labelClass}>
+            <Package className="inline w-3 h-3 mr-1" /> Usar pacote do cliente (opcional)
+          </Label>
+          <Select value={pacoteClienteId || "none"} onValueChange={(v) => setPacoteClienteId(v === "none" ? "" : v)}>
+            <SelectTrigger className={selectClass}>
+              <SelectValue placeholder="Não usar pacote" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">Não usar pacote</SelectItem>
+              {pacotesCliente.map((pc: any) => {
+                const restante = pc.total_sessoes - pc.sessoes_usadas;
+                return (
+                  <SelectItem key={pc.id} value={pc.id}>
+                    {pc.pacotes?.nome ?? "Pacote"} — {restante}/{pc.total_sessoes} restantes
+                  </SelectItem>
+                );
+              })}
+            </SelectContent>
+          </Select>
+          <p className="text-[10px] text-muted-foreground mt-1">
+            A sessão será debitada do pacote ao concluir o atendimento.
+          </p>
         </div>
       )}
 
