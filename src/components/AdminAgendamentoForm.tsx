@@ -680,6 +680,27 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
         </div>
       )}
 
+      {/* Unidade */}
+      {patient && unidades && unidades.length > 1 && (
+        <div>
+          <Label className={labelClass}>
+            <Building2 className="inline w-3 h-3 mr-1" /> Unidade
+          </Label>
+          <Select value={unidadeId} onValueChange={setUnidadeId}>
+            <SelectTrigger className={selectClass}>
+              <SelectValue placeholder="Selecione a unidade" />
+            </SelectTrigger>
+            <SelectContent>
+              {unidades.map((u: any) => (
+                <SelectItem key={u.id} value={u.id}>
+                  {u.nome}{u.principal ? " ★" : ""}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+
       {/* Sala / Recurso */}
       {patient && profissionalId && salas && salas.length > 0 && (
         <div>
