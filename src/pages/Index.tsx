@@ -19,13 +19,17 @@ import { AdminSalas } from "@/components/AdminSalas";
 import { AdminPacotes } from "@/components/AdminPacotes";
 import { AdminListaEspera } from "@/components/AdminListaEspera";
 import { AdminUnidades } from "@/components/AdminUnidades";
+import { AdminRelatorios } from "@/components/AdminRelatorios";
+import { AdminAnamneses } from "@/components/AdminAnamneses";
+import { AdminProntuario } from "@/components/AdminProntuario";
+import { AdminMensagensAuto } from "@/components/AdminMensagensAuto";
 import { PerfilPage } from "@/components/PerfilPage";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useActiveClinic } from "@/hooks/useActiveClinic";
 import { useProfileComplete } from "@/hooks/useProfileComplete";
 import { Button } from "@/components/ui/button";
-import { ClipboardList, CalendarDays, LogOut, Sun, Moon, Shield, UserCircle, Stethoscope, Calendar, HelpCircle, LayoutDashboard, Tag, TrendingUp, Receipt, Users, Star, Megaphone, DoorOpen, Package, Hourglass, Building2 } from "lucide-react";
+import { ClipboardList, CalendarDays, LogOut, Sun, Moon, Shield, UserCircle, Stethoscope, Calendar, HelpCircle, LayoutDashboard, Tag, TrendingUp, Receipt, Users, Star, Megaphone, DoorOpen, Package, Hourglass, Building2, FileBarChart, FileEdit, Camera, MessageSquare } from "lucide-react";
 import { TutorialModal } from "@/components/TutorialModal";
 import { AdminTutorialModal } from "@/components/AdminTutorialModal";
 import { motion } from "framer-motion";
@@ -118,6 +122,10 @@ const Index = () => {
     { key: "espera", label: "Lista de Espera", icon: Hourglass },
     { key: "unidades", label: "Unidades", icon: Building2 },
     { key: "descontos", label: "Descontos", icon: Tag },
+    { key: "relatorios", label: "Relatórios", icon: FileBarChart },
+    { key: "anamneses", label: "Anamneses", icon: FileEdit },
+    { key: "prontuario", label: "Prontuário", icon: Camera },
+    { key: "mensagens", label: "Mensagens Auto", icon: MessageSquare },
   ];
 
   return (
@@ -306,6 +314,10 @@ const Index = () => {
                     {adminSubTab === "espera" && <AdminListaEspera />}
                     {adminSubTab === "unidades" && <AdminUnidades />}
                     {adminSubTab === "descontos" && <AdminDescontos />}
+                    {adminSubTab === "relatorios" && <AdminRelatorios />}
+                    {adminSubTab === "anamneses" && <AdminAnamneses />}
+                    {adminSubTab === "prontuario" && <AdminProntuario />}
+                    {adminSubTab === "mensagens" && <AdminMensagensAuto />}
                   </div>
                 </div>
               ) : (
@@ -357,6 +369,18 @@ const Index = () => {
                           <TabsTrigger value="descontos" className="text-xs gap-1.5 data-[state=active]:bg-card">
                             <Tag className="w-3.5 h-3.5" /> Descontos
                           </TabsTrigger>
+                          <TabsTrigger value="relatorios" className="text-xs gap-1.5 data-[state=active]:bg-card">
+                            <FileBarChart className="w-3.5 h-3.5" /> Relatórios
+                          </TabsTrigger>
+                          <TabsTrigger value="anamneses" className="text-xs gap-1.5 data-[state=active]:bg-card">
+                            <FileEdit className="w-3.5 h-3.5" /> Anamneses
+                          </TabsTrigger>
+                          <TabsTrigger value="prontuario" className="text-xs gap-1.5 data-[state=active]:bg-card">
+                            <Camera className="w-3.5 h-3.5" /> Prontuário
+                          </TabsTrigger>
+                          <TabsTrigger value="mensagens" className="text-xs gap-1.5 data-[state=active]:bg-card">
+                            <MessageSquare className="w-3.5 h-3.5" /> Mensagens
+                          </TabsTrigger>
                         </TabsList>
                       </div>
                       <Button
@@ -382,6 +406,10 @@ const Index = () => {
                     <TabsContent value="espera"><AdminListaEspera /></TabsContent>
                     <TabsContent value="unidades"><AdminUnidades /></TabsContent>
                     <TabsContent value="descontos"><AdminDescontos /></TabsContent>
+                    <TabsContent value="relatorios"><AdminRelatorios /></TabsContent>
+                    <TabsContent value="anamneses"><AdminAnamneses /></TabsContent>
+                    <TabsContent value="prontuario"><AdminProntuario /></TabsContent>
+                    <TabsContent value="mensagens"><AdminMensagensAuto /></TabsContent>
                   </Tabs>
                 </>
               )}
