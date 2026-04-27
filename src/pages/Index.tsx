@@ -336,6 +336,12 @@ const Index = () => {
                           <TabsTrigger value="avaliacoes" className="text-xs gap-1.5 data-[state=active]:bg-card">
                             <Star className="w-3.5 h-3.5" /> Avaliações
                           </TabsTrigger>
+                          <TabsTrigger value="salas" className="text-xs gap-1.5 data-[state=active]:bg-card">
+                            <DoorOpen className="w-3.5 h-3.5" /> Salas
+                          </TabsTrigger>
+                          <TabsTrigger value="pacotes" className="text-xs gap-1.5 data-[state=active]:bg-card">
+                            <Package className="w-3.5 h-3.5" /> Pacotes
+                          </TabsTrigger>
                           <TabsTrigger value="descontos" className="text-xs gap-1.5 data-[state=active]:bg-card">
                             <Tag className="w-3.5 h-3.5" /> Descontos
                           </TabsTrigger>
@@ -359,6 +365,8 @@ const Index = () => {
                     <TabsContent value="clientes"><AdminClientes /></TabsContent>
                     <TabsContent value="campanhas"><AdminCampanhas /></TabsContent>
                     <TabsContent value="avaliacoes"><AdminAvaliacoes /></TabsContent>
+                    <TabsContent value="salas"><AdminSalas /></TabsContent>
+                    <TabsContent value="pacotes"><AdminPacotes /></TabsContent>
                     <TabsContent value="descontos"><AdminDescontos /></TabsContent>
                   </Tabs>
                 </>
