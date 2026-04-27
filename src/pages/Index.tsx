@@ -12,13 +12,16 @@ import { AdminDashboard } from "@/components/AdminDashboard";
 import { AdminDescontos } from "@/components/AdminDescontos";
 import { AdminFinanceiro } from "@/components/AdminFinanceiro";
 import { AdminTransacoes } from "@/components/AdminTransacoes";
+import { AdminClientes } from "@/components/AdminClientes";
+import { AdminAvaliacoes } from "@/components/AdminAvaliacoes";
+import { AdminCampanhas } from "@/components/AdminCampanhas";
 import { PerfilPage } from "@/components/PerfilPage";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useActiveClinic } from "@/hooks/useActiveClinic";
 import { useProfileComplete } from "@/hooks/useProfileComplete";
 import { Button } from "@/components/ui/button";
-import { ClipboardList, CalendarDays, LogOut, Sun, Moon, Shield, UserCircle, Stethoscope, Calendar, HelpCircle, LayoutDashboard, Tag, TrendingUp, Receipt } from "lucide-react";
+import { ClipboardList, CalendarDays, LogOut, Sun, Moon, Shield, UserCircle, Stethoscope, Calendar, HelpCircle, LayoutDashboard, Tag, TrendingUp, Receipt, Users, Star, Megaphone } from "lucide-react";
 import { TutorialModal } from "@/components/TutorialModal";
 import { AdminTutorialModal } from "@/components/AdminTutorialModal";
 import { motion } from "framer-motion";
@@ -101,6 +104,9 @@ const Index = () => {
     { key: "financeiro", label: "Financeiro & BI", icon: TrendingUp },
     { key: "transacoes", label: "Transações", icon: Receipt },
     { key: "calendario", label: "Calendário", icon: Calendar },
+    { key: "clientes", label: "Clientes (CRM)", icon: Users },
+    { key: "campanhas", label: "Campanhas", icon: Megaphone },
+    { key: "avaliacoes", label: "Avaliações", icon: Star },
     { key: "profissionais", label: "Profissionais", icon: UserCircle },
     { key: "procedimentos", label: "Procedimentos", icon: Stethoscope },
     { key: "descontos", label: "Descontos", icon: Tag },
@@ -281,6 +287,9 @@ const Index = () => {
                     {adminSubTab === "dashboard" && <AdminDashboard onNavigate={setAdminSubTab} />}
                     {adminSubTab === "financeiro" && <AdminFinanceiro />}
                     {adminSubTab === "transacoes" && <AdminTransacoes />}
+                    {adminSubTab === "clientes" && <AdminClientes />}
+                    {adminSubTab === "campanhas" && <AdminCampanhas />}
+                    {adminSubTab === "avaliacoes" && <AdminAvaliacoes />}
                     {adminSubTab === "profissionais" && <AdminProfissionais />}
                     {adminSubTab === "procedimentos" && <AdminProcedimentos />}
                     {adminSubTab === "calendario" && <AdminCalendario />}
@@ -312,6 +321,15 @@ const Index = () => {
                           <TabsTrigger value="procedimentos" className="text-xs gap-1.5 data-[state=active]:bg-card">
                             <Stethoscope className="w-3.5 h-3.5" /> Procedimentos
                           </TabsTrigger>
+                          <TabsTrigger value="clientes" className="text-xs gap-1.5 data-[state=active]:bg-card">
+                            <Users className="w-3.5 h-3.5" /> Clientes
+                          </TabsTrigger>
+                          <TabsTrigger value="campanhas" className="text-xs gap-1.5 data-[state=active]:bg-card">
+                            <Megaphone className="w-3.5 h-3.5" /> Campanhas
+                          </TabsTrigger>
+                          <TabsTrigger value="avaliacoes" className="text-xs gap-1.5 data-[state=active]:bg-card">
+                            <Star className="w-3.5 h-3.5" /> Avaliações
+                          </TabsTrigger>
                           <TabsTrigger value="descontos" className="text-xs gap-1.5 data-[state=active]:bg-card">
                             <Tag className="w-3.5 h-3.5" /> Descontos
                           </TabsTrigger>
@@ -332,6 +350,9 @@ const Index = () => {
                     <TabsContent value="profissionais"><AdminProfissionais /></TabsContent>
                     <TabsContent value="procedimentos"><AdminProcedimentos /></TabsContent>
                     <TabsContent value="calendario"><AdminCalendario /></TabsContent>
+                    <TabsContent value="clientes"><AdminClientes /></TabsContent>
+                    <TabsContent value="campanhas"><AdminCampanhas /></TabsContent>
+                    <TabsContent value="avaliacoes"><AdminAvaliacoes /></TabsContent>
                     <TabsContent value="descontos"><AdminDescontos /></TabsContent>
                   </Tabs>
                 </>
