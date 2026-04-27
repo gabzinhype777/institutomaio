@@ -345,6 +345,9 @@ const Index = () => {
                           <TabsTrigger value="pacotes" className="text-xs gap-1.5 data-[state=active]:bg-card">
                             <Package className="w-3.5 h-3.5" /> Pacotes
                           </TabsTrigger>
+                          <TabsTrigger value="espera" className="text-xs gap-1.5 data-[state=active]:bg-card">
+                            <Hourglass className="w-3.5 h-3.5" /> Espera
+                          </TabsTrigger>
                           <TabsTrigger value="descontos" className="text-xs gap-1.5 data-[state=active]:bg-card">
                             <Tag className="w-3.5 h-3.5" /> Descontos
                           </TabsTrigger>
