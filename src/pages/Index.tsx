@@ -10,13 +10,15 @@ import { AdminProcedimentos } from "@/components/AdminProcedimentos";
 import { AdminCalendario } from "@/components/AdminCalendario";
 import { AdminDashboard } from "@/components/AdminDashboard";
 import { AdminDescontos } from "@/components/AdminDescontos";
+import { AdminFinanceiro } from "@/components/AdminFinanceiro";
+import { AdminTransacoes } from "@/components/AdminTransacoes";
 import { PerfilPage } from "@/components/PerfilPage";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useActiveClinic } from "@/hooks/useActiveClinic";
 import { useProfileComplete } from "@/hooks/useProfileComplete";
 import { Button } from "@/components/ui/button";
-import { ClipboardList, CalendarDays, LogOut, Sun, Moon, Shield, UserCircle, Stethoscope, Calendar, HelpCircle, LayoutDashboard, Tag } from "lucide-react";
+import { ClipboardList, CalendarDays, LogOut, Sun, Moon, Shield, UserCircle, Stethoscope, Calendar, HelpCircle, LayoutDashboard, Tag, TrendingUp, Receipt } from "lucide-react";
 import { TutorialModal } from "@/components/TutorialModal";
 import { AdminTutorialModal } from "@/components/AdminTutorialModal";
 import { motion } from "framer-motion";
@@ -96,9 +98,11 @@ const Index = () => {
 
   const adminSidebarItems = [
     { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { key: "financeiro", label: "Financeiro & BI", icon: TrendingUp },
+    { key: "transacoes", label: "Transações", icon: Receipt },
+    { key: "calendario", label: "Calendário", icon: Calendar },
     { key: "profissionais", label: "Profissionais", icon: UserCircle },
     { key: "procedimentos", label: "Procedimentos", icon: Stethoscope },
-    { key: "calendario", label: "Calendário", icon: Calendar },
     { key: "descontos", label: "Descontos", icon: Tag },
   ];
 
@@ -275,6 +279,8 @@ const Index = () => {
                   {/* Content */}
                   <div className="flex-1 min-w-0">
                     {adminSubTab === "dashboard" && <AdminDashboard onNavigate={setAdminSubTab} />}
+                    {adminSubTab === "financeiro" && <AdminFinanceiro />}
+                    {adminSubTab === "transacoes" && <AdminTransacoes />}
                     {adminSubTab === "profissionais" && <AdminProfissionais />}
                     {adminSubTab === "procedimentos" && <AdminProcedimentos />}
                     {adminSubTab === "calendario" && <AdminCalendario />}
@@ -291,14 +297,20 @@ const Index = () => {
                           <TabsTrigger value="dashboard" className="text-xs gap-1.5 data-[state=active]:bg-card">
                             <LayoutDashboard className="w-3.5 h-3.5" /> Dashboard
                           </TabsTrigger>
+                          <TabsTrigger value="financeiro" className="text-xs gap-1.5 data-[state=active]:bg-card">
+                            <TrendingUp className="w-3.5 h-3.5" /> Financeiro
+                          </TabsTrigger>
+                          <TabsTrigger value="transacoes" className="text-xs gap-1.5 data-[state=active]:bg-card">
+                            <Receipt className="w-3.5 h-3.5" /> Transações
+                          </TabsTrigger>
+                          <TabsTrigger value="calendario" className="text-xs gap-1.5 data-[state=active]:bg-card">
+                            <Calendar className="w-3.5 h-3.5" /> Calendário
+                          </TabsTrigger>
                           <TabsTrigger value="profissionais" className="text-xs gap-1.5 data-[state=active]:bg-card">
                             <UserCircle className="w-3.5 h-3.5" /> Profissionais
                           </TabsTrigger>
                           <TabsTrigger value="procedimentos" className="text-xs gap-1.5 data-[state=active]:bg-card">
                             <Stethoscope className="w-3.5 h-3.5" /> Procedimentos
-                          </TabsTrigger>
-                          <TabsTrigger value="calendario" className="text-xs gap-1.5 data-[state=active]:bg-card">
-                            <Calendar className="w-3.5 h-3.5" /> Calendário
                           </TabsTrigger>
                           <TabsTrigger value="descontos" className="text-xs gap-1.5 data-[state=active]:bg-card">
                             <Tag className="w-3.5 h-3.5" /> Descontos
@@ -315,6 +327,8 @@ const Index = () => {
                       </Button>
                     </div>
                     <TabsContent value="dashboard"><AdminDashboard onNavigate={() => {}} /></TabsContent>
+                    <TabsContent value="financeiro"><AdminFinanceiro /></TabsContent>
+                    <TabsContent value="transacoes"><AdminTransacoes /></TabsContent>
                     <TabsContent value="profissionais"><AdminProfissionais /></TabsContent>
                     <TabsContent value="procedimentos"><AdminProcedimentos /></TabsContent>
                     <TabsContent value="calendario"><AdminCalendario /></TabsContent>
