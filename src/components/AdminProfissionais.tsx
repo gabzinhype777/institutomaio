@@ -22,6 +22,7 @@ interface Profissional {
   nome: string;
   especialidade: string;
   ativo: boolean;
+  user_id: string | null;
 }
 
 import { useActiveClinic } from "@/hooks/useActiveClinic";
@@ -34,6 +35,7 @@ export function AdminProfissionais() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [nome, setNome] = useState("");
   const [especialidades, setEspecialidades] = useState<string[]>([]);
+  const [userIdInput, setUserIdInput] = useState("");
   const [horariosProfId, setHorariosProfId] = useState<string | null>(null);
   const [horariosProfNome, setHorariosProfNome] = useState("");
   const [excecoesProfId, setExcecoesProfId] = useState<string | null>(null);
@@ -78,19 +80,19 @@ export function AdminProfissionais() {
   });
 
   const upsertMutation = useMutation({
-    mutationFn: async (prof: { id?: string; nome: string; especialidades: string[] }) => {
+    mutationFn: async (prof: { id?: string; nome: string; especialidades: string[]; user_id: string | null }) => {
       if (!clinic) throw new Error("Sem clínica ativa");
       const especialidade = prof.especialidades.join(", ");
       if (prof.id) {
         const { error } = await supabase
           .from("profissionais")
-          .update({ nome: prof.nome, especialidade })
+          .update({ nome: prof.nome, especialidade, user_id: prof.user_id })
           .eq("id", prof.id);
         if (error) throw error;
       } else {
         const { data, error } = await supabase
           .from("profissionais")
-          .insert({ nome: prof.nome, especialidade, clinic_id: clinic.id })
+          .insert({ nome: prof.nome, especialidade, clinic_id: clinic.id, user_id: prof.user_id })
           .select("id")
           .single();
         if (error) throw error;
@@ -161,12 +163,14 @@ export function AdminProfissionais() {
     setEditingId(null);
     setNome("");
     setEspecialidades([]);
+    setUserIdInput("");
   };
 
   const startEdit = (p: Profissional) => {
     setEditingId(p.id);
     setNome(p.nome);
     setEspecialidades(p.especialidade ? p.especialidade.split(", ").filter(Boolean) : []);
+    setUserIdInput(p.user_id ?? "");
     setShowForm(true);
   };
 
@@ -179,7 +183,17 @@ export function AdminProfissionais() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!nome.trim() || especialidades.length === 0) return;
-    upsertMutation.mutate({ id: editingId ?? undefined, nome: nome.trim(), especialidades });
+    const trimmedUserId = userIdInput.trim();
+    if (trimmedUserId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(trimmedUserId)) {
+      toast({ title: "User ID inválido", description: "Use o UUID do usuário (auth).", variant: "destructive" });
+      return;
+    }
+    upsertMutation.mutate({
+      id: editingId ?? undefined,
+      nome: nome.trim(),
+      especialidades,
+      user_id: trimmedUserId || null,
+    });
   };
 
   return (
@@ -227,9 +241,22 @@ export function AdminProfissionais() {
                       </label>
                     ))}
                   </div>
-                  {especialidades.length === 0 && (
+                {especialidades.length === 0 && (
                     <p className="text-xs text-muted-foreground">Selecione ao menos uma especialidade</p>
                   )}
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="user_id">User ID (opcional — vincula ao Portal do Profissional)</Label>
+                  <Input
+                    id="user_id"
+                    value={userIdInput}
+                    onChange={(e) => setUserIdInput(e.target.value)}
+                    placeholder="UUID do usuário autenticado (auth.users.id)"
+                    className="font-mono text-xs"
+                  />
+                  <p className="text-[11px] text-muted-foreground">
+                    Cole aqui o ID do usuário (Supabase → Authentication → Users) para que ele possa acessar o Portal do Profissional em <code>/profissional</code>.
+                  </p>
                 </div>
                 <div className="flex gap-2">
                   <Button type="submit" disabled={upsertMutation.isPending} size="sm" className="gap-2">
