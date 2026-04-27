@@ -24,10 +24,12 @@ export type Database = {
           id: string
           motivo_cancelamento: string | null
           observacoes: string | null
+          pacote_cliente_id: string | null
           presenca_confirmada_em: string | null
           procedimento_id: number
           profissional_id: string | null
           registrado_clairis: boolean
+          sala_id: string | null
           status: string
           user_id: string
         }
@@ -40,10 +42,12 @@ export type Database = {
           id?: string
           motivo_cancelamento?: string | null
           observacoes?: string | null
+          pacote_cliente_id?: string | null
           presenca_confirmada_em?: string | null
           procedimento_id: number
           profissional_id?: string | null
           registrado_clairis?: boolean
+          sala_id?: string | null
           status?: string
           user_id: string
         }
@@ -56,10 +60,12 @@ export type Database = {
           id?: string
           motivo_cancelamento?: string | null
           observacoes?: string | null
+          pacote_cliente_id?: string | null
           presenca_confirmada_em?: string | null
           procedimento_id?: number
           profissional_id?: string | null
           registrado_clairis?: boolean
+          sala_id?: string | null
           status?: string
           user_id?: string
         }
@@ -920,6 +926,155 @@ export type Database = {
         }
         Relationships: []
       }
+      pacotes: {
+        Row: {
+          ativo: boolean
+          clinic_id: string
+          created_at: string
+          descricao: string | null
+          id: string
+          nome: string
+          preco: number
+          preco_avulso_referencia: number | null
+          procedimento_id: number | null
+          total_sessoes: number
+          updated_at: string
+          validade_dias: number
+        }
+        Insert: {
+          ativo?: boolean
+          clinic_id: string
+          created_at?: string
+          descricao?: string | null
+          id?: string
+          nome: string
+          preco: number
+          preco_avulso_referencia?: number | null
+          procedimento_id?: number | null
+          total_sessoes: number
+          updated_at?: string
+          validade_dias?: number
+        }
+        Update: {
+          ativo?: boolean
+          clinic_id?: string
+          created_at?: string
+          descricao?: string | null
+          id?: string
+          nome?: string
+          preco?: number
+          preco_avulso_referencia?: number | null
+          procedimento_id?: number | null
+          total_sessoes?: number
+          updated_at?: string
+          validade_dias?: number
+        }
+        Relationships: []
+      }
+      pacotes_cliente: {
+        Row: {
+          cliente_id: string
+          clinic_id: string
+          created_at: string
+          data_compra: string
+          data_validade: string
+          id: string
+          observacoes: string | null
+          pacote_id: string
+          sessoes_usadas: number
+          status: string
+          total_sessoes: number
+          transacao_id: string | null
+          user_id: string | null
+          valor_pago: number
+          vendido_por: string | null
+        }
+        Insert: {
+          cliente_id: string
+          clinic_id: string
+          created_at?: string
+          data_compra?: string
+          data_validade: string
+          id?: string
+          observacoes?: string | null
+          pacote_id: string
+          sessoes_usadas?: number
+          status?: string
+          total_sessoes: number
+          transacao_id?: string | null
+          user_id?: string | null
+          valor_pago: number
+          vendido_por?: string | null
+        }
+        Update: {
+          cliente_id?: string
+          clinic_id?: string
+          created_at?: string
+          data_compra?: string
+          data_validade?: string
+          id?: string
+          observacoes?: string | null
+          pacote_id?: string
+          sessoes_usadas?: number
+          status?: string
+          total_sessoes?: number
+          transacao_id?: string | null
+          user_id?: string | null
+          valor_pago?: number
+          vendido_por?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pacotes_cliente_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes_clinica"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pacotes_cliente_pacote_id_fkey"
+            columns: ["pacote_id"]
+            isOneToOne: false
+            referencedRelation: "pacotes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pacotes_uso: {
+        Row: {
+          agendamento_id: string | null
+          clinic_id: string
+          consumido_em: string
+          consumido_por: string | null
+          id: string
+          pacote_cliente_id: string
+        }
+        Insert: {
+          agendamento_id?: string | null
+          clinic_id: string
+          consumido_em?: string
+          consumido_por?: string | null
+          id?: string
+          pacote_cliente_id: string
+        }
+        Update: {
+          agendamento_id?: string | null
+          clinic_id?: string
+          consumido_em?: string
+          consumido_por?: string | null
+          id?: string
+          pacote_cliente_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pacotes_uso_pacote_cliente_id_fkey"
+            columns: ["pacote_cliente_id"]
+            isOneToOne: false
+            referencedRelation: "pacotes_cliente"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       procedimentos: {
         Row: {
           ativo: boolean
@@ -1057,6 +1212,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      salas: {
+        Row: {
+          ativo: boolean
+          capacidade: number
+          clinic_id: string
+          cor: string | null
+          created_at: string
+          id: string
+          nome: string
+          observacoes: string | null
+          tipo: string
+        }
+        Insert: {
+          ativo?: boolean
+          capacidade?: number
+          clinic_id: string
+          cor?: string | null
+          created_at?: string
+          id?: string
+          nome: string
+          observacoes?: string | null
+          tipo?: string
+        }
+        Update: {
+          ativo?: boolean
+          capacidade?: number
+          clinic_id?: string
+          cor?: string | null
+          created_at?: string
+          id?: string
+          nome?: string
+          observacoes?: string | null
+          tipo?: string
+        }
+        Relationships: []
       }
       transacoes: {
         Row: {
@@ -1235,10 +1426,12 @@ export type Database = {
           id: string
           motivo_cancelamento: string | null
           observacoes: string | null
+          pacote_cliente_id: string | null
           presenca_confirmada_em: string | null
           procedimento_id: number
           profissional_id: string | null
           registrado_clairis: boolean
+          sala_id: string | null
           status: string
           user_id: string
         }[]
@@ -1276,6 +1469,10 @@ export type Database = {
           total_visitas: number
           ultima_visita: string
         }[]
+      }
+      consumir_sessao_pacote: {
+        Args: { _agendamento_id?: string; _pacote_cliente_id: string }
+        Returns: Json
       }
       contar_atendimentos_com_profissional: {
         Args: { _profissional_id: string; _user_id: string }
@@ -1358,6 +1555,24 @@ export type Database = {
         }[]
       }
       user_clinics: { Args: { _user_id: string }; Returns: string[] }
+      vender_pacote: {
+        Args: {
+          _cliente_id: string
+          _forma_pagamento?: string
+          _pacote_id: string
+          _valor_pago: number
+        }
+        Returns: string
+      }
+      verificar_conflito_sala: {
+        Args: {
+          _excluir_agendamento?: string
+          _fim: string
+          _inicio: string
+          _sala_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
       clinic_role: "owner" | "admin" | "professional" | "reception"
