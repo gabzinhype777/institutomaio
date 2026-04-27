@@ -4,3 +4,5 @@ project_id = "aaeerclxtpcccttoowvv"
 verify_jwt = false
 [functions.create-test-admin]
 verify_jwt = false
+[functions.processar-mensagens]
+verify_jwt = true

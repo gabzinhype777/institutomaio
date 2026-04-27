@@ -110,6 +110,42 @@ export type Database = {
           },
         ]
       }
+      anamnese_templates: {
+        Row: {
+          ativo: boolean
+          campos: Json
+          clinic_id: string | null
+          created_at: string
+          descricao: string | null
+          id: string
+          nome: string
+          updated_at: string
+          vertical: string
+        }
+        Insert: {
+          ativo?: boolean
+          campos?: Json
+          clinic_id?: string | null
+          created_at?: string
+          descricao?: string | null
+          id?: string
+          nome: string
+          updated_at?: string
+          vertical: string
+        }
+        Update: {
+          ativo?: boolean
+          campos?: Json
+          clinic_id?: string | null
+          created_at?: string
+          descricao?: string | null
+          id?: string
+          nome?: string
+          updated_at?: string
+          vertical?: string
+        }
+        Relationships: []
+      }
       anamneses: {
         Row: {
           campos: Json
@@ -119,6 +155,7 @@ export type Database = {
           id: string
           observacoes: string | null
           profissional_id: string | null
+          template_id: string | null
           updated_at: string
         }
         Insert: {
@@ -129,6 +166,7 @@ export type Database = {
           id?: string
           observacoes?: string | null
           profissional_id?: string | null
+          template_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -139,6 +177,7 @@ export type Database = {
           id?: string
           observacoes?: string | null
           profissional_id?: string | null
+          template_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -613,6 +652,54 @@ export type Database = {
           },
         ]
       }
+      evolucoes: {
+        Row: {
+          agendamento_id: string | null
+          autor_id: string | null
+          cliente_id: string
+          clinic_id: string
+          conduta: string | null
+          created_at: string
+          descricao: string
+          id: string
+          materiais_utilizados: string | null
+          observacoes_privadas: string | null
+          profissional_id: string | null
+          proxima_sessao: string | null
+          updated_at: string
+        }
+        Insert: {
+          agendamento_id?: string | null
+          autor_id?: string | null
+          cliente_id: string
+          clinic_id: string
+          conduta?: string | null
+          created_at?: string
+          descricao: string
+          id?: string
+          materiais_utilizados?: string | null
+          observacoes_privadas?: string | null
+          profissional_id?: string | null
+          proxima_sessao?: string | null
+          updated_at?: string
+        }
+        Update: {
+          agendamento_id?: string | null
+          autor_id?: string | null
+          cliente_id?: string
+          clinic_id?: string
+          conduta?: string | null
+          created_at?: string
+          descricao?: string
+          id?: string
+          materiais_utilizados?: string | null
+          observacoes_privadas?: string | null
+          profissional_id?: string | null
+          proxima_sessao?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       excecoes_profissional: {
         Row: {
           clinic_id: string
@@ -895,6 +982,93 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      mensagens_fila: {
+        Row: {
+          agendado_para: string
+          agendamento_id: string | null
+          canal: string
+          cliente_id: string | null
+          clinic_id: string
+          conteudo: string
+          created_at: string
+          destino: string
+          enviado_em: string | null
+          erro: string | null
+          evento: string
+          id: string
+          status: string
+          tentativas: number
+        }
+        Insert: {
+          agendado_para?: string
+          agendamento_id?: string | null
+          canal?: string
+          cliente_id?: string | null
+          clinic_id: string
+          conteudo: string
+          created_at?: string
+          destino: string
+          enviado_em?: string | null
+          erro?: string | null
+          evento: string
+          id?: string
+          status?: string
+          tentativas?: number
+        }
+        Update: {
+          agendado_para?: string
+          agendamento_id?: string | null
+          canal?: string
+          cliente_id?: string | null
+          clinic_id?: string
+          conteudo?: string
+          created_at?: string
+          destino?: string
+          enviado_em?: string | null
+          erro?: string | null
+          evento?: string
+          id?: string
+          status?: string
+          tentativas?: number
+        }
+        Relationships: []
+      }
+      mensagens_templates: {
+        Row: {
+          assunto: string | null
+          ativo: boolean
+          canal: string
+          clinic_id: string
+          corpo: string
+          created_at: string
+          evento: string
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          assunto?: string | null
+          ativo?: boolean
+          canal?: string
+          clinic_id: string
+          corpo: string
+          created_at?: string
+          evento: string
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          assunto?: string | null
+          ativo?: boolean
+          canal?: string
+          clinic_id?: string
+          corpo?: string
+          created_at?: string
+          evento?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       metas_clinica: {
         Row: {
@@ -1222,6 +1396,48 @@ export type Database = {
           },
         ]
       }
+      prontuario_fotos: {
+        Row: {
+          agendamento_id: string | null
+          cliente_id: string
+          clinic_id: string
+          created_at: string
+          evolucao_id: string | null
+          id: string
+          legenda: string | null
+          ordem: number
+          storage_path: string
+          tipo: string
+          uploaded_by: string | null
+        }
+        Insert: {
+          agendamento_id?: string | null
+          cliente_id: string
+          clinic_id: string
+          created_at?: string
+          evolucao_id?: string | null
+          id?: string
+          legenda?: string | null
+          ordem?: number
+          storage_path: string
+          tipo?: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          agendamento_id?: string | null
+          cliente_id?: string
+          clinic_id?: string
+          created_at?: string
+          evolucao_id?: string | null
+          id?: string
+          legenda?: string | null
+          ordem?: number
+          storage_path?: string
+          tipo?: string
+          uploaded_by?: string | null
+        }
+        Relationships: []
+      }
       salas: {
         Row: {
           ativo: boolean
@@ -1485,6 +1701,19 @@ export type Database = {
         }
         Returns: string
       }
+      agendar_mensagem: {
+        Args: {
+          _agendado_para: string
+          _agendamento_id: string
+          _canal: string
+          _cliente_id: string
+          _clinic_id: string
+          _conteudo: string
+          _destino: string
+          _evento: string
+        }
+        Returns: string
+      }
       aniversariantes_mes: {
         Args: { _clinic_id: string; _mes: number }
         Returns: {
@@ -1580,12 +1809,25 @@ export type Database = {
         Args: { _clinic_id: string; _data_fim: string; _data_inicio: string }
         Returns: Json
       }
+      dre_mensal: {
+        Args: { _ano: number; _clinic_id: string; _mes: number }
+        Returns: Json
+      }
       faturamento_diario: {
         Args: { _clinic_id: string; _data_fim: string; _data_inicio: string }
         Returns: {
           atendimentos: number
           dia: string
           faturamento: number
+        }[]
+      }
+      fluxo_caixa_periodo: {
+        Args: { _clinic_id: string; _data_fim: string; _data_inicio: string }
+        Returns: {
+          dia: string
+          entradas: number
+          saidas: number
+          saldo: number
         }[]
       }
       get_dias_trabalho: {
@@ -1654,6 +1896,16 @@ export type Database = {
           nome: string
           procedimento_id: number
           receita: number
+          total_atendimentos: number
+        }[]
+      }
+      relatorio_comissoes_clinica: {
+        Args: { _clinic_id: string; _data_fim: string; _data_inicio: string }
+        Returns: {
+          comissao: number
+          faturamento: number
+          nome: string
+          profissional_id: string
           total_atendimentos: number
         }[]
       }
