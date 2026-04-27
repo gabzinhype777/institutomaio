@@ -13,7 +13,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { CalendarIcon, Clock, Search, User, Phone, Send, Loader2, UserPlus, Star, DoorOpen, Package } from "lucide-react";
+import { CalendarIcon, Clock, Search, User, Phone, Send, Loader2, UserPlus, Star, DoorOpen, Package, Building2 } from "lucide-react";
 import { useActiveClinic } from "@/hooks/useActiveClinic";
 import { cn } from "@/lib/utils";
 
@@ -60,6 +60,7 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
   const [horario, setHorario] = useState("");
   const [observacoes, setObservacoes] = useState("");
   const [salaId, setSalaId] = useState<string>("");
+  const [unidadeId, setUnidadeId] = useState<string>("");
   const [pacoteClienteId, setPacoteClienteId] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const { clinic } = useActiveClinic();
@@ -103,14 +104,38 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
     enabled: !!selectedProcedimento,
   });
 
-  // Salas ativas da clínica
-  const { data: salas } = useQuery({
-    queryKey: ["salas-ativas", clinic?.id],
+  // Unidades ativas da clínica
+  const { data: unidades } = useQuery({
+    queryKey: ["unidades-ativas", clinic?.id],
     queryFn: async () => {
       if (!clinic) return [];
       const { data, error } = await supabase
-        .from("salas").select("id, nome, tipo")
+        .from("unidades").select("id, nome, principal")
+        .eq("clinic_id", clinic.id).eq("ativo", true).order("principal", { ascending: false }).order("nome");
+      if (error) throw error;
+      return data ?? [];
+    },
+    enabled: !!clinic?.id,
+  });
+
+  // Auto-selecionar unidade principal
+  useEffect(() => {
+    if (!unidadeId && unidades && unidades.length > 0) {
+      const principal = unidades.find((u: any) => u.principal) ?? unidades[0];
+      setUnidadeId(principal.id);
+    }
+  }, [unidades, unidadeId]);
+
+  // Salas ativas da clínica (filtradas por unidade quando selecionada)
+  const { data: salas } = useQuery({
+    queryKey: ["salas-ativas", clinic?.id, unidadeId],
+    queryFn: async () => {
+      if (!clinic) return [];
+      let q = supabase
+        .from("salas").select("id, nome, tipo, unidade_id")
         .eq("clinic_id", clinic.id).eq("ativo", true).order("nome");
+      if (unidadeId) q = q.or(`unidade_id.eq.${unidadeId},unidade_id.is.null`);
+      const { data, error } = await q;
       if (error) throw error;
       return data ?? [];
     },
@@ -335,13 +360,14 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
 
       // Vincular sala e/ou pacote ao agendamento recém-criado
       const agendamentoId = novoId as unknown as string;
-      if (agendamentoId && (salaId || pacoteClienteId)) {
+      if (agendamentoId && (salaId || pacoteClienteId || unidadeId)) {
         const patch: Record<string, any> = {};
         if (salaId) patch.sala_id = salaId;
         if (pacoteClienteId) patch.pacote_cliente_id = pacoteClienteId;
+        if (unidadeId) patch.unidade_id = unidadeId;
         const { error: upErr } = await supabase
           .from("agendamentos").update(patch).eq("id", agendamentoId);
-        if (upErr) toast.warning(`Agendamento criado, mas falhou ao vincular sala/pacote: ${upErr.message}`);
+        if (upErr) toast.warning(`Agendamento criado, mas falhou ao vincular sala/pacote/unidade: ${upErr.message}`);
       }
 
       const procNome = selectedProcedimento?.nome_popular || selectedProcedimento?.procedimento || "";
