@@ -143,6 +143,19 @@ export function AuthForm() {
           <Button type="submit" variant="gold" size="lg" className="w-full mt-6" disabled={loading}>
             {loading ? "Aguarde..." : isLogin ? "Entrar" : "Cadastrar"}
           </Button>
+
+          {isLogin && typeof window !== "undefined" && /lovable\.app|localhost/.test(window.location.hostname) && (
+            <button
+              type="button"
+              onClick={() => {
+                setEmail("adm1clinicamaio@gmail.com");
+                toast.info("E-mail admin preenchido. Digite a senha e clique em Entrar.");
+              }}
+              className="w-full text-[11px] text-muted-foreground hover:text-primary transition-colors mt-2 underline"
+            >
+              ⚡ Preencher e-mail do admin (dev)
+            </button>
+          )}
         </form>
 
         <div className="mt-6 text-center">
