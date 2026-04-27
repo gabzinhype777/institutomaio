@@ -103,7 +103,41 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
     enabled: !!selectedProcedimento,
   });
 
-  // Preferred professional for this patient + specialty
+  // Salas ativas da clínica
+  const { data: salas } = useQuery({
+    queryKey: ["salas-ativas", clinic?.id],
+    queryFn: async () => {
+      if (!clinic) return [];
+      const { data, error } = await supabase
+        .from("salas").select("id, nome, tipo")
+        .eq("clinic_id", clinic.id).eq("ativo", true).order("nome");
+      if (error) throw error;
+      return data ?? [];
+    },
+    enabled: !!clinic?.id,
+  });
+
+  // Pacotes ativos do cliente (saldo > 0)
+  const { data: pacotesCliente } = useQuery({
+    queryKey: ["pacotes-cliente-ativos", patient?.id, procedimentoId],
+    queryFn: async () => {
+      if (!patient || !clinic) return [];
+      const { data, error } = await supabase
+        .from("pacotes_cliente")
+        .select("id, total_sessoes, sessoes_usadas, data_validade, pacotes(nome, procedimento_id)")
+        .eq("clinic_id", clinic.id)
+        .eq("user_id", patient.id)
+        .eq("status", "ativo")
+        .gte("data_validade", new Date().toISOString().slice(0, 10));
+      if (error) throw error;
+      // Filtrar: pacote genérico (procedimento_id null) OU bate com procedimento selecionado
+      return (data ?? []).filter((pc: any) =>
+        !pc.pacotes?.procedimento_id ||
+        String(pc.pacotes.procedimento_id) === procedimentoId
+      );
+    },
+    enabled: !!patient && !!clinic?.id,
+  });
   const { data: preferidoData } = useQuery({
     queryKey: ["profissional-preferido", patient?.id, selectedProcedimento?.especialidade],
     queryFn: async () => {
