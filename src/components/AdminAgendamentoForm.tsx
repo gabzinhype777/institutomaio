@@ -13,7 +13,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { CalendarIcon, Clock, Search, User, Phone, Send, Loader2, UserPlus, Star } from "lucide-react";
+import { CalendarIcon, Clock, Search, User, Phone, Send, Loader2, UserPlus, Star, DoorOpen, Package } from "lucide-react";
+import { useActiveClinic } from "@/hooks/useActiveClinic";
 import { cn } from "@/lib/utils";
 
 export interface PrefilledPatient {
@@ -58,7 +59,10 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
   const [date, setDate] = useState<Date>();
   const [horario, setHorario] = useState("");
   const [observacoes, setObservacoes] = useState("");
+  const [salaId, setSalaId] = useState<string>("");
+  const [pacoteClienteId, setPacoteClienteId] = useState<string>("");
   const [loading, setLoading] = useState(false);
+  const { clinic } = useActiveClinic();
 
   // Sync prefilled props
   useEffect(() => {
