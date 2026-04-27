@@ -276,6 +276,8 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
     setDate(undefined);
     setHorario("");
     setObservacoes("");
+    setSalaId("");
+    setPacoteClienteId("");
     setNewName("");
     setNewPhone("");
     setNewGender("");
@@ -295,8 +297,25 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
       const [h, m] = horario.split(":").map(Number);
       const dataHorario = new Date(date);
       dataHorario.setHours(h, m, 0, 0);
+      const duracao = selectedProcedimento?.duracao_minutos ?? 30;
+      const dataFim = new Date(dataHorario.getTime() + duracao * 60_000);
 
-      const { error } = await supabase.rpc("agendar_consulta", {
+      // Verifica conflito de sala antes
+      if (salaId) {
+        const { data: conflito, error: cErr } = await supabase.rpc("verificar_conflito_sala", {
+          _sala_id: salaId,
+          _inicio: dataHorario.toISOString(),
+          _fim: dataFim.toISOString(),
+        });
+        if (cErr) throw cErr;
+        if (conflito) {
+          toast.error("Sala/recurso já ocupado neste horário.");
+          setLoading(false);
+          return;
+        }
+      }
+
+      const { data: novoId, error } = await supabase.rpc("agendar_consulta", {
         _user_id: patient.id,
         _procedimento_id: Number(procedimentoId),
         _profissional_id: profissionalId,
@@ -314,6 +333,17 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
         throw error;
       }
 
+      // Vincular sala e/ou pacote ao agendamento recém-criado
+      const agendamentoId = novoId as unknown as string;
+      if (agendamentoId && (salaId || pacoteClienteId)) {
+        const patch: Record<string, any> = {};
+        if (salaId) patch.sala_id = salaId;
+        if (pacoteClienteId) patch.pacote_cliente_id = pacoteClienteId;
+        const { error: upErr } = await supabase
+          .from("agendamentos").update(patch).eq("id", agendamentoId);
+        if (upErr) toast.warning(`Agendamento criado, mas falhou ao vincular sala/pacote: ${upErr.message}`);
+      }
+
       const procNome = selectedProcedimento?.nome_popular || selectedProcedimento?.procedimento || "";
       const profNome = profissionais?.find((p) => p.id === profissionalId)?.nome;
       toast.success("Agendamento criado!", {
@@ -322,6 +352,7 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
 
       queryClient.invalidateQueries({ queryKey: ["admin-agendamentos"] });
       queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["pacotes-cliente-ativos"] });
       resetForm();
       onSuccess?.();
     } catch (err: any) {
