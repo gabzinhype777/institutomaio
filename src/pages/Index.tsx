@@ -114,6 +114,7 @@ const Index = () => {
     { key: "procedimentos", label: "Procedimentos", icon: Stethoscope },
     { key: "salas", label: "Salas & Recursos", icon: DoorOpen },
     { key: "pacotes", label: "Pacotes", icon: Package },
+    { key: "espera", label: "Lista de Espera", icon: Hourglass },
     { key: "descontos", label: "Descontos", icon: Tag },
   ];
 
@@ -300,6 +301,7 @@ const Index = () => {
                     {adminSubTab === "calendario" && <AdminCalendario />}
                     {adminSubTab === "salas" && <AdminSalas />}
                     {adminSubTab === "pacotes" && <AdminPacotes />}
+                    {adminSubTab === "espera" && <AdminListaEspera />}
                     {adminSubTab === "descontos" && <AdminDescontos />}
                   </div>
                 </div>
@@ -368,6 +370,7 @@ const Index = () => {
                     <TabsContent value="avaliacoes"><AdminAvaliacoes /></TabsContent>
                     <TabsContent value="salas"><AdminSalas /></TabsContent>
                     <TabsContent value="pacotes"><AdminPacotes /></TabsContent>
+                    <TabsContent value="espera"><AdminListaEspera /></TabsContent>
                     <TabsContent value="descontos"><AdminDescontos /></TabsContent>
                   </Tabs>
                 </>
