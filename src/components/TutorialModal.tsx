@@ -44,7 +44,7 @@ const slides = [
   {
     id: "proposta",
     title: "Seu sorriso, seu tempo",
-    subtitle: "Vizi",
+    subtitle: "Instituto Maio",
     content: (
       <div className="flex flex-col items-center text-center gap-5">
         <motion.div

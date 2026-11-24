@@ -48,7 +48,7 @@ function phoneDigits(phone: string | null | undefined): string {
 
 function waLink(phone: string | null | undefined, patientName: string, dateStr: string): string {
   const digits = phoneDigits(phone);
-  const msg = encodeURIComponent(`Olá ${patientName}, confirmamos sua consulta no Vizi em ${dateStr}. Qualquer dúvida, estamos à disposição!`);
+  const msg = encodeURIComponent(`Olá ${patientName}, confirmamos sua consulta no Instituto Maio em ${dateStr}. Qualquer dúvida, estamos à disposição!`);
   return `https://wa.me/55${digits}?text=${msg}`;
 }
 
@@ -263,7 +263,7 @@ export function AdminCalendario() {
     const procName = a.procedimentos?.nome_popular || a.procedimentos?.procedimento || "—";
     const procTecnico = a.procedimentos?.nome_popular ? a.procedimentos.procedimento : null;
     const lines = [
-      "AGENDAMENTO — Vizi",
+      "AGENDAMENTO — Instituto Maio",
       `Paciente: ${a.profiles?.full_name || "—"}`,
       `Telefone: ${a.profiles?.phone || "—"}`,
       `Procedimento: ${procName}${procTecnico ? ` (${procTecnico})` : ""}`,

@@ -70,7 +70,7 @@ export default function Onboarding() {
       toast({ title: "Erro ao criar negócio", description: error.message, variant: "destructive" });
       return;
     }
-    toast({ title: "Negócio criado!", description: "Bem-vindo ao Vizi." });
+    toast({ title: "Negócio criado!", description: "Bem-vindo ao Instituto Maio." });
     await refetch();
     navigate("/", { replace: true });
   };
@@ -141,7 +141,7 @@ export default function Onboarding() {
               <div className="space-y-2">
                 <Label htmlFor="slug">Endereço público</Label>
                 <div className="flex items-center">
-                  <span className="text-xs text-muted-foreground font-body whitespace-nowrap pr-1">vizi.app/c/</span>
+                  <span className="text-xs text-muted-foreground font-body whitespace-nowrap pr-1">institutomaio.app/c/</span>
                   <Input
                     id="slug"
                     value={slug}

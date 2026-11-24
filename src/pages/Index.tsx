@@ -139,16 +139,16 @@ const Index = () => {
             ) : (
               <div className="w-9 h-9 rounded-xl gradient-gold flex items-center justify-center shadow-gold">
                 <span className="text-primary-foreground font-display font-bold text-sm tracking-wide">
-                  {clinic?.name?.slice(0, 2).toUpperCase() ?? "Vz"}
+                  {clinic?.name?.slice(0, 2).toUpperCase() ?? "IM"}
                 </span>
               </div>
             )}
             <div>
               <h1 className="text-lg font-display font-bold text-foreground leading-none tracking-wide">
-                {clinic?.name ?? "Vizi"}
+                {clinic?.name ?? "Instituto Maio"}
               </h1>
               <p className="text-[9px] font-body uppercase tracking-[0.25em] text-muted-foreground mt-0.5">
-                {clinic ? "Powered by Vizi" : "Agendamento inteligente"}
+                Odontologia & Estética
               </p>
             </div>
           </div>
