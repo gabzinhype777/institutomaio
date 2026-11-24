@@ -148,12 +148,13 @@ export function AuthForm() {
             <button
               type="button"
               onClick={() => {
-                setEmail("adm1clinicamaio@gmail.com");
-                toast.info("E-mail admin preenchido. Digite a senha e clique em Entrar.");
+                setEmail("teste@institutomaio.com");
+                setPassword("Maio@2026");
+                toast.info("Login de teste preenchido. Clique em Entrar.");
               }}
               className="w-full text-[11px] text-muted-foreground hover:text-primary transition-colors mt-2 underline"
             >
-              ⚡ Preencher e-mail do admin (dev)
+              ⚡ Preencher login de teste (dev)
             </button>
           )}
         </form>
