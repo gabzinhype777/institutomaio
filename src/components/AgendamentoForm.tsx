@@ -144,12 +144,9 @@ export function AgendamentoForm({ preSelectedProcedimento }: AgendamentoFormProp
     queryKey: ["excecoes-profissional-datas", profissionalId],
     queryFn: async () => {
       if (!profissionalId) return [];
-      const { data, error } = await supabase
-        .from("excecoes_profissional")
-        .select("data")
-        .eq("profissional_id", profissionalId);
+      const { data, error } = await supabase.rpc("get_datas_bloqueadas" as any, { _profissional_id: profissionalId });
       if (error) throw error;
-      return (data ?? []).map(e => e.data);
+      return ((data as unknown as string[]) ?? []);
     },
     enabled: !!profissionalId,
   });

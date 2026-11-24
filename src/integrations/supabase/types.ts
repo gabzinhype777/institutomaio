@@ -1830,6 +1830,10 @@ export type Database = {
           saldo: number
         }[]
       }
+      get_datas_bloqueadas: {
+        Args: { _profissional_id: string }
+        Returns: string[]
+      }
       get_dias_trabalho: {
         Args: { _profissional_id: string }
         Returns: number[]
