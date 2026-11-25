@@ -95,17 +95,12 @@ const Index = () => {
   }, [activeTab, isAdmin]);
 
   const handleAgendar = (id: number, nome: string, tipoAgendamento?: string) => {
-    if (!user) {
-      setSelectedProcedimento({ id, nome, tipoAgendamento });
-      setActiveTab("agendamentos");
-      return;
-    }
     setSelectedProcedimento({ id, nome, tipoAgendamento });
-    setActiveTab("agendamentos");
+    handleTabChange("agendamentos");
   };
 
   const isAdminTab = activeTab === "admin";
-  const containerClass = isAdminTab && isDesktopAdmin ? "max-w-7xl" : "max-w-2xl";
+  const containerClass = (isAdminTab && isDesktopAdmin) || activeTab === "procedimentos" ? "max-w-6xl" : "max-w-2xl";
 
   const adminSidebarItems = [
     { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -131,13 +126,13 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background relative">
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-background/75 supports-[backdrop-filter]:bg-background/60 backdrop-blur-xl border-b border-border/60">
+      <header className="sticky top-0 z-50 bg-background/95 border-b border-border">
         <div className={`container ${containerClass} mx-auto px-4 py-3.5 flex items-center justify-between`}>
           <div className="flex items-center gap-3">
             {clinic?.logo_url ? (
-              <img src={clinic.logo_url} alt={clinic.name} className="w-9 h-9 rounded-xl object-cover shadow-gold" />
+              <img src={clinic.logo_url} alt={clinic.name} className="w-9 h-9 rounded-lg object-cover" />
             ) : (
-              <div className="w-9 h-9 rounded-xl gradient-gold flex items-center justify-center shadow-gold">
+              <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center" aria-hidden="true">
                 <span className="text-primary-foreground font-display font-bold text-sm tracking-wide">
                   {clinic?.name?.slice(0, 2).toUpperCase() ?? "IM"}
                 </span>
@@ -147,7 +142,7 @@ const Index = () => {
               <h1 className="text-lg font-display font-bold text-foreground leading-none tracking-wide">
                 {clinic?.name ?? "Instituto Maio"}
               </h1>
-              <p className="text-[9px] font-body uppercase tracking-[0.25em] text-muted-foreground mt-0.5">
+              <p className="text-xs font-body text-muted-foreground mt-1">
                 Odontologia & Estética
               </p>
             </div>
@@ -187,35 +182,35 @@ const Index = () => {
       <main className={`container ${containerClass} mx-auto px-4 py-6 pb-[calc(6.5rem+env(safe-area-inset-bottom))] relative z-10`}>
         <Tabs value={activeTab} onValueChange={handleTabChange}>
           {/* Bottom tab bar — hidden on md+ when admin */}
-          <TabsList aria-label="Navegação principal" className="fixed bottom-0 left-1/2 -translate-x-1/2 z-50 h-auto rounded-none md:rounded-2xl md:bottom-4 md:border md:max-w-md w-full bg-card/80 backdrop-blur-xl border-t border-border/60 shadow-soft flex justify-center gap-1 px-3 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] md:pb-1.5">
+          <TabsList aria-label="Navegação principal" className="fixed bottom-0 left-1/2 -translate-x-1/2 z-50 h-auto rounded-none md:rounded-2xl md:bottom-4 md:border md:max-w-md w-full bg-card border-t border-border md:shadow-elevated flex justify-center gap-1 px-3 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] md:pb-1.5">
             <TabsTrigger
               value="procedimentos"
-              className="flex-1 flex flex-col items-center gap-1 h-14 focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:gradient-gold-subtle data-[state=active]:text-primary data-[state=active]:shadow-soft rounded-2xl transition-all duration-400"
+              className="flex-1 flex flex-col items-center gap-1 h-14 focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:bg-accent data-[state=active]:text-primary data-[state=active]:shadow-none rounded-xl transition-colors"
             >
               <ClipboardList className="w-5 h-5" />
-              <span className="text-[9px] font-body tracking-[0.15em] uppercase font-medium">Procedimentos</span>
+              <span className="text-[11px] font-body font-medium">Procedimentos</span>
             </TabsTrigger>
             <TabsTrigger
               value="agendamentos"
-              className="flex-1 flex flex-col items-center gap-1 h-14 focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:gradient-gold-subtle data-[state=active]:text-primary data-[state=active]:shadow-soft rounded-2xl transition-all duration-400"
+              className="flex-1 flex flex-col items-center gap-1 h-14 focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:bg-accent data-[state=active]:text-primary data-[state=active]:shadow-none rounded-xl transition-colors"
             >
               <CalendarDays className="w-5 h-5" />
-              <span className="text-[9px] font-body tracking-[0.15em] uppercase font-medium">Agendamentos</span>
+              <span className="text-[11px] font-body font-medium">Agendamentos</span>
             </TabsTrigger>
             <TabsTrigger
               value="perfil"
-              className="flex-1 flex flex-col items-center gap-1 h-14 focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:gradient-gold-subtle data-[state=active]:text-primary data-[state=active]:shadow-soft rounded-2xl transition-all duration-400"
+              className="flex-1 flex flex-col items-center gap-1 h-14 focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:bg-accent data-[state=active]:text-primary data-[state=active]:shadow-none rounded-xl transition-colors"
             >
               <UserCircle className="w-5 h-5" />
-              <span className="text-[9px] font-body tracking-[0.15em] uppercase font-medium">Perfil</span>
+              <span className="text-[11px] font-body font-medium">Perfil</span>
             </TabsTrigger>
             {isAdmin && (
               <TabsTrigger
                 value="admin"
-                className="flex-1 flex flex-col items-center gap-1 h-14 focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:gradient-gold-subtle data-[state=active]:text-primary data-[state=active]:shadow-soft rounded-2xl transition-all duration-400"
+                className="flex-1 flex flex-col items-center gap-1 h-14 focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:bg-accent data-[state=active]:text-primary data-[state=active]:shadow-none rounded-xl transition-colors"
               >
                 <Shield className="w-5 h-5" />
-                <span className="text-[9px] font-body tracking-[0.15em] uppercase font-medium">Admin</span>
+                <span className="text-[11px] font-body font-medium">Admin</span>
               </TabsTrigger>
             )}
           </TabsList>

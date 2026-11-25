@@ -1,6 +1,5 @@
 import { motion } from "framer-motion";
-import { Calendar, ClipboardList, MessageCircle, Stethoscope, Scissors, Smile, Eye, Brain, Heart, ArrowRight, Sparkles, ShieldCheck, Wrench, Zap, Radio, AlertTriangle, FlaskConical, TrendingUp } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Calendar, ClipboardList, MessageCircle, Stethoscope, Scissors, Smile, Eye, Brain, Heart, Sparkles, ShieldCheck, Wrench, Zap, Radio, AlertTriangle, FlaskConical } from "lucide-react";
 
 const especialidadeIcons: Record<string, React.ReactNode> = {
   "Harmonização facial": <Sparkles className="w-4 h-4" />,
@@ -98,111 +97,79 @@ export function ProcedimentoCard({
   const showPrice = tipoAgendamento !== "orcamento";
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
+    <motion.article
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05, duration: 0.5, ease: "easeOut" }}
-      onClick={onViewDetail}
-      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onViewDetail(); } }}
-      role="button"
-      tabIndex={0}
-      aria-label={`Ver detalhes de ${displayName}`}
-      className="group relative bg-card rounded-[1.25rem] overflow-hidden cursor-pointer transition-all duration-500 ease-out flex flex-col h-full min-w-0 border border-border/70 shadow-card hover:shadow-elevated hover:border-primary/30 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      transition={{ delay: Math.min(index, 6) * 0.03, duration: 0.3, ease: "easeOut" }}
+      className="group flex flex-col h-full min-w-0 bg-card rounded-xl border border-border overflow-hidden transition-colors duration-200 hover:border-primary/40 focus-within:border-primary/40"
     >
-      {/* Image area */}
-      <div className="relative w-full aspect-[4/3] overflow-hidden bg-muted">
-        <img
-          src={image}
-          alt=""
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-          loading="lazy"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-card/70 via-transparent to-transparent" />
-
-        {/* Specialty badge */}
-        <div className="absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 bg-card/80 backdrop-blur-sm rounded-full px-2.5 py-1">
-          <span className="text-primary">{icon}</span>
-          <span className="text-[10px] font-body font-semibold text-card-foreground uppercase tracking-widest">
-            {especialidade}
-          </span>
+      <button
+        type="button"
+        onClick={onViewDetail}
+        aria-label={`Ver detalhes de ${displayName}`}
+        className="text-left flex flex-col flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      >
+        <div className="relative w-full aspect-[3/2] lg:aspect-[16/9] overflow-hidden bg-muted">
+          <img
+            src={image}
+            alt=""
+            className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            loading="lazy"
+          />
         </div>
+        <div className="px-4 pt-4 pb-3 flex flex-col flex-1">
+          <p className="flex items-center gap-1.5 text-xs font-body text-muted-foreground mb-1.5">
+            <span className="text-primary" aria-hidden="true">{icon}</span>
+            {especialidade}
+            {tipoAgendamento !== "livre" && tipo.badgeLabel && (
+              <span className="ml-auto text-[11px] text-foreground/70">{tipo.badgeLabel}</span>
+            )}
+          </p>
+          <h3 className="font-display text-[15px] font-semibold text-card-foreground leading-snug tracking-normal line-clamp-2">
+            {displayName}
+          </h3>
+          <p className="mt-1.5 text-sm font-body text-muted-foreground leading-relaxed line-clamp-2">
+            {descricao || procedimento}
+          </p>
+        </div>
+      </button>
 
-        {/* Popular badge */}
-        {popular && tipoAgendamento === "livre" && (
-          <div className="absolute bottom-2.5 left-2.5 z-10">
-            <Badge className="bg-primary/90 text-primary-foreground border-none text-[9px] font-body font-semibold gap-1 px-2 py-0.5 shadow-gold backdrop-blur-sm">
-              <TrendingUp className="w-3 h-3" />
-              Mais procurado
-            </Badge>
-          </div>
-        )}
-
-        {/* Tipo badge for non-livre */}
-        {tipoAgendamento !== "livre" && tipo.badgeLabel && (
-          <div className="absolute bottom-2.5 left-2.5 z-10">
-            <Badge className={`border text-[9px] font-body font-semibold gap-1 px-2 py-0.5 backdrop-blur-sm ${tipo.badgeClass}`}>
-              {tipoAgendamento === "avaliacao" ? <ClipboardList className="w-3 h-3" /> : <MessageCircle className="w-3 h-3" />}
-              {tipo.badgeLabel}
-            </Badge>
-          </div>
-        )}
-
-        {/* Action button */}
+      <div className="mx-4 border-t border-border" />
+      <div className="px-4 py-3 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          {showPrice ? (
+            <>
+              <span className="block text-[11px] font-body text-muted-foreground">A partir de</span>
+              <span className="block font-body text-base font-semibold text-foreground tabular-nums">
+                {preco.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+              </span>
+            </>
+          ) : (
+            <span className="block font-body text-sm text-muted-foreground">Valor sob consulta</span>
+          )}
+        </div>
         <button
-          onClick={(e) => { e.stopPropagation(); onAgendar(); }}
-          onKeyDown={(e) => e.stopPropagation()}
+          type="button"
+          onClick={onAgendar}
           aria-label={`${tipo.label}: ${displayName}`}
-          className={`absolute top-3 right-3 w-10 h-10 rounded-full ${tipo.btnClass} flex items-center justify-center shadow-soft group-hover:scale-105 transition-all duration-300 z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`}
+          className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-lg text-sm font-body font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card ${
+            tipoAgendamento === "livre"
+              ? "bg-primary text-primary-foreground hover:bg-primary/90"
+              : "border border-border text-foreground hover:border-primary/50 hover:text-primary"
+          }`}
         >
           {tipo.icon}
+          {tipo.label}
         </button>
       </div>
-
-      {/* Content */}
-      <div className="px-5 pt-4 pb-5 flex flex-col flex-1">
-        <h3 className="text-base font-display font-bold text-card-foreground leading-snug line-clamp-2 mb-1.5 tracking-tight">
-          {displayName}
-        </h3>
-
-        <p className="text-sm font-body text-muted-foreground leading-relaxed line-clamp-2 mb-4 flex-1">
-          {descricao || "Procedimento realizado com equipe qualificada."}
-        </p>
-
-        <div className="mt-auto pt-3">
-          <div className="gold-line mb-3" />
-          <div className="flex items-end justify-between">
-            <div>
-              {showPrice ? (
-                <>
-                  <span className="text-[10px] text-muted-foreground font-body uppercase tracking-wider block mb-0.5">A partir de</span>
-                  <span className="text-xl font-display font-bold text-gradient-gold leading-none">
-                    R$ {preco.toFixed(2).replace(".", ",")}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <span className="text-[10px] text-muted-foreground font-body uppercase tracking-wider block mb-0.5">Valor</span>
-                  <span className="text-sm font-display font-semibold text-muted-foreground leading-none">
-                    Sob consulta
-                  </span>
-                </>
-              )}
-            </div>
-            <div className="flex items-center gap-1 text-primary text-xs font-body font-medium opacity-70 group-hover:opacity-100 transition-opacity duration-300">
-              {tipo.label}
-              <ArrowRight className="w-3 h-3" />
-            </div>
-          </div>
-        </div>
-      </div>
-    </motion.div>
+    </motion.article>
   );
 }
 
 export function ProcedimentoSkeleton() {
   return (
-    <div className="bg-card rounded-2xl overflow-hidden flex flex-col h-full animate-pulse border border-border">
-      <div className="w-full aspect-[4/3] bg-muted" />
+    <div className="bg-card rounded-xl overflow-hidden flex flex-col h-full animate-pulse border border-border">
+      <div className="w-full aspect-[3/2] bg-muted" />
       <div className="px-4 pt-3 pb-4 flex flex-col flex-1">
         <div className="h-4 w-3/4 bg-muted rounded mb-2" />
         <div className="h-3 w-full bg-muted rounded mb-1" />

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Calendar, Clock, Scissors, Smile, Eye, Heart, Brain, Stethoscope, Award, MessageCircle } from "lucide-react";
+import { Calendar, Clock, Scissors, Smile, Eye, Heart, Brain, Stethoscope } from "lucide-react";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription, DrawerFooter, DrawerClose } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
@@ -23,7 +23,6 @@ const especialidadeImages: Record<string, string> = {
 const defaultConfig = { icon: Stethoscope, accent: "from-primary/20 to-primary/10" };
 const defaultImage = "https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=800&q=80";
 
-const WHATSAPP_NUMBER = "5511999999999"; // Número da clínica
 
 interface ProcedimentoDetailProps {
   open: boolean;
@@ -72,10 +71,7 @@ export function ProcedimentoDetail({ open, onOpenChange, procedimento, onAgendar
   const config = especialidadeConfig[procedimento.especialidade] || defaultConfig;
   const IconComponent = config.icon;
   const image = especialidadeImages[procedimento.especialidade] || defaultImage;
-  const parcelas = procedimento.preco > 150 ? (procedimento.preco / 3) : null;
 
-  const whatsappText = encodeURIComponent(`Olá! Gostaria de saber mais sobre o procedimento: ${displayName}`);
-  const whatsappLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${whatsappText}`;
 
   const handleAgendar = () => {
     closedByPopState.current = true;
@@ -138,10 +134,6 @@ export function ProcedimentoDetail({ open, onOpenChange, procedimento, onAgendar
                 <Clock className="w-3.5 h-3.5 text-primary" />
                 <span className="text-[11px] font-body font-medium text-foreground">{procedimento.duracao_minutos} min</span>
               </div>
-              <div className="flex items-center gap-1.5 bg-accent/40 rounded-full px-3 py-1.5">
-                <Award className="w-3.5 h-3.5 text-primary" />
-                <span className="text-[11px] font-body font-medium text-foreground">Equipe especializada</span>
-              </div>
             </div>
 
             {/* Full description */}
@@ -150,21 +142,19 @@ export function ProcedimentoDetail({ open, onOpenChange, procedimento, onAgendar
                 Sobre o procedimento
               </h4>
               <p className="text-sm font-body text-foreground/85 leading-relaxed whitespace-pre-line">
-                {procedimento.descricao || "Procedimento odontológico realizado com equipe qualificada e tecnologia de ponta."}
+                {procedimento.descricao || procedimento.procedimento}
               </p>
             </div>
 
             {/* Price */}
             <div className="bg-accent/40 rounded-2xl p-4 mb-2">
-              <span className="text-[10px] text-muted-foreground font-body uppercase tracking-wider block mb-1">A partir de</span>
-              <span className="text-2xl font-display font-bold text-gradient-gold">
-                R$ {procedimento.preco.toFixed(2).replace(".", ",")}
-              </span>
-              {parcelas && (
-                <span className="text-[11px] text-muted-foreground font-body block mt-1">
-                  ou 3x de R$ {parcelas.toFixed(2).replace(".", ",")} sem juros
-                </span>
-              )}
+              {procedimento.tipo_agendamento === "orcamento" ? (
+                <span className="text-base font-body text-foreground">Valor sob consulta</span>
+              ) : (<>
+              <span className="text-xs text-muted-foreground font-body block mb-1">A partir de</span>
+              <span className="text-2xl font-body font-semibold text-foreground tabular-nums">
+                {procedimento.preco.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+              </span></>)}
             </div>
           </div>
         </div>
@@ -173,7 +163,7 @@ export function ProcedimentoDetail({ open, onOpenChange, procedimento, onAgendar
         <DrawerFooter className="pt-0 px-5 pb-5 border-t border-border/40 bg-card sticky bottom-0">
           <Button variant="gold" size="lg" className="w-full rounded-2xl text-sm" onClick={handleAgendar}>
             <Calendar className="w-4 h-4 mr-2" />
-            Agendar Consulta
+            {procedimento.tipo_agendamento === "orcamento" ? "Solicitar orçamento" : procedimento.tipo_agendamento === "avaliacao" ? "Solicitar avaliação" : "Agendar consulta"}
           </Button>
           <div className="flex items-center gap-3">
             <DrawerClose asChild>
@@ -181,15 +171,6 @@ export function ProcedimentoDetail({ open, onOpenChange, procedimento, onAgendar
                 Fechar
               </Button>
             </DrawerClose>
-            <a
-              href={whatsappLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1.5 px-4 h-12 rounded-2xl border border-border text-sm font-body font-medium text-muted-foreground hover:text-foreground hover:border-primary/30 transition-all duration-300"
-            >
-              <MessageCircle className="w-4 h-4" />
-              WhatsApp
-            </a>
           </div>
         </DrawerFooter>
       </DrawerContent>
