@@ -6,3 +6,5 @@ verify_jwt = false
 verify_jwt = false
 [functions.processar-mensagens]
 verify_jwt = true
+[functions.assistente-procedimentos]
+verify_jwt = false

@@ -1,0 +1,1 @@
+- AI calls run in Supabase edge functions via @lovable.dev/ai-gateway (npm: import); never call models from the browser — keeps keys server-side.

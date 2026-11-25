@@ -6,6 +6,7 @@ import { ProcedimentoDetail } from "./ProcedimentoDetail";
 import { Input } from "@/components/ui/input";
 import { Search, Scissors, Smile, Eye, Heart, Brain, Stethoscope, ChevronDown, ChevronUp, ClipboardCheck, ArrowRight, Sparkles, ShieldCheck, Wrench, Zap, Radio, AlertTriangle, FlaskConical } from "lucide-react";
 import { motion } from "framer-motion";
+import { AssistenteProcedimentos } from "./AssistenteProcedimentos";
 import { sortByCategory } from "@/lib/categoryOrder";
 
 interface ProcedimentosListProps {
@@ -123,6 +124,8 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
           );
         })()}
       </section>
+
+      <AssistenteProcedimentos procedimentos={procedimentos} onSelect={setSelectedProcedimento} />
 
       {/* Search + filters */}
       <div className="space-y-3 border-b border-border" role="search">
