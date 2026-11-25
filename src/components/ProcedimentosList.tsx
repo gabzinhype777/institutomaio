@@ -88,61 +88,54 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Hero header */}
-      <div className="text-center py-4">
-        <h2 className="text-3xl font-display font-bold text-foreground tracking-tight">
-          Procedimentos
-        </h2>
-        <div className="gold-line w-16 mx-auto mt-3" />
-        <p className="text-muted-foreground font-body mt-3 text-xs max-w-xs mx-auto leading-relaxed">
-          Selecione um procedimento para ver detalhes e agendar sua consulta.
-        </p>
-      </div>
-
-      {/* Avaliação CTA Banner */}
+    <div className="space-y-8">
+      {/* Apresentação */}
       {(() => {
         const avaliacaoProc = procedimentos?.find((p) => p.especialidade === "Avaliação");
-        if (!avaliacaoProc) return null;
         return (
-          <motion.div
+          <motion.section
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            onClick={() => onAgendar(avaliacaoProc.id, (avaliacaoProc as any).nome_popular || avaliacaoProc.procedimento, 'livre')}
-            className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/10 via-card to-primary/5 p-5 cursor-pointer group hover:border-primary/40 hover:shadow-gold transition-all duration-500"
+            className="relative overflow-hidden rounded-3xl border border-border bg-card shadow-card px-6 py-8 sm:px-10 sm:py-12"
           >
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-xl gradient-gold flex items-center justify-center text-primary-foreground shadow-gold shrink-0">
-                <ClipboardCheck className="w-6 h-6" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-[9px] font-body uppercase tracking-[0.25em] text-primary font-semibold mb-1">
-                  Comece por aqui
-                </p>
-                <h3 className="text-base font-display font-bold text-foreground tracking-wide leading-snug">
-                  Primeira vez? Agende uma avaliação
-                </h3>
-                <p className="text-[11px] font-body text-muted-foreground mt-1.5 leading-relaxed">
-                  Consulta inicial gratuita para avaliar sua saúde bucal e indicar o melhor tratamento.
-                </p>
-              </div>
-              <div className="flex items-center gap-1 text-primary opacity-60 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300 shrink-0 self-center">
-                <ArrowRight className="w-5 h-5" />
-              </div>
+            <div className="absolute inset-0 gradient-gold-subtle opacity-60 pointer-events-none" />
+            <div className="relative max-w-xl">
+              <p className="text-xs font-body font-medium text-primary mb-3">Odontologia & Estética</p>
+              <h2 className="text-3xl sm:text-4xl font-display font-bold text-foreground leading-tight">
+                Cuidado completo para o seu sorriso
+              </h2>
+              <p className="text-sm sm:text-base font-body text-muted-foreground mt-4 leading-relaxed">
+                Conheça nossos procedimentos e agende seu horário em poucos passos.
+              </p>
+              {avaliacaoProc && (
+                <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-3">
+                  <button
+                    onClick={() => onAgendar(avaliacaoProc.id, (avaliacaoProc as any).nome_popular || avaliacaoProc.procedimento, 'livre')}
+                    className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-xl gradient-gold text-primary-foreground font-body font-semibold text-sm shadow-gold hover:opacity-95 hover:-translate-y-0.5 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  >
+                    <ClipboardCheck className="w-4 h-4" />
+                    Agendar avaliação
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                  <span className="text-xs font-body text-muted-foreground">Primeira vez? Comece por aqui.</span>
+                </div>
+              )}
             </div>
-          </motion.div>
+          </motion.section>
         );
       })()}
 
-      {/* Search bar */}
+      {/* Busca e filtros */}
+      <div className="sticky top-[68px] z-30 -mx-4 px-4 py-3 bg-background/90 backdrop-blur-xl space-y-3">
       <div className="relative">
         <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Buscar procedimento..."
-          className="pl-11 h-12 rounded-2xl bg-card border-border text-sm font-body shadow-soft focus:shadow-gold focus:border-primary/40 transition-all duration-300 text-foreground"
+          placeholder="Buscar por procedimento ou especialidade"
+          aria-label="Buscar procedimento"
+          className="pl-11 h-12 rounded-xl bg-card border-border text-sm font-body shadow-soft focus:border-primary/40 transition-all duration-300 text-foreground"
         />
       </div>
 
@@ -150,7 +143,7 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
       <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
         <button
           onClick={() => setActiveCategory(null)}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-[11px] font-medium font-body border transition-all duration-300 whitespace-nowrap shrink-0 ${
+          className={`flex items-center gap-1.5 px-4 h-9 rounded-full text-xs font-medium font-body border transition-all duration-300 whitespace-nowrap shrink-0 ${
             activeCategory === null
               ? "gradient-gold text-primary-foreground border-transparent shadow-gold"
               : "bg-card text-muted-foreground border-border hover:border-primary/30 hover:shadow-soft"
@@ -165,7 +158,7 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
             <button
               key={cat}
               onClick={() => setActiveCategory(isActive ? null : cat)}
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-[11px] font-medium font-body border transition-all duration-300 whitespace-nowrap shrink-0 ${
+              className={`flex items-center gap-1.5 px-4 h-9 rounded-full text-xs font-medium font-body border transition-all duration-300 whitespace-nowrap shrink-0 ${
                 isActive
                   ? "gradient-gold text-primary-foreground border-transparent shadow-gold"
                   : "bg-card text-muted-foreground border-border hover:border-primary/30 hover:shadow-soft"
@@ -176,6 +169,7 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
             </button>
           );
         })}
+      </div>
       </div>
 
       {/* Grouped sections */}
@@ -188,7 +182,7 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
               <div className="h-3 w-16 bg-muted rounded animate-pulse" />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-3 gap-4">
             {Array.from({ length: 4 }).map((_, i) => (
               <ProcedimentoSkeleton key={i} />
             ))}
@@ -212,24 +206,24 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
           };
 
           return (
-            <div key={category} className="space-y-4">
+            <section key={category} className="space-y-4 pt-2">
               {/* Category header */}
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl gradient-gold flex items-center justify-center text-primary-foreground shadow-gold">
+                <div className="w-10 h-10 rounded-xl bg-accent flex items-center justify-center text-primary">
                   {config.icon}
                 </div>
                 <div>
-                  <h3 className="text-lg font-display font-bold text-foreground leading-tight tracking-wide">
+                  <h3 className="text-xl font-display font-bold text-foreground leading-tight">
                     {category}
                   </h3>
-                  <span className="text-[10px] text-muted-foreground font-body uppercase tracking-wider">
+                  <span className="text-xs text-muted-foreground font-body">
                     {items.length} {items.length === 1 ? "procedimento" : "procedimentos"}
                   </span>
                 </div>
               </div>
 
               {/* Cards grid */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-3 gap-4">
                 {displayItems.map((p, i) => (
                   <ProcedimentoCard
                     key={p.id}
@@ -239,7 +233,7 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
                     preco={p.preco}
                     descricao={(p as any).descricao}
                     index={i}
-                    popular={i < 3 && !activeCategory && !search}
+                    popular={false}
                     tipoAgendamento={(p as any).tipo_agendamento ?? "livre"}
                     onAgendar={() => onAgendar(p.id, (p as any).nome_popular || p.procedimento, (p as any).tipo_agendamento ?? "livre")}
                     onViewDetail={() => setSelectedProcedimento(p)}
@@ -251,7 +245,7 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
               {hasMore && (
                 <button
                   onClick={toggleExpand}
-                  className="w-full py-3 rounded-2xl border border-border bg-card text-[11px] font-body font-medium text-primary hover:bg-accent hover:border-primary/30 hover:shadow-soft transition-all duration-300 flex items-center justify-center gap-1.5 uppercase tracking-wider"
+                  className="w-full py-3 rounded-xl border border-border bg-card text-sm font-body font-medium text-primary hover:bg-accent hover:border-primary/30 transition-all duration-300 flex items-center justify-center gap-1.5"
                 >
                   {isExpanded ? (
                     <>
@@ -266,10 +260,7 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
                   )}
                 </button>
               )}
-
-              {/* Separator */}
-              <div className="gold-line" />
-            </div>
+            </section>
           );
         })
       )}
