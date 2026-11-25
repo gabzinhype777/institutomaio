@@ -123,7 +123,7 @@ export function ProcedimentoCard({
               <span className="ml-auto normal-case tracking-normal font-normal text-muted-foreground">{tipo.badgeLabel}</span>
             )}
           </p>
-          <h3 className="font-body text-lg font-medium text-card-foreground leading-snug tracking-normal line-clamp-2">
+          <h3 className="font-display text-lg font-normal text-card-foreground leading-snug tracking-normal line-clamp-2">
             {displayName}
           </h3>
           <p className="mt-1.5 text-sm leading-[21px] font-body text-muted-foreground line-clamp-2">
@@ -137,8 +137,8 @@ export function ProcedimentoCard({
         <div className="min-w-0">
           {showPrice ? (
             <>
-              <span className="block text-[11px] font-body text-muted-foreground">A partir de</span>
-              <span className="block font-body text-base font-semibold text-foreground tabular-nums">
+              <span className="block text-[10px] font-body uppercase tracking-[0.08em] text-muted-foreground">A partir de</span>
+              <span className="block font-display text-base text-foreground tabular-nums mt-0.5">
                 {preco.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
               </span>
             </>
@@ -151,9 +151,7 @@ export function ProcedimentoCard({
           onClick={onAgendar}
           aria-label={`${tipo.label}: ${displayName}`}
           className={`shrink-0 inline-flex items-center gap-1.5 h-[44px] md:h-[42px] px-4 rounded-lg text-sm font-body font-medium transition-colors duration-150 ${
-            tipoAgendamento === "livre"
-              ? "bg-primary text-primary-foreground hover:bg-primary/90"
-              : "border border-primary text-primary hover:bg-secondary"
+            "bg-primary text-primary-foreground hover:bg-primary/90"
           }`}
         >
           {tipo.icon}

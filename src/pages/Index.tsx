@@ -139,16 +139,33 @@ const Index = () => {
               </div>
             )}
             <div>
-              <h1 className="text-lg font-display font-semibold text-foreground leading-none tracking-wide">
+              <h1 className="text-lg font-display font-normal text-foreground leading-none tracking-normal">
                 {clinic?.name ?? "Instituto Maio"}
               </h1>
-              <p className="text-xs font-body text-muted-foreground mt-1">
+              <p className="text-[10px] font-body uppercase tracking-[0.12em] text-muted-foreground mt-1.5">
                 Odontologia & Estética
               </p>
             </div>
           </div>
 
-          {/* Desktop nav removed — bottom bar used on all sizes */}
+          <nav aria-label="Navegação principal" className="hidden md:flex items-center gap-7 ml-auto mr-6">
+            {[
+              { v: "procedimentos", l: "Procedimentos" },
+              { v: "agendamentos", l: "Agendamentos" },
+              { v: "perfil", l: "Perfil" },
+              ...(isAdmin ? [{ v: "admin", l: "Admin" }] : []),
+            ].map((t) => (
+              <button
+                key={t.v}
+                type="button"
+                aria-current={activeTab === t.v ? "page" : undefined}
+                onClick={() => handleTabChange(t.v)}
+                className={`h-11 text-sm font-body transition-colors duration-150 ${activeTab === t.v ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground"}`}
+              >
+                {t.l}
+              </button>
+            ))}
+          </nav>
 
           <div className="flex items-center gap-1">
             <Button
@@ -182,7 +199,7 @@ const Index = () => {
       <main className={`container ${containerClass} mx-auto px-[18px] sm:px-7 lg:px-10 py-6 md:py-8 pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-16 relative z-10`}>
         <Tabs value={activeTab} onValueChange={handleTabChange}>
           {/* Bottom tab bar — hidden on md+ when admin */}
-          <TabsList aria-label="Navegação principal" className="fixed bottom-0 left-0 right-0 z-50 h-auto rounded-none w-full bg-background border-t border-border flex justify-center gap-1 px-2 pb-[env(safe-area-inset-bottom)] md:static md:mb-8 md:justify-start md:gap-6 md:border-t-0 md:border-b md:px-0 md:pb-0">
+          <TabsList aria-label="Navegação principal" className="fixed bottom-0 left-0 right-0 z-50 h-auto rounded-none w-full bg-background border-t border-border flex justify-center gap-1 px-2 pb-[env(safe-area-inset-bottom)] md:hidden">
             <TabsTrigger
               value="procedimentos"
               className="flex-1 md:flex-none flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 h-16 md:h-12 md:px-0 rounded-none bg-transparent text-muted-foreground border-t-2 md:border-t-0 md:border-b-2 border-transparent data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:border-primary data-[state=active]:shadow-none transition-colors duration-150"

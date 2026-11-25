@@ -90,7 +90,8 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
   return (
     <div>
       {/* Abertura */}
-      <section aria-labelledby="procedimentos-titulo" className="pt-2 md:pt-4 pb-7 md:pb-10">
+      <section aria-labelledby="procedimentos-titulo" className="pt-2 md:pt-4 pb-7 md:pb-8 grid gap-6 md:grid-cols-[1fr_minmax(0,360px)] lg:grid-cols-[1fr_minmax(0,400px)] md:items-start">
+        <div>
         <p className="text-xs font-body font-medium tracking-[0.08em] uppercase text-primary">Odontologia & Estética</p>
         <h2 id="procedimentos-titulo" className="mt-3 text-[30px] md:text-[40px] font-display font-normal text-foreground tracking-normal leading-[1.15]">
           Procedimentos
@@ -98,13 +99,15 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
         <p className="mt-3 text-base leading-6 font-body text-muted-foreground max-w-[560px]">
           Selecione um procedimento para ver detalhes e agendar sua consulta.
         </p>
+        </div>
         {(() => {
           const avaliacaoProc = procedimentos?.find((p) => p.especialidade === "Avaliação");
           if (!avaliacaoProc) return null;
           const nome = (avaliacaoProc as any).nome_popular || avaliacaoProc.procedimento;
           return (
-            <div className="mt-6 max-w-[560px] border-l-2 border-gold pl-4">
-              <p className="text-sm font-body font-medium text-foreground">Primeira vez? Agende uma avaliação</p>
+            <div className="rounded-xl border border-border bg-secondary p-5">
+              <p className="text-[11px] font-body font-medium uppercase tracking-[0.08em] text-gold-dark">Primeira visita</p>
+              <p className="mt-1.5 font-display text-lg text-foreground leading-snug">Primeira vez? Agende uma avaliação</p>
               <p className="mt-1 text-sm leading-[21px] font-body text-muted-foreground">
                 Consulta inicial gratuita para avaliar sua saúde bucal e indicar o melhor tratamento.
               </p>
@@ -122,7 +125,7 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
       </section>
 
       {/* Search + filters */}
-      <div className="space-y-4 pb-6 border-b border-border" role="search">
+      <div className="space-y-3 border-b border-border" role="search">
       <div className="relative max-w-[420px]">
         <label htmlFor="busca-procedimento" className="sr-only">Buscar procedimento</label>
         <Search aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -136,7 +139,7 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
         />
       </div>
 
-      <div className="flex gap-2 overflow-x-auto -mx-1 px-1 py-0.5 scrollbar-hide min-w-0" role="group" aria-label="Filtrar por categoria">
+      <div className="flex gap-6 overflow-x-auto -mx-1 px-1 scrollbar-hide min-w-0" role="group" aria-label="Filtrar por categoria">
         {[null, ...categories].map((cat) => {
           const isActive = activeCategory === cat;
           return (
@@ -145,10 +148,10 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
               type="button"
               aria-pressed={isActive}
               onClick={() => setActiveCategory(cat === null ? null : isActive ? null : cat)}
-              className={`min-h-[44px] md:min-h-[38px] px-3.5 rounded-lg text-sm font-body font-medium border whitespace-nowrap shrink-0 transition-colors duration-150 ${
+              className={`min-h-[44px] px-0.5 text-sm font-body whitespace-nowrap shrink-0 border-b-2 transition-colors duration-150 ${
                 isActive
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-transparent text-muted-foreground border-border hover:text-foreground hover:border-foreground/30"
+                  ? "text-primary font-medium border-primary"
+                  : "text-muted-foreground border-transparent hover:text-foreground"
               }`}
             >
               {cat ?? "Todos"}
@@ -187,14 +190,13 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
 
           return (
             <section key={category} aria-labelledby={`cat-${category}`} className="pt-7">
-              <div className="flex items-center gap-3 mb-4">
+              <div className="flex items-baseline justify-between gap-3 mb-4 pb-2 border-b border-border">
                 <h3 id={`cat-${category}`} className="text-[22px] leading-tight font-display font-normal text-foreground tracking-normal">
                   {category}
                 </h3>
                 <span className="text-[13px] text-muted-foreground font-body shrink-0">
                   {items.length} {items.length === 1 ? "procedimento" : "procedimentos"}
                 </span>
-                <span className="flex-1 h-px bg-border" aria-hidden="true" />
               </div>
 
               {/* Cards grid */}
