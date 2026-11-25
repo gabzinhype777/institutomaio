@@ -131,7 +131,7 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background relative">
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-card/90 backdrop-blur-2xl shadow-soft relative">
+      <header className="sticky top-0 z-50 bg-background/75 supports-[backdrop-filter]:bg-background/60 backdrop-blur-xl border-b border-border/60">
         <div className={`container ${containerClass} mx-auto px-4 py-3.5 flex items-center justify-between`}>
           <div className="flex items-center gap-3">
             {clinic?.logo_url ? (
@@ -160,7 +160,8 @@ const Index = () => {
               variant="ghost"
               size="icon"
               onClick={() => setShowTutorial(true)}
-              className="h-8 w-8 rounded-full"
+              aria-label="Ver tutorial"
+              className="h-10 w-10 rounded-full focus-visible:ring-2 focus-visible:ring-ring"
             >
               <HelpCircle className="w-4 h-4" />
             </Button>
@@ -168,12 +169,13 @@ const Index = () => {
               variant="ghost"
               size="icon"
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              className="h-8 w-8 rounded-full"
+              aria-label={theme === "dark" ? "Ativar modo claro" : "Ativar modo escuro"}
+              className="h-10 w-10 rounded-full focus-visible:ring-2 focus-visible:ring-ring"
             >
               {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </Button>
             {user && (
-              <Button variant="ghost" size="icon" onClick={signOut} className="h-8 w-8 rounded-full">
+              <Button variant="ghost" size="icon" onClick={signOut} aria-label="Sair da conta" className="h-10 w-10 rounded-full focus-visible:ring-2 focus-visible:ring-ring">
                 <LogOut className="w-4 h-4" />
               </Button>
             )}
@@ -182,27 +184,27 @@ const Index = () => {
       </header>
 
       {/* Main content */}
-      <main className={`container ${containerClass} mx-auto px-4 py-6 pb-24 relative z-10`}>
+      <main className={`container ${containerClass} mx-auto px-4 py-6 pb-[calc(6.5rem+env(safe-area-inset-bottom))] relative z-10`}>
         <Tabs value={activeTab} onValueChange={handleTabChange}>
           {/* Bottom tab bar — hidden on md+ when admin */}
-          <TabsList className="fixed bottom-0 left-1/2 -translate-x-1/2 z-50 h-[4.5rem] rounded-none md:rounded-2xl md:bottom-4 md:shadow-elevated md:max-w-md w-full bg-card/90 backdrop-blur-2xl shadow-elevated flex justify-center gap-1.5 px-3 pb-1">
+          <TabsList aria-label="Navegação principal" className="fixed bottom-0 left-1/2 -translate-x-1/2 z-50 h-auto rounded-none md:rounded-2xl md:bottom-4 md:border md:max-w-md w-full bg-card/80 backdrop-blur-xl border-t border-border/60 shadow-soft flex justify-center gap-1 px-3 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] md:pb-1.5">
             <TabsTrigger
               value="procedimentos"
-              className="flex-1 flex flex-col items-center gap-1 h-14 data-[state=active]:gradient-gold-subtle data-[state=active]:text-primary data-[state=active]:shadow-soft rounded-2xl transition-all duration-400"
+              className="flex-1 flex flex-col items-center gap-1 h-14 focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:gradient-gold-subtle data-[state=active]:text-primary data-[state=active]:shadow-soft rounded-2xl transition-all duration-400"
             >
               <ClipboardList className="w-5 h-5" />
               <span className="text-[9px] font-body tracking-[0.15em] uppercase font-medium">Procedimentos</span>
             </TabsTrigger>
             <TabsTrigger
               value="agendamentos"
-              className="flex-1 flex flex-col items-center gap-1 h-14 data-[state=active]:gradient-gold-subtle data-[state=active]:text-primary data-[state=active]:shadow-soft rounded-2xl transition-all duration-400"
+              className="flex-1 flex flex-col items-center gap-1 h-14 focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:gradient-gold-subtle data-[state=active]:text-primary data-[state=active]:shadow-soft rounded-2xl transition-all duration-400"
             >
               <CalendarDays className="w-5 h-5" />
               <span className="text-[9px] font-body tracking-[0.15em] uppercase font-medium">Agendamentos</span>
             </TabsTrigger>
             <TabsTrigger
               value="perfil"
-              className="flex-1 flex flex-col items-center gap-1 h-14 data-[state=active]:gradient-gold-subtle data-[state=active]:text-primary data-[state=active]:shadow-soft rounded-2xl transition-all duration-400"
+              className="flex-1 flex flex-col items-center gap-1 h-14 focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:gradient-gold-subtle data-[state=active]:text-primary data-[state=active]:shadow-soft rounded-2xl transition-all duration-400"
             >
               <UserCircle className="w-5 h-5" />
               <span className="text-[9px] font-body tracking-[0.15em] uppercase font-medium">Perfil</span>
@@ -210,7 +212,7 @@ const Index = () => {
             {isAdmin && (
               <TabsTrigger
                 value="admin"
-                className="flex-1 flex flex-col items-center gap-1 h-14 data-[state=active]:gradient-gold-subtle data-[state=active]:text-primary data-[state=active]:shadow-soft rounded-2xl transition-all duration-400"
+                className="flex-1 flex flex-col items-center gap-1 h-14 focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:gradient-gold-subtle data-[state=active]:text-primary data-[state=active]:shadow-soft rounded-2xl transition-all duration-400"
               >
                 <Shield className="w-5 h-5" />
                 <span className="text-[9px] font-body tracking-[0.15em] uppercase font-medium">Admin</span>

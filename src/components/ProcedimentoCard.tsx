@@ -46,21 +46,21 @@ const tipoConfig: Record<TipoAgendamento, {
   livre: {
     icon: <Calendar className="w-3.5 h-3.5" />,
     label: "Agendar",
-    btnClass: "gradient-gold",
+    btnClass: "gradient-gold text-primary-foreground",
     badgeLabel: "",
     badgeClass: "",
   },
   avaliacao: {
     icon: <ClipboardList className="w-3.5 h-3.5" />,
     label: "Solicitar",
-    btnClass: "bg-blue-500",
+    btnClass: "bg-secondary text-secondary-foreground border border-border",
     badgeLabel: "Avaliação necessária",
     badgeClass: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20",
   },
   orcamento: {
     icon: <MessageCircle className="w-3.5 h-3.5" />,
     label: "Orçamento",
-    btnClass: "bg-violet-500",
+    btnClass: "bg-secondary text-secondary-foreground border border-border",
     badgeLabel: "Sob consulta",
     badgeClass: "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/20",
   },
@@ -103,22 +103,26 @@ export function ProcedimentoCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.05, duration: 0.5, ease: "easeOut" }}
       onClick={onViewDetail}
-      className="group relative bg-card rounded-2xl overflow-hidden cursor-pointer transition-all duration-500 ease-out flex flex-col h-full min-w-0 border border-border/70 shadow-card hover:shadow-elevated hover:shadow-glow hover:border-primary/25 hover:-translate-y-0.5"
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onViewDetail(); } }}
+      role="button"
+      tabIndex={0}
+      aria-label={`Ver detalhes de ${displayName}`}
+      className="group relative bg-card rounded-[1.25rem] overflow-hidden cursor-pointer transition-all duration-500 ease-out flex flex-col h-full min-w-0 border border-border/70 shadow-card hover:shadow-elevated hover:border-primary/30 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       {/* Image area */}
-      <div className="relative w-full aspect-[16/10] overflow-hidden">
+      <div className="relative w-full aspect-[4/3] overflow-hidden bg-muted">
         <img
           src={image}
-          alt={especialidade}
+          alt=""
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
           loading="lazy"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-card/80 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-card/70 via-transparent to-transparent" />
 
         {/* Specialty badge */}
         <div className="absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 bg-card/80 backdrop-blur-sm rounded-full px-2.5 py-1">
           <span className="text-primary">{icon}</span>
-          <span className="text-[9px] font-body font-semibold text-card-foreground uppercase tracking-widest">
+          <span className="text-[10px] font-body font-semibold text-card-foreground uppercase tracking-widest">
             {especialidade}
           </span>
         </div>
@@ -146,19 +150,21 @@ export function ProcedimentoCard({
         {/* Action button */}
         <button
           onClick={(e) => { e.stopPropagation(); onAgendar(); }}
-          className={`absolute top-2.5 right-2.5 w-8 h-8 rounded-full ${tipo.btnClass} flex items-center justify-center text-white shadow-gold opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all duration-300 z-10`}
+          onKeyDown={(e) => e.stopPropagation()}
+          aria-label={`${tipo.label}: ${displayName}`}
+          className={`absolute top-3 right-3 w-10 h-10 rounded-full ${tipo.btnClass} flex items-center justify-center shadow-soft group-hover:scale-105 transition-all duration-300 z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`}
         >
           {tipo.icon}
         </button>
       </div>
 
       {/* Content */}
-      <div className="px-4 pt-3 pb-4 flex flex-col flex-1">
-        <h3 className="text-[13px] font-display font-bold text-card-foreground leading-snug line-clamp-2 mb-1.5 tracking-tight">
+      <div className="px-5 pt-4 pb-5 flex flex-col flex-1">
+        <h3 className="text-base font-display font-bold text-card-foreground leading-snug line-clamp-2 mb-1.5 tracking-tight">
           {displayName}
         </h3>
 
-        <p className="text-[10px] font-body text-muted-foreground leading-relaxed line-clamp-2 mb-4 flex-1">
+        <p className="text-sm font-body text-muted-foreground leading-relaxed line-clamp-2 mb-4 flex-1">
           {descricao || "Procedimento realizado com equipe qualificada."}
         </p>
 
@@ -168,21 +174,21 @@ export function ProcedimentoCard({
             <div>
               {showPrice ? (
                 <>
-                  <span className="text-[9px] text-muted-foreground font-body uppercase tracking-wider block mb-0.5">A partir de</span>
-                  <span className="text-lg font-display font-bold text-gradient-gold leading-none">
+                  <span className="text-[10px] text-muted-foreground font-body uppercase tracking-wider block mb-0.5">A partir de</span>
+                  <span className="text-xl font-display font-bold text-gradient-gold leading-none">
                     R$ {preco.toFixed(2).replace(".", ",")}
                   </span>
                 </>
               ) : (
                 <>
-                  <span className="text-[9px] text-muted-foreground font-body uppercase tracking-wider block mb-0.5">Valor</span>
+                  <span className="text-[10px] text-muted-foreground font-body uppercase tracking-wider block mb-0.5">Valor</span>
                   <span className="text-sm font-display font-semibold text-muted-foreground leading-none">
                     Sob consulta
                   </span>
                 </>
               )}
             </div>
-            <div className="flex items-center gap-1 text-primary text-[10px] font-body font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            <div className="flex items-center gap-1 text-primary text-xs font-body font-medium opacity-70 group-hover:opacity-100 transition-opacity duration-300">
               {tipo.label}
               <ArrowRight className="w-3 h-3" />
             </div>
@@ -196,7 +202,7 @@ export function ProcedimentoCard({
 export function ProcedimentoSkeleton() {
   return (
     <div className="bg-card rounded-2xl overflow-hidden flex flex-col h-full animate-pulse border border-border">
-      <div className="w-full aspect-[16/10] bg-muted" />
+      <div className="w-full aspect-[4/3] bg-muted" />
       <div className="px-4 pt-3 pb-4 flex flex-col flex-1">
         <div className="h-4 w-3/4 bg-muted rounded mb-2" />
         <div className="h-3 w-full bg-muted rounded mb-1" />

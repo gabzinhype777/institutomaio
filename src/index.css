@@ -99,6 +99,10 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
+
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
     letter-spacing: 0.02em;
@@ -157,6 +161,8 @@
   .shadow-blue {
     box-shadow: var(--shadow-gold);
   }
+  .scrollbar-hide { scrollbar-width: none; }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
   .gold-line {
     height: 1px;
     background: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.3), transparent);

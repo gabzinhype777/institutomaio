@@ -88,17 +88,20 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Hero header */}
-      <div className="text-center py-4">
-        <h2 className="text-3xl font-display font-bold text-foreground tracking-tight">
+    <div className="space-y-8">
+      {/* Hero */}
+      <section aria-labelledby="procedimentos-titulo" className="relative overflow-hidden rounded-3xl border border-border/60 gradient-luxury px-6 py-10 sm:px-10 sm:py-14">
+        <p className="text-[10px] font-body uppercase tracking-[0.3em] text-primary font-semibold">
+          Odontologia & Estética
+        </p>
+        <h2 id="procedimentos-titulo" className="mt-3 text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-foreground tracking-tight leading-[1.1] max-w-2xl">
           Procedimentos
         </h2>
-        <div className="gold-line w-16 mx-auto mt-3" />
-        <p className="text-muted-foreground font-body mt-3 text-xs max-w-xs mx-auto leading-relaxed">
+        <div className="gold-line w-24 mt-5" />
+        <p className="text-muted-foreground font-body mt-5 text-sm sm:text-base max-w-prose leading-relaxed">
           Selecione um procedimento para ver detalhes e agendar sua consulta.
         </p>
-      </div>
+      </section>
 
       {/* Avaliação CTA Banner */}
       {(() => {
@@ -109,8 +112,12 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
+            role="button"
+            tabIndex={0}
+            aria-label="Agendar avaliação"
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onAgendar(avaliacaoProc.id, (avaliacaoProc as any).nome_popular || avaliacaoProc.procedimento, 'livre'); } }}
             onClick={() => onAgendar(avaliacaoProc.id, (avaliacaoProc as any).nome_popular || avaliacaoProc.procedimento, 'livre')}
-            className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/10 via-card to-primary/5 p-5 cursor-pointer group hover:border-primary/40 hover:shadow-gold transition-all duration-500"
+            className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/10 via-card to-primary/5 p-5 cursor-pointer group hover:border-primary/40 hover:shadow-gold transition-all duration-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <div className="flex items-start gap-4">
               <div className="w-12 h-12 rounded-xl gradient-gold flex items-center justify-center text-primary-foreground shadow-gold shrink-0">
@@ -135,10 +142,14 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
         );
       })()}
 
-      {/* Search bar */}
+      {/* Search + filters */}
+      <div className="space-y-3" role="search">
       <div className="relative">
-        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <label htmlFor="busca-procedimento" className="sr-only">Buscar procedimento</label>
+        <Search aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <Input
+          id="busca-procedimento"
+          type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Buscar procedimento..."
@@ -147,10 +158,12 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
       </div>
 
       {/* Category filter chips */}
-      <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+      <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-hide" role="group" aria-label="Filtrar por categoria">
         <button
+          type="button"
+          aria-pressed={activeCategory === null}
           onClick={() => setActiveCategory(null)}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-[11px] font-medium font-body border transition-all duration-300 whitespace-nowrap shrink-0 ${
+          className={`flex items-center gap-1.5 min-h-[44px] px-4 rounded-full text-xs font-medium font-body border transition-all duration-300 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             activeCategory === null
               ? "gradient-gold text-primary-foreground border-transparent shadow-gold"
               : "bg-card text-muted-foreground border-border hover:border-primary/30 hover:shadow-soft"
@@ -164,8 +177,10 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
           return (
             <button
               key={cat}
+              type="button"
+              aria-pressed={isActive}
               onClick={() => setActiveCategory(isActive ? null : cat)}
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-[11px] font-medium font-body border transition-all duration-300 whitespace-nowrap shrink-0 ${
+              className={`flex items-center gap-1.5 min-h-[44px] px-4 rounded-full text-xs font-medium font-body border transition-all duration-300 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 isActive
                   ? "gradient-gold text-primary-foreground border-transparent shadow-gold"
                   : "bg-card text-muted-foreground border-border hover:border-primary/30 hover:shadow-soft"
@@ -176,6 +191,7 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
             </button>
           );
         })}
+      </div>
       </div>
 
       {/* Grouped sections */}
@@ -188,7 +204,7 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
               <div className="h-3 w-16 bg-muted rounded animate-pulse" />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {Array.from({ length: 4 }).map((_, i) => (
               <ProcedimentoSkeleton key={i} />
             ))}
@@ -229,7 +245,7 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
               </div>
 
               {/* Cards grid */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {displayItems.map((p, i) => (
                   <ProcedimentoCard
                     key={p.id}
@@ -250,8 +266,10 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
               {/* Ver mais / Ver menos */}
               {hasMore && (
                 <button
+                  type="button"
+                  aria-expanded={isExpanded}
                   onClick={toggleExpand}
-                  className="w-full py-3 rounded-2xl border border-border bg-card text-[11px] font-body font-medium text-primary hover:bg-accent hover:border-primary/30 hover:shadow-soft transition-all duration-300 flex items-center justify-center gap-1.5 uppercase tracking-wider"
+                  className="w-full min-h-[44px] py-3 rounded-2xl border border-border bg-card text-[11px] font-body font-medium text-primary hover:bg-accent hover:border-primary/30 hover:shadow-soft transition-all duration-300 flex items-center justify-center gap-1.5 uppercase tracking-wider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {isExpanded ? (
                     <>
