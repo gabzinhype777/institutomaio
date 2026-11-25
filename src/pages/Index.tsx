@@ -105,7 +105,7 @@ const Index = () => {
   };
 
   const isAdminTab = activeTab === "admin";
-  const containerClass = isAdminTab && isDesktopAdmin ? "max-w-7xl" : activeTab === "procedimentos" ? "max-w-5xl" : "max-w-2xl";
+  const containerClass = isAdminTab && isDesktopAdmin ? "max-w-7xl" : "max-w-2xl";
 
   const adminSidebarItems = [
     { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -147,7 +147,7 @@ const Index = () => {
               <h1 className="text-lg font-display font-bold text-foreground leading-none tracking-wide">
                 {clinic?.name ?? "Instituto Maio"}
               </h1>
-              <p className="text-[11px] font-body text-muted-foreground mt-1">
+              <p className="text-[9px] font-body uppercase tracking-[0.25em] text-muted-foreground mt-0.5">
                 Odontologia & Estética
               </p>
             </div>
@@ -191,21 +191,21 @@ const Index = () => {
               className="flex-1 flex flex-col items-center gap-1 h-14 data-[state=active]:gradient-gold-subtle data-[state=active]:text-primary data-[state=active]:shadow-soft rounded-2xl transition-all duration-400"
             >
               <ClipboardList className="w-5 h-5" />
-              <span className="text-[11px] font-body font-medium">Procedimentos</span>
+              <span className="text-[9px] font-body tracking-[0.15em] uppercase font-medium">Procedimentos</span>
             </TabsTrigger>
             <TabsTrigger
               value="agendamentos"
               className="flex-1 flex flex-col items-center gap-1 h-14 data-[state=active]:gradient-gold-subtle data-[state=active]:text-primary data-[state=active]:shadow-soft rounded-2xl transition-all duration-400"
             >
               <CalendarDays className="w-5 h-5" />
-              <span className="text-[11px] font-body font-medium">Agendamentos</span>
+              <span className="text-[9px] font-body tracking-[0.15em] uppercase font-medium">Agendamentos</span>
             </TabsTrigger>
             <TabsTrigger
               value="perfil"
               className="flex-1 flex flex-col items-center gap-1 h-14 data-[state=active]:gradient-gold-subtle data-[state=active]:text-primary data-[state=active]:shadow-soft rounded-2xl transition-all duration-400"
             >
               <UserCircle className="w-5 h-5" />
-              <span className="text-[11px] font-body font-medium">Perfil</span>
+              <span className="text-[9px] font-body tracking-[0.15em] uppercase font-medium">Perfil</span>
             </TabsTrigger>
             {isAdmin && (
               <TabsTrigger
@@ -213,7 +213,7 @@ const Index = () => {
                 className="flex-1 flex flex-col items-center gap-1 h-14 data-[state=active]:gradient-gold-subtle data-[state=active]:text-primary data-[state=active]:shadow-soft rounded-2xl transition-all duration-400"
               >
                 <Shield className="w-5 h-5" />
-                <span className="text-[11px] font-body font-medium">Admin</span>
+                <span className="text-[9px] font-body tracking-[0.15em] uppercase font-medium">Admin</span>
               </TabsTrigger>
             )}
           </TabsList>

@@ -55,14 +55,14 @@ const tipoConfig: Record<TipoAgendamento, {
     label: "Solicitar",
     btnClass: "bg-blue-500",
     badgeLabel: "Avaliação necessária",
-    badgeClass: "bg-card/90 text-foreground border-border",
+    badgeClass: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20",
   },
   orcamento: {
     icon: <MessageCircle className="w-3.5 h-3.5" />,
     label: "Orçamento",
     btnClass: "bg-violet-500",
     badgeLabel: "Sob consulta",
-    badgeClass: "bg-card/90 text-foreground border-border",
+    badgeClass: "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/20",
   },
 };
 
@@ -106,7 +106,7 @@ export function ProcedimentoCard({
       className="group relative bg-card rounded-2xl overflow-hidden cursor-pointer transition-all duration-500 ease-out flex flex-col h-full min-w-0 border border-border/70 shadow-card hover:shadow-elevated hover:shadow-glow hover:border-primary/25 hover:-translate-y-0.5"
     >
       {/* Image area */}
-      <div className="relative w-full aspect-[4/3] overflow-hidden">
+      <div className="relative w-full aspect-[16/10] overflow-hidden">
         <img
           src={image}
           alt={especialidade}
@@ -115,11 +115,18 @@ export function ProcedimentoCard({
         />
         <div className="absolute inset-0 bg-gradient-to-t from-card/80 via-transparent to-transparent" />
 
+        {/* Specialty badge */}
+        <div className="absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 bg-card/80 backdrop-blur-sm rounded-full px-2.5 py-1">
+          <span className="text-primary">{icon}</span>
+          <span className="text-[9px] font-body font-semibold text-card-foreground uppercase tracking-widest">
+            {especialidade}
+          </span>
+        </div>
 
         {/* Popular badge */}
         {popular && tipoAgendamento === "livre" && (
           <div className="absolute bottom-2.5 left-2.5 z-10">
-            <Badge className="bg-primary/90 text-primary-foreground border-none text-[11px] font-body font-medium gap-1 px-2 py-0.5 shadow-gold backdrop-blur-sm">
+            <Badge className="bg-primary/90 text-primary-foreground border-none text-[9px] font-body font-semibold gap-1 px-2 py-0.5 shadow-gold backdrop-blur-sm">
               <TrendingUp className="w-3 h-3" />
               Mais procurado
             </Badge>
@@ -129,52 +136,56 @@ export function ProcedimentoCard({
         {/* Tipo badge for non-livre */}
         {tipoAgendamento !== "livre" && tipo.badgeLabel && (
           <div className="absolute bottom-2.5 left-2.5 z-10">
-            <Badge className={`border text-[11px] font-body font-medium gap-1 px-2 py-0.5 backdrop-blur-sm ${tipo.badgeClass}`}>
+            <Badge className={`border text-[9px] font-body font-semibold gap-1 px-2 py-0.5 backdrop-blur-sm ${tipo.badgeClass}`}>
               {tipoAgendamento === "avaliacao" ? <ClipboardList className="w-3 h-3" /> : <MessageCircle className="w-3 h-3" />}
               {tipo.badgeLabel}
             </Badge>
           </div>
         )}
 
+        {/* Action button */}
+        <button
+          onClick={(e) => { e.stopPropagation(); onAgendar(); }}
+          className={`absolute top-2.5 right-2.5 w-8 h-8 rounded-full ${tipo.btnClass} flex items-center justify-center text-white shadow-gold opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all duration-300 z-10`}
+        >
+          {tipo.icon}
+        </button>
       </div>
 
       {/* Content */}
       <div className="px-4 pt-3 pb-4 flex flex-col flex-1">
-        <p className="flex items-center gap-1.5 text-xs font-body text-muted-foreground mb-1.5"><span className="text-primary">{icon}</span>{especialidade}</p>
-        <h3 className="text-base font-display font-bold text-card-foreground leading-snug line-clamp-2 mb-1.5 min-h-[2.75rem]">
+        <h3 className="text-[13px] font-display font-bold text-card-foreground leading-snug line-clamp-2 mb-1.5 tracking-tight">
           {displayName}
         </h3>
 
-        <p className="text-[13px] font-body text-muted-foreground leading-relaxed line-clamp-2 mb-4 flex-1">
+        <p className="text-[10px] font-body text-muted-foreground leading-relaxed line-clamp-2 mb-4 flex-1">
           {descricao || "Procedimento realizado com equipe qualificada."}
         </p>
 
-        <div className="mt-auto pt-3 border-t border-border/70">
-                    <div className="flex items-end justify-between gap-2">
+        <div className="mt-auto pt-3">
+          <div className="gold-line mb-3" />
+          <div className="flex items-end justify-between">
             <div>
               {showPrice ? (
                 <>
-                  <span className="text-xs text-muted-foreground font-body block mb-0.5">A partir de</span>
-                  <span className="text-lg font-body font-semibold text-foreground leading-none">
+                  <span className="text-[9px] text-muted-foreground font-body uppercase tracking-wider block mb-0.5">A partir de</span>
+                  <span className="text-lg font-display font-bold text-gradient-gold leading-none">
                     R$ {preco.toFixed(2).replace(".", ",")}
                   </span>
                 </>
               ) : (
                 <>
-                  <span className="text-xs text-muted-foreground font-body block mb-0.5">Valor</span>
-                  <span className="text-sm font-body font-semibold text-foreground leading-none">
+                  <span className="text-[9px] text-muted-foreground font-body uppercase tracking-wider block mb-0.5">Valor</span>
+                  <span className="text-sm font-display font-semibold text-muted-foreground leading-none">
                     Sob consulta
                   </span>
                 </>
               )}
             </div>
-            <button
-              onClick={(e) => { e.stopPropagation(); onAgendar(); }}
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-accent text-primary text-xs font-body font-semibold hover:bg-primary hover:text-primary-foreground transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
+            <div className="flex items-center gap-1 text-primary text-[10px] font-body font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300">
               {tipo.label}
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+              <ArrowRight className="w-3 h-3" />
+            </div>
           </div>
         </div>
       </div>
@@ -185,12 +196,12 @@ export function ProcedimentoCard({
 export function ProcedimentoSkeleton() {
   return (
     <div className="bg-card rounded-2xl overflow-hidden flex flex-col h-full animate-pulse border border-border">
-      <div className="w-full aspect-[4/3] bg-muted" />
+      <div className="w-full aspect-[16/10] bg-muted" />
       <div className="px-4 pt-3 pb-4 flex flex-col flex-1">
         <div className="h-4 w-3/4 bg-muted rounded mb-2" />
         <div className="h-3 w-full bg-muted rounded mb-1" />
         <div className="h-3 w-2/3 bg-muted rounded mb-4" />
-        <div className="mt-auto pt-3 border-t border-border/70">
+        <div className="mt-auto pt-3">
           <div className="h-px w-full bg-muted mb-3" />
           <div className="h-3 w-14 bg-muted rounded mb-1" />
           <div className="h-5 w-24 bg-muted rounded" />
