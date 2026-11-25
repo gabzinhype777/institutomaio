@@ -88,34 +88,30 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
   }
 
   return (
-    <div className="space-y-10">
+    <div>
       {/* Abertura */}
-      <section aria-labelledby="procedimentos-titulo" className="grid gap-6 md:grid-cols-[1.1fr_1fr] md:items-end pt-2 md:pt-6">
-        <div>
-          <p className="text-sm font-body text-primary">Odontologia & Estética</p>
-          <h2 id="procedimentos-titulo" className="mt-2 text-3xl sm:text-4xl lg:text-[2.75rem] font-display font-semibold text-foreground tracking-normal leading-tight">
-            Procedimentos
-          </h2>
-          <p className="mt-3 text-base font-body text-muted-foreground max-w-md leading-relaxed">
-            Selecione um procedimento para ver detalhes e agendar sua consulta.
-          </p>
-        </div>
+      <section aria-labelledby="procedimentos-titulo" className="pt-2 md:pt-4 pb-7 md:pb-10">
+        <p className="text-xs font-body font-medium tracking-[0.08em] uppercase text-primary">Odontologia & Estética</p>
+        <h2 id="procedimentos-titulo" className="mt-3 text-[30px] md:text-[40px] font-display font-normal text-foreground tracking-normal leading-[1.15]">
+          Procedimentos
+        </h2>
+        <p className="mt-3 text-base leading-6 font-body text-muted-foreground max-w-[560px]">
+          Selecione um procedimento para ver detalhes e agendar sua consulta.
+        </p>
         {(() => {
           const avaliacaoProc = procedimentos?.find((p) => p.especialidade === "Avaliação");
           if (!avaliacaoProc) return null;
           const nome = (avaliacaoProc as any).nome_popular || avaliacaoProc.procedimento;
           return (
-            <div className="border-l-2 border-primary pl-5 py-1">
-              <p className="font-display text-lg font-semibold text-foreground leading-snug">
-                Primeira vez? Agende uma avaliação
-              </p>
-              <p className="mt-1 text-sm font-body text-muted-foreground leading-relaxed">
+            <div className="mt-6 max-w-[560px] border-l-2 border-gold pl-4">
+              <p className="text-sm font-body font-medium text-foreground">Primeira vez? Agende uma avaliação</p>
+              <p className="mt-1 text-sm leading-[21px] font-body text-muted-foreground">
                 Consulta inicial gratuita para avaliar sua saúde bucal e indicar o melhor tratamento.
               </p>
               <button
                 type="button"
                 onClick={() => onAgendar(avaliacaoProc.id, nome, 'livre')}
-                className="mt-3 inline-flex items-center gap-1.5 min-h-[44px] text-sm font-body font-medium text-primary hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                className="mt-1 inline-flex items-center gap-1.5 min-h-[44px] text-sm font-body font-medium text-primary hover:underline underline-offset-4 rounded transition-colors duration-150"
               >
                 Agendar avaliação
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -126,8 +122,8 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
       </section>
 
       {/* Search + filters */}
-      <div className="space-y-3 border-y border-border py-4 md:flex md:items-center md:gap-4 md:space-y-0" role="search">
-      <div className="relative md:w-80 md:shrink-0">
+      <div className="space-y-4 pb-6 border-b border-border" role="search">
+      <div className="relative max-w-[420px]">
         <label htmlFor="busca-procedimento" className="sr-only">Buscar procedimento</label>
         <Search aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <Input
@@ -136,40 +132,26 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Buscar procedimento..."
-          className="pl-11 h-12 rounded-lg bg-card border-border text-base sm:text-sm font-body text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          className="pl-11 h-[46px] rounded-lg bg-card border-border text-base sm:text-sm font-body text-foreground placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
         />
       </div>
 
-      {/* Category filter chips */}
-      <div className="flex gap-2 overflow-x-auto py-1 -mx-1 px-1 scrollbar-hide min-w-0" role="group" aria-label="Filtrar por categoria">
-        <button
-          type="button"
-          aria-pressed={activeCategory === null}
-          onClick={() => setActiveCategory(null)}
-          className={`flex items-center gap-1.5 min-h-[44px] px-4 rounded-full text-xs font-medium font-body border transition-all duration-300 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-            activeCategory === null
-              ? "bg-foreground text-background border-foreground"
-              : "bg-transparent text-foreground/80 border-border hover:border-foreground/40"
-          }`}
-        >
-          Todos
-        </button>
-        {categories.map((cat) => {
-          const config = especialidadeConfig[cat] || defaultConfig;
+      <div className="flex gap-2 overflow-x-auto -mx-1 px-1 py-0.5 scrollbar-hide min-w-0" role="group" aria-label="Filtrar por categoria">
+        {[null, ...categories].map((cat) => {
           const isActive = activeCategory === cat;
           return (
             <button
-              key={cat}
+              key={cat ?? "todos"}
               type="button"
               aria-pressed={isActive}
-              onClick={() => setActiveCategory(isActive ? null : cat)}
-              className={`flex items-center gap-1.5 min-h-[44px] px-4 rounded-full text-xs font-medium font-body border transition-all duration-300 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              onClick={() => setActiveCategory(cat === null ? null : isActive ? null : cat)}
+              className={`min-h-[44px] md:min-h-[38px] px-3.5 rounded-lg text-sm font-body font-medium border whitespace-nowrap shrink-0 transition-colors duration-150 ${
                 isActive
-                  ? "bg-foreground text-background border-foreground"
-                  : "bg-transparent text-foreground/80 border-border hover:border-foreground/40"
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-transparent text-muted-foreground border-border hover:text-foreground hover:border-foreground/30"
               }`}
             >
-              {cat}
+              {cat ?? "Todos"}
             </button>
           );
         })}
@@ -178,10 +160,10 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
 
       {/* Grouped sections */}
       {isLoading ? (
-        <div className="space-y-4">
+        <div className="space-y-4 pt-7">
           <div className="h-6 w-40 bg-muted rounded animate-pulse" aria-hidden="true" />
           <span className="sr-only" role="status">Carregando procedimentos…</span>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 min-[700px]:grid-cols-2 min-[1100px]:grid-cols-3 gap-5">
             {Array.from({ length: 6 }).map((_, i) => (
               <ProcedimentoSkeleton key={i} />
             ))}
@@ -204,18 +186,19 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
           };
 
           return (
-            <section key={category} aria-labelledby={`cat-${category}`} className="space-y-5">
-              <div className="flex items-baseline justify-between gap-4 border-b border-border pb-3">
-                <h3 id={`cat-${category}`} className="text-xl sm:text-2xl font-display font-semibold text-foreground tracking-normal">
+            <section key={category} aria-labelledby={`cat-${category}`} className="pt-7">
+              <div className="flex items-center gap-3 mb-4">
+                <h3 id={`cat-${category}`} className="text-[22px] leading-tight font-display font-normal text-foreground tracking-normal">
                   {category}
                 </h3>
-                <span className="text-sm text-muted-foreground font-body shrink-0">
+                <span className="text-[13px] text-muted-foreground font-body shrink-0">
                   {items.length} {items.length === 1 ? "procedimento" : "procedimentos"}
                 </span>
+                <span className="flex-1 h-px bg-border" aria-hidden="true" />
               </div>
 
               {/* Cards grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div className="grid grid-cols-1 min-[700px]:grid-cols-2 min-[1100px]:grid-cols-3 gap-5">
                 {displayItems.map((p, i) => (
                   <ProcedimentoCard
                     key={p.id}

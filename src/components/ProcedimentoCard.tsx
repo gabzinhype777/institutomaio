@@ -91,8 +91,7 @@ export function ProcedimentoCard({
   onViewDetail,
 }: ProcedimentoCardProps) {
   const displayName = nomePopular || procedimento;
-  const icon = especialidadeIcons[especialidade] || <Stethoscope className="w-4 h-4" />;
-  const image = especialidadeImages[especialidade] || defaultImage;
+    const image = especialidadeImages[especialidade] || defaultImage;
   const tipo = tipoConfig[tipoAgendamento];
   const showPrice = tipoAgendamento !== "orcamento";
 
@@ -101,41 +100,40 @@ export function ProcedimentoCard({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: Math.min(index, 6) * 0.03, duration: 0.3, ease: "easeOut" }}
-      className="group flex flex-col h-full min-w-0 bg-card rounded-xl border border-border overflow-hidden transition-colors duration-200 hover:border-primary/40 focus-within:border-primary/40"
+      className="group flex flex-col h-full min-w-0 bg-card rounded-xl border border-border overflow-hidden transition-[border-color,box-shadow] duration-150 hover:shadow-hover hover:border-foreground/20"
     >
       <button
         type="button"
         onClick={onViewDetail}
         aria-label={`Ver detalhes de ${displayName}`}
-        className="text-left flex flex-col flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+        className="text-left flex flex-col flex-1 rounded-t-xl focus-visible:outline-offset-[-2px]"
       >
-        <div className="relative w-full aspect-[3/2] lg:aspect-[16/9] overflow-hidden bg-muted">
+        <div className="relative w-full aspect-[3/2] max-h-[180px] md:max-h-[210px] overflow-hidden bg-muted">
           <img
             src={image}
             alt=""
-            className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            className="w-full h-full object-cover"
             loading="lazy"
           />
         </div>
-        <div className="px-4 pt-4 pb-3 flex flex-col flex-1">
-          <p className="flex items-center gap-1.5 text-xs font-body text-muted-foreground mb-1.5">
-            <span className="text-primary" aria-hidden="true">{icon}</span>
+        <div className="px-[18px] pt-[18px] pb-4 flex flex-col flex-1">
+          <p className="flex items-center gap-2 text-[11px] font-body font-medium tracking-[0.04em] uppercase text-primary mb-2">
             {especialidade}
             {tipoAgendamento !== "livre" && tipo.badgeLabel && (
-              <span className="ml-auto text-[11px] text-foreground/70">{tipo.badgeLabel}</span>
+              <span className="ml-auto normal-case tracking-normal font-normal text-muted-foreground">{tipo.badgeLabel}</span>
             )}
           </p>
-          <h3 className="font-display text-[15px] font-semibold text-card-foreground leading-snug tracking-normal line-clamp-2">
+          <h3 className="font-body text-lg font-medium text-card-foreground leading-snug tracking-normal line-clamp-2">
             {displayName}
           </h3>
-          <p className="mt-1.5 text-sm font-body text-muted-foreground leading-relaxed line-clamp-2">
+          <p className="mt-1.5 text-sm leading-[21px] font-body text-muted-foreground line-clamp-2">
             {descricao || procedimento}
           </p>
         </div>
       </button>
 
-      <div className="mx-4 border-t border-border" />
-      <div className="px-4 py-3 flex items-center justify-between gap-3">
+      <div className="mx-[18px] border-t border-border" />
+      <div className="px-[18px] py-3.5 flex items-center justify-between gap-3">
         <div className="min-w-0">
           {showPrice ? (
             <>
@@ -152,10 +150,10 @@ export function ProcedimentoCard({
           type="button"
           onClick={onAgendar}
           aria-label={`${tipo.label}: ${displayName}`}
-          className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-lg text-sm font-body font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card ${
+          className={`shrink-0 inline-flex items-center gap-1.5 h-[44px] md:h-[42px] px-4 rounded-lg text-sm font-body font-medium transition-colors duration-150 ${
             tipoAgendamento === "livre"
               ? "bg-primary text-primary-foreground hover:bg-primary/90"
-              : "border border-border text-foreground hover:border-primary/50 hover:text-primary"
+              : "border border-primary text-primary hover:bg-secondary"
           }`}
         >
           {tipo.icon}
