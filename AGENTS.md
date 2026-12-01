@@ -1,1 +1,2 @@
 - AI calls run in Supabase edge functions via @lovable.dev/ai-gateway (npm: import); never call models from the browser — keeps keys server-side.
+- Keep the global header width independent of the active tab's content width, and place tablet navigation on a second row; this prevents brand and account controls from colliding on narrower pages.

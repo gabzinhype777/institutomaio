@@ -127,47 +127,48 @@ const Index = () => {
     <div className="min-h-screen bg-background relative">
       {/* Header */}
       <header className="sticky top-0 z-50 bg-background border-b border-border">
-        <div className={`container ${containerClass} mx-auto px-[18px] sm:px-7 lg:px-10 h-16 md:h-[72px] flex items-center justify-between`}>
-          <div className="flex items-center gap-3">
+        <div className="mx-auto grid w-full max-w-[1240px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-[18px] sm:px-7 lg:px-10 min-h-16 md:min-h-[72px] lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:gap-x-8">
+          <div className="flex min-w-0 items-center gap-3 py-3">
             {clinic?.logo_url ? (
-              <img src={clinic.logo_url} alt={clinic.name} className="w-9 h-9 rounded-lg object-cover" />
+              <img src={clinic.logo_url} alt={clinic.name} className="w-9 h-9 shrink-0 rounded-lg object-cover" />
             ) : (
-              <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center" aria-hidden="true">
+              <div className="w-9 h-9 shrink-0 rounded-lg bg-primary flex items-center justify-center" aria-hidden="true">
                 <span className="text-primary-foreground font-display font-bold text-sm tracking-wide">
                   {clinic?.name?.slice(0, 2).toUpperCase() ?? "IM"}
                 </span>
               </div>
             )}
-            <div>
-              <h1 className="text-lg font-display font-normal text-foreground leading-none tracking-normal">
+            <div className="min-w-0">
+              <h1 className="text-lg font-display font-normal text-foreground leading-snug tracking-normal break-words">
                 {clinic?.name ?? "Instituto Maio"}
               </h1>
-              <p className="text-[10px] font-body uppercase tracking-[0.12em] text-muted-foreground mt-1.5">
+              <p className="text-[10px] font-body uppercase tracking-[0.12em] text-muted-foreground mt-1">
                 Odontologia & Estética
               </p>
             </div>
           </div>
 
-          <nav aria-label="Navegação principal" className="hidden md:flex items-center gap-7 ml-auto mr-6">
+          <nav aria-label="Navegação principal" className="hidden md:flex md:col-span-2 md:row-start-2 items-center gap-6 border-t border-border lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:border-t-0 lg:gap-5">
             {[
               { v: "procedimentos", l: "Procedimentos" },
               { v: "agendamentos", l: "Agendamentos" },
               { v: "perfil", l: "Perfil" },
               ...(isAdmin ? [{ v: "admin", l: "Admin" }] : []),
             ].map((t) => (
-              <button
+              <Button
                 key={t.v}
                 type="button"
+                variant="ghost"
                 aria-current={activeTab === t.v ? "page" : undefined}
                 onClick={() => handleTabChange(t.v)}
-                className={`h-11 text-sm font-body transition-colors duration-150 ${activeTab === t.v ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground"}`}
+                className={`h-12 shrink-0 rounded-none border-b-2 px-1 text-sm font-body hover:bg-transparent transition-colors duration-150 ${activeTab === t.v ? "border-primary text-primary font-medium" : "border-transparent text-muted-foreground hover:text-foreground"}`}
               >
                 {t.l}
-              </button>
+              </Button>
             ))}
           </nav>
 
-          <div className="flex items-center gap-1">
+          <div className="col-start-2 row-start-1 flex shrink-0 items-center gap-1 lg:col-start-3 lg:border-l lg:border-border lg:pl-5">
             <Button
               variant="ghost"
               size="icon"
