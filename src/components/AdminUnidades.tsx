@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Plus, Pencil, Building2, Star } from "lucide-react";
+import { saveUnit } from "@/lib/unitPersistence";
 
 interface Unidade {
   id: string;
@@ -67,22 +68,12 @@ export function AdminUnidades() {
   const salvar = async () => {
     if (!clinic || !form.nome.trim()) return toast.error("Informe o nome");
     const payload = { clinic_id: clinic.id, ...form, slug: form.slug || null };
-    const res = edit
-      ? await supabase.from("unidades").update(payload).eq("id", edit.id).select("id").single()
-      : await supabase.from("unidades").insert(payload).select("id").single();
-    if (res.error) return toast.error(res.error.message);
-    if (!res.data) return toast.error("Não foi possível confirmar a unidade salva");
-
-    // Se marcou como principal, desmarca outras
-    if (form.principal) {
-      const { error } = await supabase.from("unidades").update({ principal: false })
-        .eq("clinic_id", clinic.id)
-        .neq("id", res.data.id);
-      if (error) {
-        toast.error(`Unidade salva, mas não foi possível ajustar a unidade principal: ${error.message}`);
-        await carregar();
-        return;
-      }
+    try {
+      await saveUnit(payload, edit?.id);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível salvar a unidade");
+      await carregar();
+      return;
     }
     toast.success(edit ? "Unidade atualizada" : "Unidade criada");
     setOpen(false);

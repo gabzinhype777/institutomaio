@@ -112,13 +112,6 @@ export function AdminHorariosProfissional({ profissionalId, profissionalNome, op
   const handleSave = async () => {
     setSaving(true);
     try {
-      // Delete all existing records for this professional
-      const { error: delError } = await supabase
-        .from("horarios_profissional")
-        .delete()
-        .eq("profissional_id", profissionalId);
-      if (delError) throw delError;
-
       // Get clinic_id from professional
       const { data: prof } = await supabase
         .from("profissionais").select("clinic_id").eq("id", profissionalId).single();
@@ -138,6 +131,9 @@ export function AdminHorariosProfissional({ profissionalId, profissionalNome, op
       for (const dia of DIAS_SEMANA) {
         const dc = config[dia.value];
         if (!dc?.ativo) continue;
+        if (dc.expediente_inicio >= dc.expediente_fim || (dc.intervalo_ativo && (
+          dc.intervalo_inicio <= dc.expediente_inicio || dc.intervalo_fim >= dc.expediente_fim || dc.intervalo_inicio >= dc.intervalo_fim
+        ))) throw new Error(`Confira início, fim e intervalo de ${dia.label}`);
 
         if (dc.intervalo_ativo && dc.intervalo_inicio && dc.intervalo_fim) {
           records.push(
@@ -150,14 +146,15 @@ export function AdminHorariosProfissional({ profissionalId, profissionalNome, op
         }
       }
 
-      if (records.length > 0) {
-        const { error: insError } = await supabase
-          .from("horarios_profissional")
-          .insert(records);
-        if (insError) throw insError;
-      }
+      const { error: saveError } = await supabase.rpc("salvar_horarios_profissional", {
+        _profissional_id: profissionalId,
+        _horarios: records,
+      });
+      if (saveError) throw saveError;
 
       queryClient.invalidateQueries({ queryKey: ["horarios-profissional", profissionalId] });
+      queryClient.invalidateQueries({ queryKey: ["dias-trabalho", profissionalId] });
+      queryClient.invalidateQueries({ queryKey: ["horarios-disponiveis", profissionalId] });
       toast({ title: "Horários salvos com sucesso" });
       onOpenChange(false);
     } catch (error: any) {

@@ -2,3 +2,6 @@
 - Keep the global header width independent of the active tab's content width, and place tablet navigation on a second row; this prevents brand and account controls from colliding on narrower pages.
 - Use shared scheduling helpers to match comma-separated professional specialties and refresh appointment-dependent queries; this keeps patient and staff flows consistent.
 - Message jobs must not mark records sent without an accepted provider request; an unconfigured provider must leave queued messages unchanged.
+- Replace professional schedules through a security-invoker RPC transaction; validation or insertion failures must retain the previous schedule under existing RLS.
+- Report unhandled query/mutation failures through the shared query client; screens must not silently imply successful loading or saving.
+- Unit persistence must use the saved row ID when clearing other primary flags; new units must not clear their own default status.

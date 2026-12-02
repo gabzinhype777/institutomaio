@@ -30,15 +30,16 @@ export function AdminMensagensAuto() {
   const qc = useQueryClient();
   const [draft, setDraft] = useState<Record<string, { corpo: string; canal: string; ativo: boolean }>>({});
 
-  const { data: templates = [] } = useQuery({
+  const { data: templates = {} } = useQuery({
     queryKey: ["msg-tpls", clinic?.id],
     enabled: !!clinic,
     queryFn: async () => {
+      if (!clinic) return {};
       const { data, error } = await supabase
-        .from("mensagens_templates" as any).select("*").eq("clinic_id", clinic!.id);
+        .from("mensagens_templates").select("*").eq("clinic_id", clinic.id);
       if (error) throw error;
       const map: Record<string, any> = {};
-      (data ?? []).forEach((t: any) => (map[t.evento] = t));
+      (data ?? []).forEach((t) => (map[`${t.evento}:${t.canal}`] = t));
       return map;
     },
   });
@@ -94,13 +95,19 @@ export function AdminMensagensAuto() {
 
   const getValue = (evento: string, field: "corpo" | "canal" | "ativo") => {
     if (draft[evento]?.[field] !== undefined) return draft[evento][field];
-    const t = (templates as any)[evento];
+    const canal = draft[evento]?.canal ?? "whatsapp";
+    const t = (templates as any)[`${evento}:${canal}`];
     if (field === "ativo") return t?.ativo ?? true;
     if (field === "canal") return t?.canal ?? "whatsapp";
     return t?.corpo ?? "";
   };
 
   const setField = (evento: string, field: string, val: any) => {
+    if (field === "canal") {
+      const t = (templates as any)[`${evento}:${val}`];
+      setDraft((prev) => ({ ...prev, [evento]: { canal: val, corpo: t?.corpo ?? "", ativo: t?.ativo ?? true } }));
+      return;
+    }
     setDraft({
       ...draft,
       [evento]: {
