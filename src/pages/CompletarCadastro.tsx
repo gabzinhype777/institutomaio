@@ -94,7 +94,7 @@ export default function CompletarCadastro() {
 
     setSaving(true);
     try {
-      const { error } = await supabase
+      const { data: savedProfile, error } = await supabase
         .from("profiles")
         .update({
           cpf: cpfDigits,
@@ -102,9 +102,10 @@ export default function CompletarCadastro() {
           birth_date: birthDateISO,
           gender,
         })
-        .eq("id", user.id);
+        .eq("id", user.id).select("id").single();
 
       if (error) throw error;
+      if (!savedProfile) throw new Error("Não foi possível confirmar os dados salvos");
 
       await queryClient.refetchQueries({ queryKey: ["profile-complete"] });
       toast.success("Cadastro completo! Bem-vindo(a)!");

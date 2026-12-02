@@ -61,8 +61,9 @@ export function AdminProntuario() {
       if (error) throw error;
       const withUrls = await Promise.all(
         (data ?? []).map(async (f: any) => {
-          const { data: signed } = await supabase.storage
+          const { data: signed, error: signedError } = await supabase.storage
             .from("prontuario").createSignedUrl(f.storage_path, 3600);
+          if (signedError) throw signedError;
           return { ...f, url: signed?.signedUrl };
         })
       );
@@ -93,20 +94,25 @@ export function AdminProntuario() {
 
   const uploadFoto = useMutation({
     mutationFn: async (file: File) => {
+      if (!clinic || !selClienteId) throw new Error("Selecione um cliente antes de enviar a foto");
       const ext = file.name.split(".").pop();
-      const path = `${clinic!.id}/${selClienteId}/${Date.now()}.${ext}`;
+      const path = `${clinic.id}/${selClienteId}/${Date.now()}.${ext}`;
       const { error: upErr } = await supabase.storage.from("prontuario").upload(path, file);
       if (upErr) throw upErr;
       const { data: u } = await supabase.auth.getUser();
       const { error } = await supabase.from("prontuario_fotos" as any).insert({
-        clinic_id: clinic!.id,
+        clinic_id: clinic.id,
         cliente_id: selClienteId,
         storage_path: path,
         tipo: uploadTipo,
         legenda: uploadLegenda,
         uploaded_by: u.user?.id,
       });
-      if (error) throw error;
+      if (error) {
+        const { error: cleanupError } = await supabase.storage.from("prontuario").remove([path]);
+        if (cleanupError) throw new Error(`Não foi possível registrar a foto nem desfazer o envio: ${cleanupError.message}`);
+        throw error;
+      }
     },
     onSuccess: () => {
       toast.success("Foto enviada");
@@ -119,7 +125,8 @@ export function AdminProntuario() {
 
   const removerFoto = useMutation({
     mutationFn: async (foto: any) => {
-      await supabase.storage.from("prontuario").remove([foto.storage_path]);
+      const { error: storageError } = await supabase.storage.from("prontuario").remove([foto.storage_path]);
+      if (storageError) throw storageError;
       const { error } = await supabase.from("prontuario_fotos" as any).delete().eq("id", foto.id);
       if (error) throw error;
     },
@@ -127,6 +134,7 @@ export function AdminProntuario() {
       toast.success("Foto removida");
       qc.invalidateQueries({ queryKey: ["fotos"] });
     },
+    onError: (e: Error) => toast.error(e.message),
   });
 
   return (

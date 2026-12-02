@@ -72,6 +72,12 @@ export function AdminPacotes() {
       supabase.from("procedimentos").select("id, nome_popular, procedimento, preco").eq("clinic_id", clinic.id).eq("ativo", true).order("procedimento"),
       supabase.from("clientes_clinica").select("id, nome").eq("clinic_id", clinic.id).order("nome").limit(500),
     ]);
+    const error = [p, pc, proc, cli].find((result) => result.error)?.error;
+    if (error) {
+      toast.error(`Não foi possível carregar os pacotes: ${error.message}`);
+      setLoading(false);
+      return;
+    }
     setPacotes((p.data as Pacote[]) || []);
     setVendidos((pc.data as any) || []);
     setProcedimentos((proc.data as Procedimento[]) || []);
