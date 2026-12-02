@@ -22,3 +22,13 @@ it("atualiza a lista do paciente, calendário e disponibilidade após uma mudan�
     expect(invalidate).toHaveBeenCalledWith({ queryKey: [key] });
   }
 });
+import { mergeSlotsWithOcupados as merge } from "./scheduling";
+describe("mergeSlotsWithOcupados", () => {
+  const f = (d: Date) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  it("marks booked half-hours as taken between free slots", () => {
+    const r = merge(["08:00", "10:00"], [{ inicio: new Date(2026, 0, 1, 8, 30).toISOString(), fim: new Date(2026, 0, 1, 9, 30).toISOString() }], f);
+    expect(r).toEqual([
+      { h: "08:00", ocupado: false }, { h: "08:30", ocupado: true }, { h: "09:00", ocupado: true }, { h: "10:00", ocupado: false },
+    ]);
+  });
+});

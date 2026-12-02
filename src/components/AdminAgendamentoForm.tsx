@@ -16,7 +16,7 @@ import { ptBR } from "date-fns/locale";
 import { CalendarIcon, Clock, Search, User, Phone, Send, Loader2, UserPlus, Star, DoorOpen, Package, Building2 } from "lucide-react";
 import { useActiveClinic } from "@/hooks/useActiveClinic";
 import { cn } from "@/lib/utils";
-import { matchesSpecialty, refreshAppointmentData } from "@/lib/scheduling";
+import { matchesSpecialty, refreshAppointmentData, mergeSlotsWithOcupados } from "@/lib/scheduling";
 
 export interface PrefilledPatient {
   id: string;
@@ -239,6 +239,25 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
       return hh > now.getHours() || (hh === now.getHours() && mm > now.getMinutes());
     });
   }, [horariosDisponiveis, date]);
+
+  const { data: horariosOcupados } = useQuery({
+    queryKey: ["horarios-disponiveis", profissionalId, "ocupados", date?.toISOString()],
+    queryFn: async () => {
+      if (!profissionalId || !date) return [];
+      const { data, error } = await supabase.rpc("get_horarios_ocupados", {
+        _profissional_id: profissionalId,
+        _data: format(date, "yyyy-MM-dd"),
+      });
+      if (error) throw error;
+      return (data as { inicio: string; fim: string }[]) ?? [];
+    },
+    enabled: !!profissionalId && !!date,
+  });
+
+  const slotList = useMemo(
+    () => mergeSlotsWithOcupados(availableSlots, horariosOcupados, d => format(d, "HH:mm")),
+    [availableSlots, horariosOcupados],
+  );
 
   const handleCpfSearch = async () => {
     const digits = cpfInput.replace(/\D/g, "");
@@ -669,10 +688,12 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
               ) : availableSlots.length === 0 ? (
                 <div className="px-3 py-2 text-sm text-muted-foreground">Nenhum horário disponível</div>
               ) : (
-                availableSlots.map((h) => (
-                  <SelectItem key={h} value={h}>
+                slotList.map(({ h, ocupado }) => (
+                  <SelectItem key={h} value={h} disabled={ocupado} className={ocupado ? "opacity-60" : undefined}>
                     <span className="flex items-center gap-2">
-                      <Clock className="w-3 h-3" /> {h}
+                      <Clock className="w-3 h-3" />
+                      <span className={ocupado ? "line-through decoration-destructive decoration-2" : undefined}>{h}</span>
+                      {ocupado && <span className="text-[10px] uppercase tracking-wider text-destructive">Ocupado</span>}
                     </span>
                   </SelectItem>
                 ))

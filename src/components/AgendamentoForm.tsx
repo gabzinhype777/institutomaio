@@ -15,7 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/hooks/useAuth";
-import { matchesSpecialty, refreshAppointmentData } from "@/lib/scheduling";
+import { matchesSpecialty, refreshAppointmentData, mergeSlotsWithOcupados } from "@/lib/scheduling";
 
 interface AgendamentoFormProps {
   preSelectedProcedimento?: { id: number; nome: string; tipoAgendamento?: string } | null;
@@ -207,24 +207,10 @@ export function AgendamentoForm({ preSelectedProcedimento }: AgendamentoFormProp
     });
   }, [horariosDisponiveis, defaultAvaliacaoSlots, isAvaliacao, date]);
 
-  // Merge free slots with booked half-hours so taken times stay visible
-  const slotList = useMemo(() => {
-    const list = availableSlots.map(h => ({ h, ocupado: false }));
-    if (!date || !horariosOcupados?.length || availableSlots.length === 0) return list;
-    const free = new Set(availableSlots);
-    const min = availableSlots[0], max = availableSlots[availableSlots.length - 1];
-    for (const o of horariosOcupados) {
-      const ini = new Date(o.inicio), fim = new Date(o.fim);
-      const t = new Date(ini);
-      t.setMinutes(t.getMinutes() < 30 ? 0 : 30, 0, 0);
-      while (t < fim) {
-        const h = format(t, "HH:mm");
-        if (!free.has(h) && h >= min && h <= max && !list.some(s => s.h === h)) list.push({ h, ocupado: true });
-        t.setMinutes(t.getMinutes() + 30);
-      }
-    }
-    return list.sort((a, b) => a.h.localeCompare(b.h));
-  }, [availableSlots, horariosOcupados, date]);
+  const slotList = useMemo(
+    () => mergeSlotsWithOcupados(availableSlots, horariosOcupados, d => format(d, "HH:mm")),
+    [availableSlots, horariosOcupados],
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
