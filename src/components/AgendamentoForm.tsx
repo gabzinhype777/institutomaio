@@ -179,6 +179,21 @@ export function AgendamentoForm({ preSelectedProcedimento }: AgendamentoFormProp
     enabled: !!profissionalId && !!date && !!selectedProcedimento && !isAvaliacao,
   });
 
+  // Booked intervals, shown struck-through in the time list
+  const { data: horariosOcupados } = useQuery({
+    queryKey: ["horarios-disponiveis", profissionalId, "ocupados", date?.toISOString()],
+    queryFn: async () => {
+      if (!profissionalId || !date) return [];
+      const { data, error } = await supabase.rpc("get_horarios_ocupados", {
+        _profissional_id: profissionalId,
+        _data: format(date, "yyyy-MM-dd"),
+      });
+      if (error) throw error;
+      return (data as { inicio: string; fim: string }[]) ?? [];
+    },
+    enabled: !!profissionalId && !!date && !isAvaliacao,
+  });
+
   // Filter out past slots if date is today
   const availableSlots = useMemo(() => {
     const baseSlots = isAvaliacao ? defaultAvaliacaoSlots : (horariosDisponiveis ?? []);
@@ -191,6 +206,25 @@ export function AgendamentoForm({ preSelectedProcedimento }: AgendamentoFormProp
       return hh > now.getHours() || (hh === now.getHours() && mm > now.getMinutes());
     });
   }, [horariosDisponiveis, defaultAvaliacaoSlots, isAvaliacao, date]);
+
+  // Merge free slots with booked half-hours so taken times stay visible
+  const slotList = useMemo(() => {
+    const list = availableSlots.map(h => ({ h, ocupado: false }));
+    if (!date || !horariosOcupados?.length || availableSlots.length === 0) return list;
+    const free = new Set(availableSlots);
+    const min = availableSlots[0], max = availableSlots[availableSlots.length - 1];
+    for (const o of horariosOcupados) {
+      const ini = new Date(o.inicio), fim = new Date(o.fim);
+      const t = new Date(ini);
+      t.setMinutes(t.getMinutes() < 30 ? 0 : 30, 0, 0);
+      while (t < fim) {
+        const h = format(t, "HH:mm");
+        if (!free.has(h) && h >= min && h <= max && !list.some(s => s.h === h)) list.push({ h, ocupado: true });
+        t.setMinutes(t.getMinutes() + 30);
+      }
+    }
+    return list.sort((a, b) => a.h.localeCompare(b.h));
+  }, [availableSlots, horariosOcupados, date]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -543,10 +577,12 @@ export function AgendamentoForm({ preSelectedProcedimento }: AgendamentoFormProp
                   ) : availableSlots.length === 0 ? (
                     <div className="px-3 py-2 text-sm text-muted-foreground">Nenhum horário disponível nesta data</div>
                   ) : (
-                    availableSlots.map((h) => (
-                      <SelectItem key={h} value={h}>
+                    slotList.map(({ h, ocupado }) => (
+                      <SelectItem key={h} value={h} disabled={ocupado} className={ocupado ? "opacity-60" : undefined}>
                         <span className="flex items-center gap-2">
-                          <Clock className="w-3 h-3" /> {h}
+                          <Clock className="w-3 h-3" />
+                          <span className={ocupado ? "line-through decoration-destructive decoration-2" : undefined}>{h}</span>
+                          {ocupado && <span className="text-[10px] uppercase tracking-wider text-destructive">Ocupado</span>}
                         </span>
                       </SelectItem>
                     ))

@@ -328,17 +328,17 @@ export function AdminCalendario() {
     const procName = a.procedimentos?.nome_popular || a.procedimentos?.procedimento || "—";
     const sc = statusConfig[a.status] || statusConfig.pendente;
     return (
-      <div key={a.id} className={`w-full text-left p-2 rounded-lg border text-xs transition-all hover:scale-[1.02] ${sc.color} relative group`}>
+      <div key={a.id} className={`w-full text-left p-2 rounded-lg border text-xs transition-colors hover:brightness-110 ${sc.color} relative group min-w-0 overflow-hidden`}>
         <button
           onClick={() => setSelectedAgendamento(a)}
           className="w-full text-left"
         >
           <div className="font-semibold truncate pr-5">{procName}</div>
           <div className="truncate text-[10px] opacity-70 mt-0.5">{a.profiles?.full_name || "—"}</div>
-          <div className="flex items-center gap-1 mt-0.5 opacity-80">
-            <Clock className="w-3 h-3" />
-            {format(start, "HH:mm")}
-            {a.profissionais && <span>· {a.profissionais.nome}</span>}
+          <div className="flex items-center gap-1 mt-0.5 opacity-80 min-w-0">
+            <Clock className="w-3 h-3 shrink-0" />
+            <span className="shrink-0">{format(start, "HH:mm")}</span>
+            {a.profissionais && <span className="truncate">· {a.profissionais.nome}</span>}
           </div>
         </button>
         {a.status === "presenca_confirmada" && (
@@ -604,7 +604,7 @@ export function AdminCalendario() {
           <CardContent className="p-0 overflow-x-auto">
             <div className="min-w-[400px]">
               {/* Sticky Header */}
-              <div className="grid border-b bg-muted/30 sticky top-0 z-10" style={{ gridTemplateColumns: `60px repeat(${viewMode === "day" ? 1 : 7}, 1fr)` }}>
+              <div className="grid border-b bg-muted/30 sticky top-0 z-10" style={{ gridTemplateColumns: `60px repeat(${viewMode === "day" ? 1 : 7}, minmax(0, 1fr))` }}>
                 <div className="p-2 text-xs text-muted-foreground font-medium border-r" />
                 {viewMode === "day" ? (
                   <div className="p-2 text-center text-xs font-semibold text-foreground">
@@ -631,7 +631,7 @@ export function AdminCalendario() {
                     <div
                       key={hour}
                       className="grid border-b last:border-b-0"
-                      style={{ gridTemplateColumns: `60px repeat(${cols.length}, 1fr)` }}
+                      style={{ gridTemplateColumns: `60px repeat(${cols.length}, minmax(0, 1fr))` }}
                     >
                       <div className="p-2 text-xs text-muted-foreground font-medium border-r flex items-start justify-end pr-3 pt-1">
                         {String(hour).padStart(2, "0")}:00
@@ -644,7 +644,7 @@ export function AdminCalendario() {
                         const visibleItems = isExpanded ? items : items.slice(0, maxVisible);
                         const hiddenCount = items.length - maxVisible;
                         return (
-                          <div key={d.toISOString()} className="min-h-[3.5rem] p-1 border-l space-y-1">
+                          <div key={d.toISOString()} className="min-h-[3.5rem] min-w-0 p-1 border-l space-y-1">
                             {visibleItems.map(renderCard)}
                             {hiddenCount > 0 && !isExpanded && (
                               <button
