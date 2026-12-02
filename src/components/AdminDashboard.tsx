@@ -9,7 +9,7 @@ import {
   Calendar, UserCircle, Stethoscope, CalendarPlus,
   CheckCircle2, ArrowRight,
 } from "lucide-react";
-import { format, subDays, startOfDay, endOfDay } from "date-fns";
+import { format, subDays, startOfDay, endOfDay, addDays } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip } from "recharts";
 
@@ -20,6 +20,7 @@ interface AdminDashboardProps {
 interface DashboardData {
   totalHoje: number;
   pendentes: number;
+  confirmados: number;
   proximoLivre: string | null;
 }
 
@@ -33,15 +34,15 @@ interface Agendamento {
 
 export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
   const { clinic } = useActiveClinic();
-  const today = format(new Date(), "yyyy-MM-dd");
-  const tomorrow = format(new Date(Date.now() + 86400000), "yyyy-MM-dd");
+  const today = startOfDay(new Date()).toISOString();
+  const tomorrow = startOfDay(addDays(new Date(), 1)).toISOString();
 
   // KPI data
   const { data, isLoading } = useQuery({
     queryKey: ["admin-dashboard", clinic?.id, today],
     enabled: !!clinic,
     queryFn: async (): Promise<DashboardData> => {
-      if (!clinic) return { totalHoje: 0, pendentes: 0, proximoLivre: null };
+      if (!clinic) return { totalHoje: 0, pendentes: 0, confirmados: 0, proximoLivre: null };
       const { data: agendamentos, error } = await supabase
         .from("agendamentos")
         .select("status, data_horario")
@@ -54,6 +55,7 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
 
       const totalHoje = agendamentos?.length ?? 0;
       const pendentes = agendamentos?.filter(a => a.status === "pendente").length ?? 0;
+      const confirmados = agendamentos?.filter(a => ["confirmado", "presenca_confirmada"].includes(a.status)).length ?? 0;
 
       const now = new Date();
       let proximoLivre: string | null = null;
@@ -61,7 +63,7 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
         proximoLivre = "Agora";
       }
 
-      return { totalHoje, pendentes, proximoLivre };
+      return { totalHoje, pendentes, confirmados, proximoLivre };
     },
     staleTime: 60_000,
     refetchInterval: 60_000,
@@ -77,9 +79,8 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
         .from("agendamentos")
         .select("id, data_horario, status, profiles(full_name), procedimentos(procedimento)")
         .eq("clinic_id", clinic.id)
-        .gte("data_horario", today)
-        .lt("data_horario", tomorrow)
-        .neq("status", "cancelado")
+        .gte("data_horario", new Date().toISOString())
+        .not("status", "in", "(cancelado,realizado,concluido,no_show)")
         .order("data_horario", { ascending: true })
         .limit(5);
 
@@ -96,8 +97,8 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
     enabled: !!clinic,
     queryFn: async () => {
       if (!clinic) return [];
-      const sevenDaysAgo = format(subDays(new Date(), 6), "yyyy-MM-dd");
-      const tomorrowStr = format(new Date(Date.now() + 86400000), "yyyy-MM-dd");
+      const sevenDaysAgo = startOfDay(subDays(new Date(), 6)).toISOString();
+      const tomorrowStr = tomorrow;
 
       const { data, error } = await supabase
         .from("agendamentos")
@@ -134,6 +135,8 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
         return <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/20 text-[10px]">Pendente</Badge>;
       case "confirmado":
         return <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 text-[10px]">Confirmado</Badge>;
+      case "presenca_confirmada":
+        return <Badge className="bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/20 text-[10px]">Presença confirmada</Badge>;
       default:
         return <Badge variant="outline" className="text-[10px]">{status}</Badge>;
     }
@@ -158,7 +161,7 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
 
     {
       label: "Confirmados",
-      value: (data?.totalHoje ?? 0) - (data?.pendentes ?? 0),
+      value: data?.confirmados ?? 0,
       icon: ClipboardCheck,
       color: "text-emerald-600 dark:text-emerald-400",
       bgColor: "bg-emerald-500/10",
@@ -233,7 +236,7 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
                 <div className="rounded-full bg-muted/50 p-4 mb-3">
                   <CalendarDays className="w-8 h-8 text-muted-foreground/50" />
                 </div>
-                <p className="text-sm font-body text-muted-foreground">Nenhum agendamento para hoje</p>
+                <p className="text-sm font-body text-muted-foreground">Nenhum agendamento futuro</p>
                 <p className="text-xs text-muted-foreground/60 mt-1">Os agendamentos aparecerão aqui</p>
               </div>
             ) : (
@@ -246,7 +249,7 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="text-center shrink-0">
                         <p className="text-sm font-display font-bold text-foreground leading-none">
-                          {format(new Date(ag.data_horario), "HH:mm")}
+                          {format(new Date(ag.data_horario), "dd/MM HH:mm")}
                         </p>
                       </div>
                       <div className="min-w-0">

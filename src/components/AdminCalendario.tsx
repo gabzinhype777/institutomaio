@@ -41,6 +41,9 @@ const statusConfig: Record<string, { label: string; color: string }> = {
   confirmado: { label: "Confirmado", color: "bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border-emerald-500/30" },
   cancelado: { label: "Cancelado", color: "bg-destructive/20 text-destructive border-destructive/30" },
   presenca_confirmada: { label: "Presença Confirmada", color: "bg-blue-500/20 text-blue-600 dark:text-blue-400 border-blue-500/30" },
+  realizado: { label: "Realizado", color: "bg-primary/20 text-primary border-primary/30" },
+  concluido: { label: "Realizado", color: "bg-primary/20 text-primary border-primary/30" },
+  no_show: { label: "Faltou", color: "bg-muted text-muted-foreground border-border" },
 };
 
 // Helpers for WhatsApp & phone links
@@ -235,6 +238,33 @@ export function AdminCalendario() {
       void refreshAppointmentData(queryClient);
       setSelectedAgendamento(null);
       toast({ title: "Status atualizado" });
+    },
+  });
+
+  // Conclui o atendimento: marca como realizado e lança a receita no financeiro
+  const concluirMutation = useMutation({
+    mutationFn: async (a: any) => {
+      const { data: proc, error: pErr } = await supabase
+        .from("procedimentos").select("preco, procedimento").eq("id", a.procedimento_id).single();
+      if (pErr) throw pErr;
+      const { error } = await supabase.from("agendamentos").update({ status: "realizado" }).eq("id", a.id);
+      if (error) throw error;
+      const { count } = await supabase.from("transacoes").select("id", { count: "exact", head: true })
+        .eq("agendamento_id", a.id).eq("tipo", "entrada");
+      if (!count && !a.pacote_cliente_id && Number(proc.preco) > 0) {
+        const { error: tErr } = await supabase.from("transacoes").insert({
+          clinic_id: a.clinic_id, agendamento_id: a.id, profissional_id: a.profissional_id, user_id: a.user_id,
+          tipo: "entrada", categoria: "atendimento", descricao: proc.procedimento,
+          valor_bruto: Number(proc.preco), desconto: 0, valor_liquido: Number(proc.preco),
+          forma_pagamento: "dinheiro", status: "pago",
+        });
+        if (tErr) throw tErr;
+      }
+    },
+    onSuccess: () => {
+      void refreshAppointmentData(queryClient);
+      setSelectedAgendamento(null);
+      toast({ title: "Atendimento concluído", description: "Receita lançada no financeiro." });
     },
   });
 
@@ -783,8 +813,18 @@ export function AdminCalendario() {
                   <History className="w-3.5 h-3.5" /> Ver Histórico do Paciente
                 </Button>
 
+                {!["cancelado", "realizado", "concluido", "no_show"].includes(a.status) && (
+                  <div className="flex gap-2">
+                    <Button size="sm" className="flex-1" onClick={() => concluirMutation.mutate(a)} disabled={concluirMutation.isPending}>
+                      Concluir atendimento
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => updateStatusMutation.mutate({ id: a.id, status: "no_show" })} disabled={updateStatusMutation.isPending}>
+                      Faltou
+                    </Button>
+                  </div>
+                )}
                 <div className="flex gap-2">
-                  {a.status !== "confirmado" && a.status !== "presenca_confirmada" && (
+                  {!["confirmado", "presenca_confirmada", "realizado", "concluido", "cancelado"].includes(a.status) && (
                     <Button
                       size="sm"
                       className="flex-1"
