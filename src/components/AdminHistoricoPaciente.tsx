@@ -20,6 +20,9 @@ const statusConfig: Record<string, { label: string; color: string }> = {
   confirmado: { label: "Confirmado", color: "bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border-emerald-500/30" },
   cancelado: { label: "Cancelado", color: "bg-destructive/20 text-destructive border-destructive/30" },
   presenca_confirmada: { label: "Presença Confirmada", color: "bg-blue-500/20 text-blue-600 dark:text-blue-400 border-blue-500/30" },
+  realizado: { label: "Realizado", color: "bg-primary/20 text-primary border-primary/30" },
+  concluido: { label: "Realizado", color: "bg-primary/20 text-primary border-primary/30" },
+  no_show: { label: "Faltou", color: "bg-muted text-muted-foreground border-border" },
 };
 
 export function AdminHistoricoPaciente({ open, onOpenChange, userId, fullName }: AdminHistoricoPacienteProps) {

@@ -184,6 +184,9 @@ export function MeusAgendamentos() {
     confirmado: { bg: "bg-primary/10", text: "text-primary", label: "Confirmado" },
     cancelado: { bg: "bg-destructive/10", text: "text-destructive", label: "Cancelado" },
     presenca_confirmada: { bg: "bg-blue-500/10", text: "text-blue-600 dark:text-blue-400", label: "Presença Confirmada" },
+    realizado: { bg: "bg-primary/10", text: "text-primary", label: "Realizado" },
+    concluido: { bg: "bg-primary/10", text: "text-primary", label: "Realizado" },
+    no_show: { bg: "bg-muted", text: "text-muted-foreground", label: "Faltou" },
   };
 
   return (
