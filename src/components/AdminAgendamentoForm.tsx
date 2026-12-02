@@ -16,6 +16,7 @@ import { ptBR } from "date-fns/locale";
 import { CalendarIcon, Clock, Search, User, Phone, Send, Loader2, UserPlus, Star, DoorOpen, Package, Building2 } from "lucide-react";
 import { useActiveClinic } from "@/hooks/useActiveClinic";
 import { cn } from "@/lib/utils";
+import { matchesSpecialty, refreshAppointmentData } from "@/lib/scheduling";
 
 export interface PrefilledPatient {
   id: string;
@@ -76,9 +77,11 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
 
   // Queries
   const { data: procedimentos } = useQuery({
-    queryKey: ["procedimentos"],
+    queryKey: ["admin-procedimentos-agendamento", clinic?.id],
+    enabled: !!clinic,
     queryFn: async () => {
-      const { data, error } = await supabase.from("procedimentos").select("*").eq("ativo", true).order("especialidade");
+      if (!clinic) return [];
+      const { data, error } = await supabase.from("procedimentos").select("*").eq("clinic_id", clinic.id).eq("ativo", true).order("especialidade");
       if (error) throw error;
       return data;
     },
@@ -90,16 +93,16 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
   );
 
   const { data: profissionais } = useQuery({
-    queryKey: ["profissionais", selectedProcedimento?.especialidade],
+    queryKey: ["profissionais", selectedProcedimento?.clinic_id, selectedProcedimento?.especialidade],
     queryFn: async () => {
       if (!selectedProcedimento) return [];
       const { data, error } = await supabase
         .from("profissionais")
         .select("*")
-        .eq("especialidade", selectedProcedimento.especialidade)
+        .eq("clinic_id", selectedProcedimento.clinic_id)
         .eq("ativo", true);
       if (error) throw error;
-      return data;
+      return data?.filter((prof) => matchesSpecialty(prof.especialidade, selectedProcedimento.especialidade)) ?? [];
     },
     enabled: !!selectedProcedimento,
   });
@@ -376,9 +379,7 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
         description: `${procNome} com ${profNome} para ${patient.full_name} — ${format(dataHorario, "dd/MM 'às' HH:mm", { locale: ptBR })}`,
       });
 
-      queryClient.invalidateQueries({ queryKey: ["admin-agendamentos"] });
-      queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
-      queryClient.invalidateQueries({ queryKey: ["pacotes-cliente-ativos"] });
+      await refreshAppointmentData(queryClient);
       resetForm();
       onSuccess?.();
     } catch (err: any) {
@@ -393,6 +394,7 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
     setProfissionalId("");
     setHorario("");
     setDate(undefined);
+    setPacoteClienteId("");
   };
 
   const labelClass = "text-[10px] uppercase tracking-widest font-body font-semibold text-muted-foreground";

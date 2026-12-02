@@ -20,6 +20,7 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { refreshAppointmentData } from "@/lib/scheduling";
 
 const CANCEL_REASONS = [
   "Não posso comparecer",
@@ -41,10 +42,11 @@ export function MeusAgendamentos() {
   const { data: agendamentos, isLoading } = useQuery({
     queryKey: ["meus-agendamentos", user?.id],
     queryFn: async () => {
+      if (!user) return [];
       const { data, error } = await supabase
         .from("agendamentos")
         .select("*, procedimentos(procedimento, especialidade, preco, nome_popular)")
-        .eq("user_id", user!.id)
+        .eq("user_id", user.id)
         .order("data_horario", { ascending: true });
       if (error) throw error;
       return data;
@@ -88,7 +90,7 @@ export function MeusAgendamentos() {
   };
 
   const handleCancelar = async () => {
-    if (!cancelTarget) return;
+    if (!cancelTarget || !user) return;
     const id = cancelTarget.id;
     const motivo = cancelReason === "Outro motivo" && cancelCustomReason.trim()
       ? cancelCustomReason.trim()
@@ -100,10 +102,10 @@ export function MeusAgendamentos() {
         .from("agendamentos")
         .update({ status: "cancelado", motivo_cancelamento: motivo } as any)
         .eq("id", id)
-        .eq("user_id", user!.id);
+        .eq("user_id", user.id);
       if (error) throw error;
       toast.success("Agendamento cancelado com sucesso.");
-      queryClient.invalidateQueries({ queryKey: ["meus-agendamentos"] });
+      await refreshAppointmentData(queryClient);
     } catch (err: any) {
       toast.error(err.message || "Erro ao cancelar agendamento.");
     } finally {
@@ -113,16 +115,17 @@ export function MeusAgendamentos() {
   };
 
   const handleConfirmarPresenca = async (id: string) => {
+    if (!user) return;
     setConfirmingPresence(id);
     try {
       const { error } = await supabase
         .from("agendamentos")
         .update({ status: "presenca_confirmada", presenca_confirmada_em: new Date().toISOString() } as any)
         .eq("id", id)
-        .eq("user_id", user!.id);
+        .eq("user_id", user.id);
       if (error) throw error;
       toast.success("Presença confirmada!");
-      queryClient.invalidateQueries({ queryKey: ["meus-agendamentos"] });
+      await refreshAppointmentData(queryClient);
     } catch (err: any) {
       toast.error(err.message || "Erro ao confirmar presença.");
     } finally {

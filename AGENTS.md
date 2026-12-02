@@ -1,2 +1,4 @@
 - AI calls run in Supabase edge functions via @lovable.dev/ai-gateway (npm: import); never call models from the browser — keeps keys server-side.
 - Keep the global header width independent of the active tab's content width, and place tablet navigation on a second row; this prevents brand and account controls from colliding on narrower pages.
+- Use shared scheduling helpers to match comma-separated professional specialties and refresh appointment-dependent queries; this keeps patient and staff flows consistent.
+- Message jobs must not mark records sent without an accepted provider request; an unconfigured provider must leave queued messages unchanged.

@@ -28,6 +28,13 @@ function render(template: string, vars: Record<string, string>) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
+  if (!N8N_WEBHOOK) {
+    return new Response(JSON.stringify({
+      error: "Envio de campanhas não configurado. Nenhuma mensagem foi enviada ou marcada como enviada.",
+      enviadas: 0,
+    }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  }
+
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
@@ -95,10 +102,22 @@ Deno.serve(async (req) => {
           .select("id")
           .eq("campanha_id", c.id)
           .eq("cliente_id", alvo.id)
+          .eq("status", "enviado")
           .gte("enviado_em", new Date(Date.now() - 24 * 3600 * 1000).toISOString())
           .limit(1);
         if (ja && ja.length) continue;
-        if (!alvo.telefone && c.canal !== "email") continue;
+        const { data: cliente, error: clienteError } = await supabase.from("clientes_clinica")
+          .select("email, telefone, user_id").eq("id", alvo.id).eq("clinic_id", c.clinic_id).maybeSingle();
+        if (clienteError) throw clienteError;
+        const destino = c.canal === "email" ? cliente?.email : cliente?.telefone;
+        if (!destino) continue;
+        if (cliente?.user_id) {
+          const { data: perfil, error: perfilError } = await supabase.from("profiles")
+            .select("accepts_whatsapp, accepts_email").eq("id", cliente.user_id).maybeSingle();
+          if (perfilError) throw perfilError;
+          if (c.canal === "whatsapp" && perfil?.accepts_whatsapp === false) continue;
+          if (c.canal === "email" && perfil?.accepts_email === false) continue;
+        }
 
         const conteudo = render(c.template, {
           nome: alvo.nome?.split(" ")[0] ?? "",
@@ -118,10 +137,11 @@ Deno.serve(async (req) => {
                 clinic_id: c.clinic_id,
                 campanha: c.nome,
                 canal: c.canal,
-                destino: alvo.telefone,
+                destino,
                 mensagem: conteudo,
               }),
             });
+            await r.text();
             if (!r.ok) { status = "falhou"; erro = `HTTP ${r.status}`; }
           } catch (e: any) {
             status = "falhou";
@@ -129,16 +149,17 @@ Deno.serve(async (req) => {
           }
         }
 
-        await supabase.from("mensagens_enviadas").insert({
+        const { error: historicoError } = await supabase.from("mensagens_enviadas").insert({
           clinic_id: c.clinic_id,
           campanha_id: c.id,
           cliente_id: alvo.id,
           canal: c.canal,
-          destino: alvo.telefone ?? "",
+          destino,
           conteudo,
           status,
           erro,
         });
+        if (historicoError) throw historicoError;
 
         if (status === "enviado") totais.enviadas++;
         else totais.erros++;

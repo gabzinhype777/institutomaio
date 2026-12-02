@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useActiveClinic } from "@/hooks/useActiveClinic";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -31,16 +32,20 @@ interface Agendamento {
 }
 
 export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
+  const { clinic } = useActiveClinic();
   const today = format(new Date(), "yyyy-MM-dd");
   const tomorrow = format(new Date(Date.now() + 86400000), "yyyy-MM-dd");
 
   // KPI data
   const { data, isLoading } = useQuery({
-    queryKey: ["admin-dashboard", today],
+    queryKey: ["admin-dashboard", clinic?.id, today],
+    enabled: !!clinic,
     queryFn: async (): Promise<DashboardData> => {
+      if (!clinic) return { totalHoje: 0, pendentes: 0, proximoLivre: null };
       const { data: agendamentos, error } = await supabase
         .from("agendamentos")
         .select("status, data_horario")
+        .eq("clinic_id", clinic.id)
         .gte("data_horario", today)
         .lt("data_horario", tomorrow)
         .neq("status", "cancelado");
@@ -64,11 +69,14 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
 
   // Next appointments today
   const { data: proximosAgendamentos, isLoading: loadingProximos } = useQuery({
-    queryKey: ["admin-proximos-agendamentos", today],
+    queryKey: ["admin-proximos-agendamentos", clinic?.id, today],
+    enabled: !!clinic,
     queryFn: async () => {
+      if (!clinic) return [];
       const { data, error } = await supabase
         .from("agendamentos")
         .select("id, data_horario, status, profiles(full_name), procedimentos(procedimento)")
+        .eq("clinic_id", clinic.id)
         .gte("data_horario", today)
         .lt("data_horario", tomorrow)
         .neq("status", "cancelado")
@@ -84,14 +92,17 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
 
   // Weekly summary
   const { data: weekData } = useQuery({
-    queryKey: ["admin-week-summary"],
+    queryKey: ["admin-week-summary", clinic?.id, today],
+    enabled: !!clinic,
     queryFn: async () => {
+      if (!clinic) return [];
       const sevenDaysAgo = format(subDays(new Date(), 6), "yyyy-MM-dd");
       const tomorrowStr = format(new Date(Date.now() + 86400000), "yyyy-MM-dd");
 
       const { data, error } = await supabase
         .from("agendamentos")
         .select("data_horario")
+        .eq("clinic_id", clinic.id)
         .gte("data_horario", sevenDaysAgo)
         .lt("data_horario", tomorrowStr)
         .neq("status", "cancelado");

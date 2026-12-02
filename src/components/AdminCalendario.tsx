@@ -17,6 +17,8 @@ import { AdminHistoricoPaciente } from "./AdminHistoricoPaciente";
 import { format, addDays, startOfWeek, isSameDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
+import { useActiveClinic } from "@/hooks/useActiveClinic";
+import { refreshAppointmentData } from "@/lib/scheduling";
 
 const HOURS = Array.from({ length: 11 }, (_, i) => i + 7);
 
@@ -124,6 +126,7 @@ function RecurrenceDiscountInfo({ userId, profissionalId }: { userId: string; pr
 
 export function AdminCalendario() {
   const queryClient = useQueryClient();
+  const { clinic } = useActiveClinic();
   const { toast } = useToast();
   const [viewMode, setViewMode] = useState<"day" | "week">("day");
   const [showDayList, setShowDayList] = useState(false);
@@ -149,20 +152,25 @@ export function AdminCalendario() {
     : { start: format(weekStart, "yyyy-MM-dd"), end: format(addDays(weekStart, 7), "yyyy-MM-dd") };
 
   const { data: profissionais = [] } = useQuery({
-    queryKey: ["admin-profissionais-cal"],
+    queryKey: ["admin-profissionais-cal", clinic?.id],
+    enabled: !!clinic,
     queryFn: async () => {
-      const { data, error } = await supabase.from("profissionais").select("id, nome").order("nome");
+      if (!clinic) return [];
+      const { data, error } = await supabase.from("profissionais").select("id, nome").eq("clinic_id", clinic.id).order("nome");
       if (error) throw error;
       return data;
     },
   });
 
   const { data: agendamentos = [], isLoading } = useQuery({
-    queryKey: ["admin-agendamentos", dateRange.start, dateRange.end, filterProfId],
+    queryKey: ["admin-agendamentos", clinic?.id, dateRange.start, dateRange.end, filterProfId],
+    enabled: !!clinic,
     queryFn: async () => {
+      if (!clinic) return [];
       let q = supabase
         .from("agendamentos")
         .select("*, procedimentos(procedimento, nome_popular, duracao_minutos), profissionais(nome), profiles!agendamentos_user_id_profiles_fkey(full_name, phone)")
+        .eq("clinic_id", clinic.id)
         .gte("data_horario", dateRange.start)
         .lt("data_horario", dateRange.end)
         .neq("status", "cancelado")
@@ -224,7 +232,7 @@ export function AdminCalendario() {
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["admin-agendamentos"] });
+      void refreshAppointmentData(queryClient);
       setSelectedAgendamento(null);
       toast({ title: "Status atualizado" });
     },
@@ -233,18 +241,20 @@ export function AdminCalendario() {
   // Batch confirm all pending
   const confirmAllMutation = useMutation({
     mutationFn: async () => {
+      if (!clinic) throw new Error("Selecione uma clínica");
       const todayStart = format(currentDate, "yyyy-MM-dd");
       const todayEnd = format(addDays(currentDate, 1), "yyyy-MM-dd");
       const { error } = await supabase
         .from("agendamentos")
         .update({ status: "confirmado" })
         .eq("status", "pendente")
+        .eq("clinic_id", clinic.id)
         .gte("data_horario", todayStart)
         .lt("data_horario", todayEnd);
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["admin-agendamentos"] });
+      void refreshAppointmentData(queryClient);
       toast({ title: `${pendingCount} agendamento(s) confirmado(s)` });
     },
   });

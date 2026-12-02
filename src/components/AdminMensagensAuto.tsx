@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { FunctionsHttpError } from "@supabase/supabase-js";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useActiveClinic } from "@/hooks/useActiveClinic";
@@ -72,10 +73,16 @@ export function AdminMensagensAuto() {
 
   const processar = useMutation({
     mutationFn: async () => {
+      if (!clinic) throw new Error("Selecione uma clínica");
       const { data, error } = await supabase.functions.invoke("processar-mensagens", {
-        body: { clinic_id: clinic!.id },
+        body: { clinic_id: clinic.id },
       });
+      if (error instanceof FunctionsHttpError) {
+        const details = await error.context.json().catch(() => null);
+        throw new Error(details?.error ?? "Não foi possível processar a fila. Nenhum envio foi confirmado.");
+      }
       if (error) throw error;
+      if (!data?.ok) throw new Error(data?.error ?? "Nenhum envio foi confirmado.");
       return data;
     },
     onSuccess: (d: any) => {

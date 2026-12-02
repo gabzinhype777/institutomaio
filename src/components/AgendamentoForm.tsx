@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/hooks/useAuth";
+import { matchesSpecialty, refreshAppointmentData } from "@/lib/scheduling";
 
 interface AgendamentoFormProps {
   preSelectedProcedimento?: { id: number; nome: string; tipoAgendamento?: string } | null;
@@ -104,16 +105,16 @@ export function AgendamentoForm({ preSelectedProcedimento }: AgendamentoFormProp
   }, [selectedProcedimento, descontoAtivo]);
 
   const { data: profissionais } = useQuery({
-    queryKey: ["profissionais", selectedProcedimento?.especialidade],
+    queryKey: ["profissionais", selectedProcedimento?.clinic_id, selectedProcedimento?.especialidade],
     queryFn: async () => {
       if (!selectedProcedimento) return [];
       const { data, error } = await supabase
         .from("profissionais")
         .select("*")
-        .eq("especialidade", selectedProcedimento.especialidade)
+        .eq("clinic_id", selectedProcedimento.clinic_id)
         .eq("ativo", true);
       if (error) throw error;
-      return data;
+      return data?.filter((prof) => matchesSpecialty(prof.especialidade, selectedProcedimento.especialidade)) ?? [];
     },
     enabled: !!selectedProcedimento,
   });
@@ -267,8 +268,7 @@ export function AgendamentoForm({ preSelectedProcedimento }: AgendamentoFormProp
           : `${procNome}${profNome ? ` com ${profNome}` : ""} — ${dataFormatada}`,
       });
       // Invalidate caches
-      queryClient.invalidateQueries({ queryKey: ["horarios-disponiveis"] });
-      queryClient.invalidateQueries({ queryKey: ["agendamentos"] });
+      await refreshAppointmentData(queryClient);
       setDate(undefined);
       setHorario("");
       setProcedimentoId("");

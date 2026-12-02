@@ -5,7 +5,7 @@ import { useActiveClinic } from "@/hooks/useActiveClinic";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { format, startOfMonth, endOfMonth, subDays, startOfDay, endOfDay } from "date-fns";
+import { format, parseISO, startOfMonth, endOfMonth, subDays, startOfDay, endOfDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import {
   TrendingUp, TrendingDown, DollarSign, Users, AlertTriangle,
@@ -72,7 +72,7 @@ export function AdminFinanceiro() {
       });
       if (error) throw error;
       return (data ?? []).map((r: any) => ({
-        dia: format(new Date(r.dia), "dd/MM"),
+        dia: format(parseISO(r.dia), "dd/MM"),
         faturamento: Number(r.faturamento),
         atendimentos: Number(r.atendimentos),
       }));

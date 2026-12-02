@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useActiveClinic } from "@/hooks/useActiveClinic";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -22,21 +23,24 @@ const statusConfig: Record<string, { label: string; color: string }> = {
 };
 
 export function AdminHistoricoPaciente({ open, onOpenChange, userId, fullName }: AdminHistoricoPacienteProps) {
+  const { clinic } = useActiveClinic();
   const { data: historico = [], isLoading } = useQuery({
-    queryKey: ["historico-paciente", userId],
+    queryKey: ["historico-paciente", clinic?.id, userId],
     queryFn: async () => {
+      if (!clinic) return [];
       const { data, error } = await supabase
         .from("agendamentos")
         .select("*, procedimentos(procedimento, nome_popular), profissionais(nome)")
         .eq("user_id", userId)
+        .eq("clinic_id", clinic.id)
         .order("data_horario", { ascending: false });
       if (error) throw error;
       return data as any[];
     },
-    enabled: open && !!userId,
+    enabled: open && !!userId && !!clinic,
   });
 
-  const realizados = historico.filter(a => a.status !== "cancelado");
+  const realizados = historico.filter(a => ["concluido", "realizado"].includes(a.status));
   const ultimaVisita = realizados[0]?.data_horario;
 
   return (

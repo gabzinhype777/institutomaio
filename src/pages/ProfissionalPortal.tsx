@@ -53,7 +53,7 @@ export default function ProfissionalPortal() {
   const [loadingCom, setLoadingCom] = useState(false);
 
   useEffect(() => {
-    if (!authLoading && !user) navigate("/auth");
+    if (!authLoading && !user) navigate("/", { replace: true });
   }, [user, authLoading, navigate]);
 
   // Carrega fichas do profissional logado
