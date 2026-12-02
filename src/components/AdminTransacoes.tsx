@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { Plus, ArrowDownCircle, ArrowUpCircle, Receipt } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { refreshAppointmentData } from "@/lib/scheduling";
 
 const formatBRL = (v: number) =>
   v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -92,8 +93,8 @@ export function AdminTransacoes() {
     onSuccess: () => {
       toast.success("Transação registrada");
       qc.invalidateQueries({ queryKey: ["transacoes"] });
-      qc.invalidateQueries({ queryKey: ["dashboard-metricas"] });
-      qc.invalidateQueries({ queryKey: ["faturamento-diario"] });
+      void refreshAppointmentData(qc);
+      for (const key of ["dre", "fluxo", "comissoes-rel"]) qc.invalidateQueries({ queryKey: [key] });
       setOpen(false);
       setForm({ tipo: "entrada", categoria: "servico", descricao: "", valor_bruto: "", desconto: "0", forma_pagamento: "dinheiro", parcelas: "1", observacoes: "" });
     },

@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { refreshAppointmentData } from "@/lib/scheduling";
 import { supabase } from "@/integrations/supabase/client";
 import { useActiveClinic } from "@/hooks/useActiveClinic";
 import { Card } from "@/components/ui/card";
@@ -42,6 +44,7 @@ interface Procedimento { id: number; nome_popular: string | null; procedimento: 
 interface Cliente { id: string; nome: string; }
 
 export function AdminPacotes() {
+  const queryClient = useQueryClient();
   const { clinic } = useActiveClinic();
   const [pacotes, setPacotes] = useState<Pacote[]>([]);
   const [vendidos, setVendidos] = useState<PacoteCliente[]>([]);
@@ -132,6 +135,8 @@ export function AdminPacotes() {
       _forma_pagamento: vendaForm.forma_pagamento,
     });
     if (error) return toast.error(error.message);
+    await refreshAppointmentData(queryClient);
+    for (const key of ["transacoes", "dre", "fluxo", "comissoes-rel"]) queryClient.invalidateQueries({ queryKey: [key] });
     toast.success("Pacote vendido e transação registrada");
     setVendaOpen(false);
     setVendaForm({ pacote_id: "", cliente_id: "", valor_pago: 0, forma_pagamento: "dinheiro" });

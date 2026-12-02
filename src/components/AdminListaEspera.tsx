@@ -33,8 +33,8 @@ interface Espera {
 }
 
 interface Cliente { id: string; nome: string; telefone: string | null; user_id: string | null; }
-interface Procedimento { id: number; procedimento: string; nome_popular: string | null; }
-interface Profissional { id: string; nome: string; }
+interface Procedimento { id: number; procedimento: string; nome_popular: string | null; ativo: boolean; }
+interface Profissional { id: string; nome: string; ativo: boolean; }
 
 const PERIODOS = [
   { value: "manha", label: "Manhã" },
@@ -63,18 +63,30 @@ export function AdminListaEspera() {
     setLoading(true);
     const [le, cli, proc, prof] = await Promise.all([
       supabase.from("lista_espera")
-        .select("*, clientes_clinica(nome, telefone), procedimentos(procedimento, nome_popular), profissionais(nome)")
+        .select("*, clientes_clinica(nome, telefone)")
         .eq("clinic_id", clinic.id)
         .order("prioridade", { ascending: false })
         .order("created_at", { ascending: true }),
       supabase.from("clientes_clinica").select("id, nome, telefone, user_id").eq("clinic_id", clinic.id).order("nome").limit(500),
-      supabase.from("procedimentos").select("id, procedimento, nome_popular").eq("clinic_id", clinic.id).eq("ativo", true).order("procedimento"),
-      supabase.from("profissionais").select("id, nome").eq("clinic_id", clinic.id).eq("ativo", true).order("nome"),
+      supabase.from("procedimentos").select("id, procedimento, nome_popular, ativo").eq("clinic_id", clinic.id).order("procedimento"),
+      supabase.from("profissionais").select("id, nome, ativo").eq("clinic_id", clinic.id).order("nome"),
     ]);
-    setItems((le.data as any) || []);
+    const error = [le, cli, proc, prof].find((result) => result.error)?.error;
+    if (error) {
+      toast.error(`Não foi possível carregar a lista de espera: ${error.message}`);
+      setLoading(false);
+      return;
+    }
+    const proceduresById = new Map((proc.data ?? []).map((p) => [p.id, p]));
+    const professionalsById = new Map((prof.data ?? []).map((p) => [p.id, p]));
+    setItems((le.data ?? []).map((item) => ({
+      ...item,
+      procedimentos: item.procedimento_id ? proceduresById.get(item.procedimento_id) ?? null : null,
+      profissionais: item.profissional_id ? professionalsById.get(item.profissional_id) ?? null : null,
+    })) as Espera[]);
     setClientes((cli.data as Cliente[]) || []);
-    setProcedimentos((proc.data as Procedimento[]) || []);
-    setProfissionais((prof.data as Profissional[]) || []);
+    setProcedimentos(((proc.data as Procedimento[]) || []).filter((p) => p.ativo));
+    setProfissionais(((prof.data as Profissional[]) || []).filter((p) => p.ativo));
     setLoading(false);
   };
 

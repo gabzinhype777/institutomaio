@@ -31,7 +31,6 @@ const fieldAnimation = {
 };
 
 export function AgendamentoForm({ preSelectedProcedimento }: AgendamentoFormProps) {
-  const modoSolicitacao = preSelectedProcedimento?.tipoAgendamento === "avaliacao" || preSelectedProcedimento?.tipoAgendamento === "orcamento";
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [date, setDate] = useState<Date>();
@@ -58,6 +57,7 @@ export function AgendamentoForm({ preSelectedProcedimento }: AgendamentoFormProp
   );
 
   const isAvaliacao = selectedProcedimento?.especialidade === "Avaliação";
+  const modoSolicitacao = selectedProcedimento?.tipo_agendamento === "avaliacao" || selectedProcedimento?.tipo_agendamento === "orcamento";
 
   // Preferred professional query
   const { data: preferidoData } = useQuery({
@@ -264,7 +264,7 @@ export function AgendamentoForm({ preSelectedProcedimento }: AgendamentoFormProp
       const dataFormatada = format(dataHorario, "dd/MM 'às' HH:mm", { locale: ptBR });
       toast.success(modoSolicitacao ? "Solicitação enviada!" : "Agendamento confirmado!", {
         description: modoSolicitacao
-          ? `${procNome} — aguarde confirmação via WhatsApp`
+          ? `${procNome} — aguarde confirmação da equipe`
           : `${procNome}${profNome ? ` com ${profNome}` : ""} — ${dataFormatada}`,
       });
       // Invalidate caches
@@ -312,7 +312,7 @@ export function AgendamentoForm({ preSelectedProcedimento }: AgendamentoFormProp
         <div className="gold-line mx-auto mt-3 max-w-[60px]" />
         <p className="text-muted-foreground mt-3 font-body text-sm">
           {modoSolicitacao
-            ? "Nossa equipe confirmará o horário em até 24h via WhatsApp."
+            ? "Sua solicitação será analisada pela equipe."
             : "Escolha o procedimento, profissional e horário ideal"}
         </p>
       </div>
@@ -576,16 +576,6 @@ export function AgendamentoForm({ preSelectedProcedimento }: AgendamentoFormProp
             <Send className="w-4 h-4 mr-2" />
             {loading ? "Agendando..." : modoSolicitacao ? "Enviar Solicitação" : "Confirmar Agendamento"}
           </Button>
-          {/* WhatsApp fallback */}
-          <a
-            href={`https://wa.me/5511999999999?text=${encodeURIComponent("Olá! Gostaria de agendar uma consulta no Instituto Maio.")}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 mt-3 text-[11px] font-body text-muted-foreground hover:text-foreground transition-colors duration-300"
-          >
-            <MessageCircle className="w-3.5 h-3.5" />
-            Prefere agendar pelo WhatsApp?
-          </a>
         </div>
       </form>
     </motion.div>
