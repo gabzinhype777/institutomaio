@@ -1947,6 +1947,10 @@ export type Database = {
           total_atendimentos: number
         }[]
       }
+      salvar_horarios_profissional: {
+        Args: { _horarios: Json; _profissional_id: string }
+        Returns: undefined
+      }
       user_clinics: { Args: { _user_id: string }; Returns: string[] }
       vender_pacote: {
         Args: {
