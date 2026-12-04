@@ -62,6 +62,22 @@ export default {
   				DEFAULT: 'hsl(var(--blush))',
   				foreground: 'hsl(var(--blush-foreground))'
   			},
+  			deep: {
+  				DEFAULT: 'hsl(var(--deep))',
+  				foreground: 'hsl(var(--deep-foreground))'
+  			},
+  			mint: {
+  				DEFAULT: 'hsl(var(--mint))',
+  				foreground: 'hsl(var(--mint-foreground))'
+  			},
+  			peach: {
+  				DEFAULT: 'hsl(var(--peach))',
+  				foreground: 'hsl(var(--peach-foreground))'
+  			},
+  			brand: {
+  				DEFAULT: 'hsl(var(--brand))',
+  				foreground: 'hsl(var(--brand-foreground))'
+  			},
   			sidebar: {
   				DEFAULT: 'hsl(var(--sidebar-background))',
   				foreground: 'hsl(var(--sidebar-foreground))',

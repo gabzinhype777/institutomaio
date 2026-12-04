@@ -12,6 +12,7 @@ import {
 import { format, subDays, startOfDay, endOfDay, addDays } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip } from "recharts";
+import { categoryTheme } from "@/lib/categoryTheme";
 
 interface AdminDashboardProps {
   onNavigate?: (tab: string) => void;
@@ -29,7 +30,7 @@ interface Agendamento {
   data_horario: string;
   status: string;
   profiles: { full_name: string | null } | null;
-  procedimentos: { procedimento: string } | null;
+  procedimentos: { procedimento: string; especialidade?: string | null } | null;
 }
 
 export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
@@ -77,7 +78,7 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
       if (!clinic) return [];
       const { data, error } = await supabase
         .from("agendamentos")
-        .select("id, data_horario, status, profiles(full_name), procedimentos(procedimento)")
+        .select("id, data_horario, status, profiles(full_name), procedimentos(procedimento, especialidade)")
         .eq("clinic_id", clinic.id)
         .gte("data_horario", new Date().toISOString())
         .not("status", "in", "(cancelado,realizado,concluido,no_show)")
@@ -132,11 +133,11 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
   const statusBadge = (status: string) => {
     switch (status) {
       case "pendente":
-        return <Badge className="border-amber-500/25 bg-amber-500/10 text-[11px] text-amber-800 hover:bg-amber-500/10 dark:text-amber-300">Pendente</Badge>;
+        return <Badge className="border-transparent bg-peach text-[11px] text-peach-foreground hover:bg-peach">Pendente</Badge>;
       case "confirmado":
-        return <Badge className="border-primary/20 bg-primary/10 text-[11px] text-primary hover:bg-primary/10">Confirmado</Badge>;
+        return <Badge className="border-transparent bg-mint text-[11px] text-mint-foreground hover:bg-mint">Confirmado</Badge>;
       case "presenca_confirmada":
-        return <Badge className="border-sky-500/25 bg-sky-500/10 text-[11px] text-sky-800 hover:bg-sky-500/10 dark:text-sky-300">Presença confirmada</Badge>;
+        return <Badge className="border-transparent bg-[hsl(var(--cat-3))] text-[11px] text-[hsl(var(--cat-3-fg))] hover:bg-[hsl(var(--cat-3))]">Presença confirmada</Badge>;
       default:
         return <Badge variant="outline" className="text-[11px]">{status}</Badge>;
     }
@@ -148,6 +149,7 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
       value: data?.totalHoje ?? 0,
       icon: CalendarDays,
       hint: "sem contar canceladas",
+      tone: "bg-deep text-deep-foreground",
     },
     {
       label: "Aguardando confirmação",
@@ -155,12 +157,14 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
       icon: Clock,
       alert: (data?.pendentes ?? 0) > 0,
       hint: (data?.pendentes ?? 0) > 0 ? "confirme com o paciente" : "nada pendente",
+      tone: "bg-peach text-peach-foreground",
     },
     {
       label: "Confirmadas",
       value: data?.confirmados ?? 0,
       icon: ClipboardCheck,
       hint: "inclui presença confirmada",
+      tone: "bg-mint text-mint-foreground",
     },
   ];
 
@@ -197,21 +201,22 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
       </div>
 
       {/* Indicadores */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {kpis.map((kpi) => (
-          <Card key={kpi.label} className={kpi.alert ? "border-amber-500/40" : ""}>
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-sm text-muted-foreground">{kpi.label}</p>
-                <kpi.icon className={`h-4 w-4 shrink-0 ${kpi.alert ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground"}`} aria-hidden="true" />
-              </div>
-              <p className="mt-3 font-body text-[40px] font-semibold leading-none tracking-tight text-foreground tabular-nums">{kpi.value}</p>
-              <p className={`mt-2 flex items-center gap-1.5 text-xs ${kpi.alert ? "text-amber-800 dark:text-amber-300" : "text-muted-foreground"}`}>
-                {kpi.alert && <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />}
-                {kpi.hint}
-              </p>
-            </CardContent>
-          </Card>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {kpis.map((kpi, i) => (
+          <div key={kpi.label} className={`relative overflow-hidden rounded-[24px] p-4 sm:p-5 ${i === 0 ? "col-span-2 sm:col-span-1" : ""} ${kpi.tone}`}>
+            <span aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full border border-current opacity-15" />
+            <div className="relative flex items-center justify-between gap-3">
+              <p className="text-sm font-medium opacity-85">{kpi.label}</p>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-card/20" aria-hidden="true">
+                <kpi.icon className="h-4 w-4" />
+              </span>
+            </div>
+            <p className="relative mt-4 font-body text-[40px] font-semibold leading-none tracking-tight tabular-nums sm:text-[48px]">{kpi.value}</p>
+            <p className="relative mt-2 flex items-center gap-1.5 text-xs font-medium opacity-80">
+              {kpi.alert && <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />}
+              {kpi.hint}
+            </p>
+          </div>
         ))}
       </div>
 
@@ -249,11 +254,11 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
                     className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
                   >
                     <div className="flex min-w-0 items-center gap-3.5">
-                      <div className="w-14 shrink-0 rounded-xl bg-muted px-2 py-1.5 text-center">
-                        <p className="text-[15px] font-semibold leading-none text-foreground tabular-nums">
+                      <div className="shape-arch w-14 shrink-0 px-2 pb-1.5 pt-2.5 text-center" style={categoryTheme(ag.procedimentos?.especialidade).style}>
+                        <p className="text-[15px] font-semibold leading-none tabular-nums">
                           {format(new Date(ag.data_horario), "HH:mm")}
                         </p>
-                        <p className="mt-1 text-[11px] leading-none text-muted-foreground tabular-nums">
+                        <p className="mt-1 text-[11px] font-medium leading-none opacity-80 tabular-nums">
                           {format(new Date(ag.data_horario), "dd/MM")}
                         </p>
                       </div>
@@ -375,7 +380,7 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-8 shrink-0 rounded-lg text-xs"
+                      className="h-8 shrink-0 text-xs"
                       onClick={() => onNavigate?.("calendario")}
                     >
                       Abrir calendário

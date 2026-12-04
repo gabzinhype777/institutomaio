@@ -3,98 +3,143 @@
 @tailwind utilities;
 
 /*
- * Instituto Maio — sistema visual "Porcelana & Jade".
- * Porcelana: fundo frio e leitoso (esmalte, cerâmica dental).
- * Jade: verde da marca, usado só para ação e estado ativo.
- * Rosé: superfície de destaque ligada à estética facial, usada com parcimônia.
- * Tipografia: Marcellus (títulos, serifa romana com minúsculas) + Figtree (interface).
+ * Instituto Maio — sistema visual "Verde Maio".
+ * Referências reais: clínicas e apps de saúde que usam papel quente, tinta quase preta,
+ * cor da marca em blocos grandes, botões em pílula e foto real de gente.
+ * - Papel: fundo quente e claro; cartões brancos.
+ * - Verde Maio: cor da marca, para ação e para blocos de destaque.
+ * - Menta e pêssego: superfícies de apoio (odonto e estética).
+ * - Especialidades: cada uma tem uma cor fixa (--cat-N), usada no catálogo, na agenda e no admin.
+ * - Marca da clínica (--brand): detalhe dourado no logo e no item ativo; a clínica pode trocar.
+ * Tipografia: Marcellus (títulos) + Figtree (interface e números).
  */
 @layer base {
   :root {
-    --background: 140 14% 96%;
-    --foreground: 155 22% 10%;
+    --background: 43 26% 95%;
+    --foreground: 45 8% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 155 22% 10%;
+    --card-foreground: 45 8% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 155 22% 10%;
-    --primary: 163 48% 23%;
+    --popover-foreground: 45 8% 10%;
+    --primary: 164 66% 17%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 140 12% 91%;
-    --secondary-foreground: 155 22% 12%;
-    --muted: 140 12% 92%;
-    --muted-foreground: 155 7% 38%;
-    --accent: 140 12% 92%;
-    --accent-foreground: 163 48% 23%;
-    --destructive: 2 62% 46%;
+    --secondary: 42 21% 91%;
+    --secondary-foreground: 45 8% 12%;
+    --muted: 42 21% 91%;
+    --muted-foreground: 38 10% 38%;
+    --accent: 42 21% 89%;
+    --accent-foreground: 45 8% 10%;
+    --destructive: 2 64% 46%;
     --destructive-foreground: 0 0% 100%;
-    --border: 145 11% 86%;
-    --input: 145 11% 83%;
-    --ring: 163 48% 23%;
+    --border: 40 19% 85%;
+    --input: 40 16% 80%;
+    --ring: 164 66% 17%;
     --radius: 0.75rem;
-    --gold: 32 38% 52%;
-    --gold-light: 36 40% 92%;
-    --gold-dark: 30 40% 36%;
-    --blush: 16 45% 93%;
-    --blush-foreground: 14 38% 34%;
-    --cream: 140 14% 96%;
+
+    --deep: 164 70% 13%;
+    --deep-foreground: 43 33% 96%;
+    --mint: 151 44% 82%;
+    --mint-foreground: 160 73% 16%;
+    --peach: 17 78% 85%;
+    --peach-foreground: 13 58% 30%;
+    --brand: 38 62% 46%;
+    --brand-foreground: 45 8% 10%;
+
+    /* Especialidades: preenchimento claro + tinta escura (contraste AA). */
+    --cat-1: 17 78% 85%;  --cat-1-fg: 13 58% 30%;   /* pêssego */
+    --cat-2: 151 44% 82%; --cat-2-fg: 160 73% 16%;  /* menta */
+    --cat-3: 211 57% 88%; --cat-3-fg: 210 65% 24%;  /* porcelana azul */
+    --cat-4: 46 79% 79%;  --cat-4-fg: 44 80% 20%;   /* manteiga */
+    --cat-5: 339 59% 88%; --cat-5-fg: 335 61% 30%;  /* rosa gengiva */
+    --cat-6: 39 42% 84%;  --cat-6-fg: 38 47% 23%;   /* areia */
+    --cat-7: 90 34% 83%;  --cat-7-fg: 104 36% 22%;  /* sálvia */
+    --cat-8: 259 49% 88%; --cat-8-fg: 254 47% 32%;  /* lilás */
+    --cat-9: 25 23% 86%;  --cat-9-fg: 25 15% 25%;   /* argila */
+
+    /* Compatibilidade com nomes antigos */
+    --gold: var(--brand);
+    --gold-light: 40 45% 90%;
+    --gold-dark: 34 60% 30%;
+    --blush: var(--peach);
+    --blush-foreground: var(--peach-foreground);
+    --cream: var(--background);
+
     --font-display: 'Marcellus', Georgia, 'Times New Roman', serif;
     --font-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    --shadow-color: 155 30% 12%;
+    --shadow-color: 40 25% 12%;
     --shadow-gold: none;
-    --shadow-soft: 0 1px 2px hsl(var(--shadow-color) / 0.05);
-    --shadow-card: 0 1px 2px hsl(var(--shadow-color) / 0.04), 0 1px 1px hsl(var(--shadow-color) / 0.02);
-    --shadow-elevated: 0 24px 48px -20px hsl(var(--shadow-color) / 0.28), 0 2px 8px hsl(var(--shadow-color) / 0.06);
-    --shadow-hover: 0 14px 32px -18px hsl(var(--shadow-color) / 0.30), 0 1px 2px hsl(var(--shadow-color) / 0.05);
+    --shadow-soft: 0 1px 2px hsl(var(--shadow-color) / 0.06);
+    --shadow-card: 0 1px 2px hsl(var(--shadow-color) / 0.05), 0 0 0 1px hsl(var(--shadow-color) / 0.02);
+    --shadow-elevated: 0 24px 56px -24px hsl(var(--shadow-color) / 0.35), 0 4px 12px hsl(var(--shadow-color) / 0.08);
+    --shadow-hover: 0 18px 40px -22px hsl(var(--shadow-color) / 0.40), 0 2px 4px hsl(var(--shadow-color) / 0.06);
     --shadow-glow: none;
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 155 22% 10%;
-    --sidebar-primary: 163 48% 23%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 140 12% 92%;
-    --sidebar-accent-foreground: 155 22% 10%;
-    --sidebar-border: 145 11% 86%;
-    --sidebar-ring: 163 48% 23%;
+
+    --sidebar-background: 164 70% 13%;
+    --sidebar-foreground: 43 33% 96%;
+    --sidebar-primary: 151 44% 82%;
+    --sidebar-primary-foreground: 160 73% 16%;
+    --sidebar-accent: 164 45% 19%;
+    --sidebar-accent-foreground: 43 33% 96%;
+    --sidebar-border: 164 40% 20%;
+    --sidebar-ring: 151 44% 82%;
   }
 
   .dark {
-    --background: 155 20% 7%;
-    --foreground: 140 15% 92%;
-    --card: 155 16% 10%;
-    --card-foreground: 140 15% 92%;
-    --popover: 155 16% 11%;
-    --popover-foreground: 140 15% 92%;
-    --primary: 158 36% 63%;
-    --primary-foreground: 155 25% 8%;
-    --secondary: 155 12% 15%;
-    --secondary-foreground: 140 15% 92%;
-    --muted: 155 12% 14%;
-    --muted-foreground: 145 8% 66%;
-    --accent: 155 12% 16%;
-    --accent-foreground: 158 36% 72%;
+    --background: 120 5% 7%;
+    --foreground: 40 24% 93%;
+    --card: 120 5% 10%;
+    --card-foreground: 40 24% 93%;
+    --popover: 120 5% 11%;
+    --popover-foreground: 40 24% 93%;
+    --primary: 154 48% 70%;
+    --primary-foreground: 160 50% 9%;
+    --secondary: 120 5% 15%;
+    --secondary-foreground: 40 24% 93%;
+    --muted: 120 5% 14%;
+    --muted-foreground: 43 7% 64%;
+    --accent: 120 5% 16%;
+    --accent-foreground: 40 24% 93%;
     --destructive: 2 70% 62%;
-    --destructive-foreground: 155 25% 8%;
-    --border: 155 10% 20%;
-    --input: 155 10% 24%;
-    --ring: 158 36% 63%;
-    --gold: 34 42% 64%;
-    --gold-light: 155 12% 15%;
-    --gold-dark: 34 45% 72%;
-    --blush: 14 18% 15%;
-    --blush-foreground: 16 55% 80%;
-    --cream: 155 20% 7%;
-    --shadow-color: 155 40% 2%;
+    --destructive-foreground: 160 50% 9%;
+    --border: 120 4% 19%;
+    --input: 120 4% 24%;
+    --ring: 154 48% 70%;
+
+    --deep: 164 45% 11%;
+    --deep-foreground: 40 24% 93%;
+    --mint: 158 28% 18%;
+    --mint-foreground: 151 44% 82%;
+    --peach: 15 28% 18%;
+    --peach-foreground: 17 78% 85%;
+    --brand: 40 65% 62%;
+    --brand-foreground: 45 8% 10%;
+
+    --cat-1: 15 28% 18%;  --cat-1-fg: 17 78% 85%;
+    --cat-2: 158 28% 17%; --cat-2-fg: 151 44% 82%;
+    --cat-3: 211 30% 19%; --cat-3-fg: 211 57% 86%;
+    --cat-4: 45 30% 17%;  --cat-4-fg: 46 79% 79%;
+    --cat-5: 338 26% 19%; --cat-5-fg: 339 59% 86%;
+    --cat-6: 39 20% 18%;  --cat-6-fg: 39 42% 84%;
+    --cat-7: 95 18% 17%;  --cat-7-fg: 90 34% 83%;
+    --cat-8: 258 24% 20%; --cat-8-fg: 259 49% 88%;
+    --cat-9: 25 10% 19%;  --cat-9-fg: 25 23% 86%;
+
+    --gold-light: 120 5% 15%;
+    --gold-dark: 40 65% 70%;
+    --shadow-color: 120 30% 2%;
     --shadow-soft: 0 1px 2px hsl(var(--shadow-color) / 0.4);
-    --shadow-card: 0 1px 2px hsl(var(--shadow-color) / 0.35);
-    --shadow-elevated: 0 24px 48px -20px hsl(var(--shadow-color) / 0.7), 0 2px 8px hsl(var(--shadow-color) / 0.4);
-    --shadow-hover: 0 14px 32px -18px hsl(var(--shadow-color) / 0.8);
-    --sidebar-background: 155 16% 10%;
-    --sidebar-foreground: 140 15% 92%;
-    --sidebar-primary: 158 36% 63%;
-    --sidebar-primary-foreground: 155 25% 8%;
-    --sidebar-accent: 155 12% 16%;
-    --sidebar-accent-foreground: 140 15% 92%;
-    --sidebar-border: 155 10% 20%;
-    --sidebar-ring: 158 36% 63%;
+    --shadow-card: 0 1px 2px hsl(var(--shadow-color) / 0.35), 0 0 0 1px hsl(0 0% 100% / 0.02);
+    --shadow-elevated: 0 24px 56px -24px hsl(var(--shadow-color) / 0.8), 0 4px 12px hsl(var(--shadow-color) / 0.4);
+    --shadow-hover: 0 18px 40px -22px hsl(var(--shadow-color) / 0.9);
+
+    --sidebar-background: 164 40% 8%;
+    --sidebar-foreground: 40 24% 93%;
+    --sidebar-primary: 154 48% 70%;
+    --sidebar-primary-foreground: 160 50% 9%;
+    --sidebar-accent: 164 30% 14%;
+    --sidebar-accent-foreground: 40 24% 93%;
+    --sidebar-border: 164 25% 15%;
+    --sidebar-ring: 154 48% 70%;
   }
 }
 
@@ -118,7 +163,7 @@
   }
 
   ::selection {
-    background: hsl(var(--primary) / 0.18);
+    background: hsl(var(--primary) / 0.2);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -194,4 +239,8 @@
     background: hsl(var(--border));
   }
   .text-pretty { text-wrap: pretty; }
+  /* Arco: o formato da arcada dentária, usado nas fotos. */
+  .shape-arch { border-radius: 999px 999px 28px 28px; }
+  .snap-row { scroll-snap-type: x mandatory; }
+  .snap-row > * { scroll-snap-align: start; }
 }

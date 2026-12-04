@@ -24,7 +24,7 @@ const staggerItem = {
 const faqItems = [
   {
     question: "Como cancelo um agendamento?",
-    answer: "Vá em \"Agendamentos\" na barra inferior, encontre a consulta desejada e toque em \"Cancelar agendamento\". Você poderá informar o motivo do cancelamento.",
+    answer: "Vá em \"Consultas\" na barra inferior, encontre a consulta desejada e toque em \"Cancelar agendamento\". Você poderá informar o motivo do cancelamento.",
   },
   {
     question: "Posso escolher meu profissional?",
@@ -32,7 +32,7 @@ const faqItems = [
   },
   {
     question: "Como recebo a confirmação?",
-    answer: "Após agendar, sua consulta aparece imediatamente em \"Agendamentos\" com status \"Pendente\". A clínica confirmará e o status mudará para \"Confirmado\".",
+    answer: "Após agendar, sua consulta aparece imediatamente em \"Consultas\" com status \"Pendente\". A clínica confirmará e o status mudará para \"Confirmado\".",
   },
   {
     question: "E se eu precisar remarcar?",
@@ -121,7 +121,7 @@ const slides = [
           { icon: ClipboardList, text: "Toque em Procedimentos na barra inferior", highlight: "Procedimentos" },
           { icon: DollarSign, text: "Veja duração, valor e detalhes do tratamento", highlight: null },
           { icon: UserCheck, text: "Escolha o profissional e o horário ideal", highlight: null },
-          { icon: CalendarCheck, text: "Acompanhe tudo em Agendamentos", highlight: "Agendamentos" },
+          { icon: CalendarCheck, text: "Acompanhe tudo em Consultas", highlight: "Consultas" },
         ].map((step, i) => (
           <motion.div
             key={i}
@@ -285,14 +285,14 @@ export function TutorialModal({ open, onOpenChange }: TutorialModalProps) {
                   onClick={handleBack}
                   variant="outline"
                   aria-label="Voltar"
-                  className="h-12 rounded-xl px-4"
+                  className="h-12 px-4"
                 >
                   <ArrowLeft className="h-4 w-4" />
                 </Button>
               )}
               <Button
                 onClick={handleNext}
-                className="h-12 flex-1 gap-2 rounded-xl text-[15px]"
+                className="h-12 flex-1 gap-2 text-[15px]"
               >
                 {step < slides.length - 1 ? (
                   <>

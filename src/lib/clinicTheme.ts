@@ -68,23 +68,32 @@ function fitLightness(color: Hsl, surfaceLum: number, target: number, direction:
 
 const fmt = ({ h, s }: Hsl, l: number) => `${Math.round(h)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`;
 
-// Superfícies do tema (ver index.css): porcelana no claro, verde-escuro no escuro.
-const LIGHT_BACKGROUND = luminance(hslToRgb(parseHsl("140 14% 96%")));
-const DARK_BACKGROUND = luminance(hslToRgb(parseHsl("155 20% 7%")));
+// Cores do tema (ver index.css).
+export const TINTA = "45 8% 10%"; // texto escuro usado sobre a cor da marca
+export const VERDE_PROFUNDO = "164 70% 13%"; // barra lateral do admin, blocos de destaque
+export const FUNDO_ESCURO = "120 5% 7%";
+const INK = luminance(hslToRgb(parseHsl(TINTA)));
 const STYLE_ID = "clinic-theme";
 
 /**
- * Variações legíveis da cor da clínica: mais escura no modo claro (texto branco
- * no botão e texto colorido no fundo claro) e mais clara no modo escuro.
+ * Cor de destaque da clínica (logo, item ativo, detalhes), ajustada para ficar legível:
+ * clareia até ter contraste AA com o texto escuro que vai por cima e até se destacar
+ * sobre o verde profundo e o fundo escuro.
  */
-export function clinicPrimaryVariants(primaryHex: string): { light: string; dark: string } | null {
-  const hsl = hexToHslString(primaryHex);
+export function clinicBrandColor(hex: string): string | null {
+  const hsl = hexToHslString(hex);
   if (!hsl) return null;
   const base = parseHsl(hsl);
-  return {
-    light: fmt(base, fitLightness(base, LIGHT_BACKGROUND, 4.5, "darken")),
-    dark: fmt(base, fitLightness({ ...base, l: Math.max(base.l, 0.55) }, DARK_BACKGROUND, 5, "lighten")),
-  };
+  let l = fitLightness(base, INK, 4.5, "lighten");
+  const deep = luminance(hslToRgb(parseHsl(VERDE_PROFUNDO)));
+  const dark = luminance(hslToRgb(parseHsl(FUNDO_ESCURO)));
+  for (let i = 0; i < 60; i++) {
+    const lum = luminance(hslToRgb({ ...base, l }));
+    if (contrast(lum, deep) >= 3 && contrast(lum, dark) >= 3) break;
+    if (l + 0.01 > 1) break;
+    l += 0.01;
+  }
+  return fmt(base, l);
 }
 
 /** Contraste WCAG entre duas cores no formato "H S% L%". */
@@ -93,29 +102,23 @@ export function hslContrast(a: string, b: string): number {
 }
 
 /**
- * Aplica a cor da clínica como cor primária nos dois modos.
- * A cor escolhida é ajustada (mais escura no claro, mais clara no escuro) até ter
- * contraste AA com o fundo e com o texto dos botões, para qualquer cor cadastrada.
+ * Aplica a cor cadastrada da clínica como cor de destaque (--brand), igual para equipe e paciente.
+ * A cor de ação (--primary) continua a do tema, para o visual não mudar de uma tela para outra.
  */
 export function applyClinicTheme(primaryHex: string | null | undefined) {
   const root = document.documentElement;
   // Remove overrides antigos aplicados direto no <html>.
-  ["--primary", "--ring", "--gold"].forEach((prop) => root.style.removeProperty(prop));
+  ["--primary", "--ring", "--gold", "--brand"].forEach((prop) => root.style.removeProperty(prop));
 
   const existing = document.getElementById(STYLE_ID);
-  const variants = primaryHex ? clinicPrimaryVariants(primaryHex) : null;
-  if (!variants) {
+  const brand = primaryHex ? clinicBrandColor(primaryHex) : null;
+  if (!brand) {
     existing?.remove();
     return;
   }
 
-  const { light, dark } = variants;
-
-  const vars = (primary: string, foreground: string) =>
-    `--primary:${primary};--ring:${primary};--gold:${primary};--accent-foreground:${primary};--sidebar-primary:${primary};--sidebar-ring:${primary};--primary-foreground:${foreground};`;
-
   const style = (existing as HTMLStyleElement | null) ?? document.createElement("style");
   style.id = STYLE_ID;
-  style.textContent = `html:root{${vars(light, "0 0% 100%")}}html.dark{${vars(dark, "155 25% 8%")}}`;
+  style.textContent = `html:root,html.dark{--brand:${brand};--brand-foreground:${TINTA};}`;
   if (!existing) document.head.appendChild(style);
 }

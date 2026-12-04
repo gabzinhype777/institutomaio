@@ -142,7 +142,7 @@ export function AuthForm({ description }: AuthFormProps) {
             </div>
           </div>
 
-          <Button type="submit" size="lg" className="!mt-6 w-full rounded-xl" disabled={loading}>
+          <Button type="submit" size="lg" className="!mt-6 w-full" disabled={loading}>
             {loading && <Loader2 className="animate-spin" aria-hidden="true" />}
             {loading ? "Aguarde…" : isLogin ? "Entrar" : "Criar conta"}
           </Button>

@@ -19,6 +19,8 @@ import { matchesSpecialty, refreshAppointmentData, mergeSlotsWithOcupados } from
 
 interface AgendamentoFormProps {
   preSelectedProcedimento?: { id: number; nome: string; tipoAgendamento?: string } | null;
+  /** Chamado depois que o agendamento ou a solicitação é salvo. */
+  onAgendado?: () => void;
 }
 
 // Static fallback removed — slots now come from get_horarios_disponiveis RPC
@@ -30,7 +32,7 @@ const fieldAnimation = {
   transition: { duration: 0.3, ease: "easeInOut" as const },
 };
 
-export function AgendamentoForm({ preSelectedProcedimento }: AgendamentoFormProps) {
+export function AgendamentoForm({ preSelectedProcedimento, onAgendado }: AgendamentoFormProps) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [date, setDate] = useState<Date>();
@@ -294,6 +296,7 @@ export function AgendamentoForm({ preSelectedProcedimento }: AgendamentoFormProp
       setProcedimentoId("");
       setProfissionalId("");
       setObservacoes("");
+      onAgendado?.();
     } catch (error: any) {
       toast.error(error.message || "Erro ao agendar.");
     } finally {
@@ -607,7 +610,7 @@ export function AgendamentoForm({ preSelectedProcedimento }: AgendamentoFormProp
 
         {/* Submit */}
         <div className="border-t border-border pt-5">
-          <Button type="submit" size="lg" className="w-full rounded-xl" disabled={loading || !horario}>
+          <Button type="submit" size="lg" className="w-full" disabled={loading || !horario}>
             <Send className="h-4 w-4" aria-hidden="true" />
             {loading ? "Agendando…" : modoSolicitacao ? "Enviar solicitação" : "Confirmar agendamento"}
           </Button>

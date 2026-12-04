@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Sparkles, Loader2, ChevronRight } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { categoryTheme } from "@/lib/categoryTheme";
 
 interface Props {
   procedimentos: any[] | undefined;
   onSelect: (p: any) => void;
 }
+
+const exemplos = ["Quero dentes mais brancos", "Linhas de expressão na testa", "Meu sorriso mostra muita gengiva"];
 
 export function AssistenteProcedimentos({ procedimentos, onSelect }: Props) {
   const [texto, setTexto] = useState("");
@@ -15,66 +16,94 @@ export function AssistenteProcedimentos({ procedimentos, onSelect }: Props) {
   const [erro, setErro] = useState("");
   const [res, setRes] = useState<{ mensagem: string; sugestoes: { id: number; motivo: string }[] } | null>(null);
 
-  async function perguntar(e: React.FormEvent) {
-    e.preventDefault();
-    if (texto.trim().length < 3 || loading) return;
+  async function consultar(pergunta: string) {
+    if (pergunta.trim().length < 3 || loading) return;
     setLoading(true); setErro(""); setRes(null);
-    const { data, error } = await supabase.functions.invoke("assistente-procedimentos", { body: { texto } });
+    const { data, error } = await supabase.functions.invoke("assistente-procedimentos", { body: { texto: pergunta } });
     setLoading(false);
     if (error || data?.error) { setErro(data?.error ?? "Não foi possível consultar o assistente. Tente novamente."); return; }
     setRes(data);
   }
 
+  function perguntar(e: React.FormEvent) {
+    e.preventDefault();
+    consultar(texto);
+  }
+
   return (
-    <section aria-labelledby="assistente-titulo" className="mb-8 rounded-2xl border border-border bg-card p-5 shadow-card md:p-6">
-      <div className="grid gap-4 md:grid-cols-[minmax(0,320px)_minmax(0,1fr)] md:items-center md:gap-8">
-        <div className="flex items-start gap-3">
-          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary" aria-hidden="true">
-            <Sparkles className="h-[18px] w-[18px]" />
+    <section aria-labelledby="assistente-titulo" className="relative mb-4 overflow-hidden rounded-[32px] bg-deep p-6 text-deep-foreground md:p-10">
+      <span aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border border-deep-foreground/10" />
+      <span aria-hidden="true" className="pointer-events-none absolute -right-8 -top-8 h-40 w-40 rounded-full border border-deep-foreground/10" />
+
+      <div className="relative grid gap-6 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:items-center md:gap-10">
+        <div>
+          <span className="inline-flex items-center gap-2 rounded-full bg-mint px-3 py-1 text-xs font-semibold text-mint-foreground">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            Assistente
           </span>
-          <div className="min-w-0">
-            <h3 id="assistente-titulo" className="font-display text-xl leading-tight text-foreground">Não sabe por onde começar?</h3>
-            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              Conte o que você quer melhorar e sugerimos procedimentos do catálogo.
-            </p>
-          </div>
+          <h3 id="assistente-titulo" className="mt-4 font-display text-[30px] leading-[1.05] md:text-[40px]">
+            Não sabe por onde começar?
+          </h3>
+          <p className="mt-3 max-w-[30rem] text-[15px] leading-relaxed text-deep-foreground/75">
+            Conte o que você quer melhorar e sugerimos procedimentos do catálogo.
+          </p>
         </div>
 
-        <form onSubmit={perguntar} className="flex flex-col gap-2.5 sm:flex-row">
-          <label htmlFor="assistente-texto" className="sr-only">O que você gostaria de melhorar?</label>
-          <Input
-            id="assistente-texto"
-            value={texto}
-            maxLength={500}
-            onChange={(e) => setTexto(e.target.value)}
-            placeholder="Ex.: quero dentes mais brancos"
-            className="h-12 flex-1 rounded-xl bg-background px-4 text-base md:text-[15px]"
-          />
-          <Button type="submit" disabled={loading || texto.trim().length < 3} className="h-12 rounded-xl px-6">
-            {loading && <Loader2 className="animate-spin" aria-hidden="true" />}
-            {loading ? "Buscando…" : "Sugerir"}
-          </Button>
-        </form>
+        <div>
+          <form onSubmit={perguntar} className="flex items-center gap-2 rounded-full bg-card p-1.5 pl-5 shadow-elevated">
+            <label htmlFor="assistente-texto" className="sr-only">O que você gostaria de melhorar?</label>
+            <input
+              id="assistente-texto"
+              value={texto}
+              maxLength={500}
+              onChange={(e) => setTexto(e.target.value)}
+              placeholder="Ex.: quero dentes mais brancos"
+              className="h-11 min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground md:text-[15px]"
+            />
+            <button
+              type="submit"
+              disabled={loading || texto.trim().length < 3}
+              className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+            >
+              {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+              {loading ? "Buscando…" : "Sugerir"}
+            </button>
+          </form>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {exemplos.map((ex) => (
+              <button
+                key={ex}
+                type="button"
+                onClick={() => { setTexto(ex); consultar(ex); }}
+                className="rounded-full border border-deep-foreground/20 px-3 py-1.5 text-xs font-medium text-deep-foreground/85 transition-colors hover:border-deep-foreground/50 hover:text-deep-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint"
+              >
+                {ex}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
-      <div aria-live="polite">
-        {erro && <p role="alert" className="mt-4 text-sm text-destructive">{erro}</p>}
+      <div aria-live="polite" className="relative">
+        {erro && <p role="alert" className="mt-5 rounded-2xl bg-card px-4 py-3 text-sm text-destructive">{erro}</p>}
         {res && (
-          <div className="mt-5 border-t border-border pt-5">
-            <p className="text-[15px] leading-relaxed text-foreground">{res.mensagem}</p>
-            <ul className="mt-3 grid gap-2 md:grid-cols-2">
+          <div className="mt-7 rounded-[24px] bg-card p-5 text-foreground md:p-6">
+            <p className="text-[15px] leading-relaxed">{res.mensagem}</p>
+            <ul className="mt-4 grid gap-2 md:grid-cols-2">
               {res.sugestoes.map((s) => {
                 const p = procedimentos?.find((x) => x.id === s.id);
                 if (!p) return null;
+                const cat = categoryTheme(p.especialidade);
                 return (
                   <li key={s.id}>
                     <button
                       type="button"
                       onClick={() => onSelect(p)}
-                      className="flex h-full w-full items-center gap-3 rounded-xl border border-border bg-background p-3.5 text-left transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="flex h-full w-full items-center gap-3 rounded-2xl border border-border p-3.5 text-left transition-colors hover:border-foreground/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
+                      <span className="h-10 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: cat.ink }} aria-hidden="true" />
                       <span className="min-w-0 flex-1">
-                        <span className="block font-display text-[17px] leading-snug text-foreground">{p.nome_popular || p.procedimento}</span>
+                        <span className="block font-display text-[18px] leading-snug">{p.nome_popular || p.procedimento}</span>
                         <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">{s.motivo}</span>
                       </span>
                       <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />

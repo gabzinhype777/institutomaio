@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { formatPreco } from "@/lib/format";
+import { categoryTheme } from "@/lib/categoryTheme";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { refreshAppointmentData } from "@/lib/scheduling";
@@ -176,12 +177,12 @@ export function MeusAgendamentos() {
   }
 
   const statusConfig: Record<string, { bg: string; text: string; label: string }> = {
-    pendente: { bg: "bg-amber-500/10", text: "text-amber-800 dark:text-amber-300", label: "Pendente" },
-    confirmado: { bg: "bg-primary/10", text: "text-primary", label: "Confirmado" },
+    pendente: { bg: "bg-peach", text: "text-peach-foreground", label: "Pendente" },
+    confirmado: { bg: "bg-mint", text: "text-mint-foreground", label: "Confirmado" },
     cancelado: { bg: "bg-destructive/10", text: "text-destructive", label: "Cancelado" },
-    presenca_confirmada: { bg: "bg-sky-500/10", text: "text-sky-800 dark:text-sky-300", label: "Presença confirmada" },
-    realizado: { bg: "bg-primary/10", text: "text-primary", label: "Realizado" },
-    concluido: { bg: "bg-primary/10", text: "text-primary", label: "Realizado" },
+    presenca_confirmada: { bg: "bg-[hsl(var(--cat-3))]", text: "text-[hsl(var(--cat-3-fg))]", label: "Presença confirmada" },
+    realizado: { bg: "bg-deep", text: "text-deep-foreground", label: "Realizado" },
+    concluido: { bg: "bg-deep", text: "text-deep-foreground", label: "Realizado" },
     no_show: { bg: "bg-muted", text: "text-muted-foreground", label: "Faltou" },
   };
 
@@ -198,14 +199,18 @@ export function MeusAgendamentos() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ delay: i * 0.07, duration: 0.35 }}
-                className="rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5"
+                className={`rounded-[22px] border border-border bg-card p-4 shadow-card sm:p-5 ${a.status === "cancelado" ? "opacity-70" : ""}`}
               >
                 <div className="flex items-start gap-4">
-                  <div className="w-14 shrink-0 rounded-2xl bg-muted py-2 text-center" aria-hidden="true">
-                    <p className="text-[11px] font-medium capitalize leading-none text-muted-foreground">
+                  <div
+                    className="shape-arch w-14 shrink-0 pb-2 pt-3 text-center"
+                    style={categoryTheme((a as any).procedimentos?.especialidade).style}
+                    aria-hidden="true"
+                  >
+                    <p className="text-[11px] font-semibold capitalize leading-none opacity-80">
                       {format(new Date(a.data_horario), "MMM", { locale: ptBR }).replace(".", "")}
                     </p>
-                    <p className="mt-1 font-body text-[24px] font-semibold leading-none tracking-tight text-foreground tabular-nums">
+                    <p className="mt-1 font-body text-[24px] font-semibold leading-none tracking-tight tabular-nums">
                       {format(new Date(a.data_horario), "dd")}
                     </p>
                   </div>
@@ -264,7 +269,7 @@ export function MeusAgendamentos() {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="gap-1.5 rounded-lg border-primary/40 text-xs text-primary hover:bg-primary/5 hover:text-primary"
+                      className="gap-1.5 border-primary/40 text-xs text-primary hover:bg-primary/5 hover:text-primary"
                       disabled={confirmingPresence === a.id}
                       onClick={() => handleConfirmarPresenca(a.id)}
                     >
@@ -284,7 +289,7 @@ export function MeusAgendamentos() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="-ml-2 gap-1.5 rounded-lg text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+                      className="-ml-2 gap-1.5 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
                       disabled={cancellingId === a.id}
                       onClick={() => openCancelDialog(a)}
                     >

@@ -37,12 +37,12 @@ interface Agendamento {
 }
 
 const statusConfig: Record<string, { label: string; color: string }> = {
-  pendente: { label: "Pendente", color: "bg-amber-500/20 text-amber-700 dark:text-amber-400 border-amber-500/30" },
-  confirmado: { label: "Confirmado", color: "bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border-emerald-500/30" },
-  cancelado: { label: "Cancelado", color: "bg-destructive/20 text-destructive border-destructive/30" },
-  presenca_confirmada: { label: "Presença Confirmada", color: "bg-blue-500/20 text-blue-600 dark:text-blue-400 border-blue-500/30" },
-  realizado: { label: "Realizado", color: "bg-primary/20 text-primary border-primary/30" },
-  concluido: { label: "Realizado", color: "bg-primary/20 text-primary border-primary/30" },
+  pendente: { label: "Pendente", color: "bg-peach text-peach-foreground border-peach-foreground/25" },
+  confirmado: { label: "Confirmado", color: "bg-mint text-mint-foreground border-mint-foreground/25" },
+  cancelado: { label: "Cancelado", color: "bg-destructive/10 text-destructive border-destructive/30" },
+  presenca_confirmada: { label: "Presença confirmada", color: "bg-[hsl(var(--cat-3))] text-[hsl(var(--cat-3-fg))] border-[hsl(var(--cat-3-fg)/0.25)]" },
+  realizado: { label: "Realizado", color: "bg-deep text-deep-foreground border-deep" },
+  concluido: { label: "Realizado", color: "bg-deep text-deep-foreground border-deep" },
   no_show: { label: "Faltou", color: "bg-muted text-muted-foreground border-border" },
 };
 
@@ -437,7 +437,7 @@ export function AdminCalendario() {
           <h2 className="font-display text-[32px] leading-tight text-foreground">
             Agenda
           </h2>
-          <Button className="h-10 gap-1.5 rounded-xl" onClick={() => setShowNovoAgendamento(true)}>
+          <Button className="h-10 gap-1.5 px-5" onClick={() => setShowNovoAgendamento(true)}>
             <Plus className="h-4 w-4" aria-hidden="true" /> Novo agendamento
           </Button>
         </div>
@@ -473,12 +473,12 @@ export function AdminCalendario() {
               ))}
             </SelectContent>
           </Select>
-          <div className="ml-auto inline-flex items-center gap-0.5 rounded-xl bg-muted p-1" role="group" aria-label="Visualização">
+          <div className="ml-auto inline-flex items-center gap-0.5 rounded-full bg-muted p-1" role="group" aria-label="Visualização">
             <button
               type="button"
               aria-pressed={viewMode === "day"}
               onClick={() => setViewMode("day")}
-              className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${viewMode === "day" ? "bg-card text-foreground shadow-[0_1px_2px_hsl(var(--shadow-color)/0.10)]" : "text-muted-foreground hover:text-foreground"}`}
+              className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${viewMode === "day" ? "bg-card text-foreground shadow-[0_1px_2px_hsl(var(--shadow-color)/0.10)]" : "text-muted-foreground hover:text-foreground"}`}
             >
               <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" /> Dia
             </button>
@@ -486,7 +486,7 @@ export function AdminCalendario() {
               type="button"
               aria-pressed={viewMode === "week"}
               onClick={() => setViewMode("week")}
-              className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${viewMode === "week" ? "bg-card text-foreground shadow-[0_1px_2px_hsl(var(--shadow-color)/0.10)]" : "text-muted-foreground hover:text-foreground"}`}
+              className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${viewMode === "week" ? "bg-card text-foreground shadow-[0_1px_2px_hsl(var(--shadow-color)/0.10)]" : "text-muted-foreground hover:text-foreground"}`}
             >
               <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" /> Semana
             </button>
@@ -496,7 +496,7 @@ export function AdminCalendario() {
 
       {/* Navigation */}
       <div className="flex items-center justify-between rounded-2xl border border-border bg-card px-2 py-1.5">
-        <Button variant="ghost" size="icon" onClick={() => navigate(-1)} className="h-9 w-9 rounded-lg" aria-label={viewMode === "day" ? "Dia anterior" : "Semana anterior"}>
+        <Button variant="ghost" size="icon" onClick={() => navigate(-1)} className="h-9 w-9" aria-label={viewMode === "day" ? "Dia anterior" : "Semana anterior"}>
           <ChevronLeft className="w-4 h-4" />
         </Button>
         <button onClick={() => setCurrentDate(new Date())} title="Voltar para hoje" className="rounded-lg px-3 py-1 text-[15px] font-semibold text-foreground tabular-nums transition-colors first-letter:uppercase hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -504,7 +504,7 @@ export function AdminCalendario() {
             ? format(currentDate, "EEEE, d 'de' MMMM", { locale: ptBR })
             : `${format(weekStart, "d MMM", { locale: ptBR })} — ${format(addDays(weekStart, 6), "d MMM", { locale: ptBR })}`}
         </button>
-        <Button variant="ghost" size="icon" onClick={() => navigate(1)} className="h-9 w-9 rounded-lg" aria-label={viewMode === "day" ? "Próximo dia" : "Próxima semana"}>
+        <Button variant="ghost" size="icon" onClick={() => navigate(1)} className="h-9 w-9" aria-label={viewMode === "day" ? "Próximo dia" : "Próxima semana"}>
           <ChevronRight className="w-4 h-4" />
         </Button>
       </div>
