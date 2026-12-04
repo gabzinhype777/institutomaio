@@ -9,12 +9,15 @@ import { Search, ChevronDown, ChevronUp, CalendarCheck, LayoutGrid, X } from "lu
 import { AssistenteProcedimentos } from "./AssistenteProcedimentos";
 import { sortByCategory } from "@/lib/categoryOrder";
 import { categoryTheme, unsplash, FOTO_ABERTURA } from "@/lib/categoryTheme";
+import { CLINICA_PADRAO } from "@/lib/brand";
 
 interface ProcedimentosListProps {
   onAgendar: (procedimentoId: number, nome: string, tipoAgendamento?: string) => void;
+  /** Especialidade da clínica (vem do cadastro), mostrada no selo da foto. */
+  especialidadeClinica?: string;
 }
 
-export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
+export function ProcedimentosList({ onAgendar, especialidadeClinica = CLINICA_PADRAO.especialidade }: ProcedimentosListProps) {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
@@ -159,7 +162,7 @@ export function ProcedimentosList({ onAgendar }: ProcedimentosListProps) {
             </span>
           </div>
           <div className="absolute -right-3 top-10 rounded-full bg-mint px-4 py-2 text-sm font-semibold text-mint-foreground shadow-card">
-            Odontologia e estética
+            {especialidadeClinica}
           </div>
         </div>
       </section>

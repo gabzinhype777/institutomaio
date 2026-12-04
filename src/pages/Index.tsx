@@ -345,7 +345,7 @@ const Index = () => {
           </TabsList>
 
           <TabsContent value="procedimentos">
-            <ProcedimentosList onAgendar={handleAgendar} />
+            <ProcedimentosList onAgendar={handleAgendar} especialidadeClinica={clinicSpecialty} />
             <footer className="mt-16 flex flex-col items-center gap-1.5 border-t border-border pb-2 pt-8 text-center">
               <p className="font-display text-lg text-foreground">{clinicName}</p>
               <p className="text-xs text-muted-foreground">{clinicSpecialty}</p>
