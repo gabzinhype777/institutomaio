@@ -155,7 +155,7 @@ export function AdminRelatorios() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-display font-bold">Relatórios</h2>
+        <h2 className="text-[30px] leading-tight font-display">Relatórios</h2>
         <p className="text-sm text-muted-foreground font-body">
           DRE, fluxo de caixa e comissões com exportação CSV/PDF.
         </p>

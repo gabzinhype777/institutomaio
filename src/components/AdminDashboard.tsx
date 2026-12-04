@@ -132,50 +132,51 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
   const statusBadge = (status: string) => {
     switch (status) {
       case "pendente":
-        return <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/20 text-[10px]">Pendente</Badge>;
+        return <Badge className="border-amber-500/25 bg-amber-500/10 text-[11px] text-amber-800 hover:bg-amber-500/10 dark:text-amber-300">Pendente</Badge>;
       case "confirmado":
-        return <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 text-[10px]">Confirmado</Badge>;
+        return <Badge className="border-primary/20 bg-primary/10 text-[11px] text-primary hover:bg-primary/10">Confirmado</Badge>;
       case "presenca_confirmada":
-        return <Badge className="bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/20 text-[10px]">Presença confirmada</Badge>;
+        return <Badge className="border-sky-500/25 bg-sky-500/10 text-[11px] text-sky-800 hover:bg-sky-500/10 dark:text-sky-300">Presença confirmada</Badge>;
       default:
-        return <Badge variant="outline" className="text-[10px]">{status}</Badge>;
+        return <Badge variant="outline" className="text-[11px]">{status}</Badge>;
     }
   };
 
   const kpis = [
     {
-      label: "Hoje",
+      label: "Consultas hoje",
       value: data?.totalHoje ?? 0,
       icon: CalendarDays,
-      color: "text-primary",
-      bgColor: "bg-primary/10",
+      hint: "sem contar canceladas",
     },
     {
-      label: "Pendentes",
+      label: "Aguardando confirmação",
       value: data?.pendentes ?? 0,
       icon: Clock,
-      color: "text-amber-600 dark:text-amber-400",
-      bgColor: "bg-amber-500/10",
       alert: (data?.pendentes ?? 0) > 0,
+      hint: (data?.pendentes ?? 0) > 0 ? "confirme com o paciente" : "nada pendente",
     },
-
     {
-      label: "Confirmados",
+      label: "Confirmadas",
       value: data?.confirmados ?? 0,
       icon: ClipboardCheck,
-      color: "text-emerald-600 dark:text-emerald-400",
-      bgColor: "bg-emerald-500/10",
+      hint: "inclui presença confirmada",
     },
   ];
 
+  const sectionTitle = "flex items-center gap-2 font-body text-[15px] font-semibold text-foreground";
+
   if (isLoading) {
     return (
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-        {[...Array(4)].map((_, i) => (
-          <Card key={i} className="animate-pulse">
-            <CardContent className="p-4 h-20" />
-          </Card>
-        ))}
+      <div className="mb-4 space-y-6" aria-busy="true">
+        <div className="h-10 w-64 animate-pulse rounded-lg bg-muted" />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {[...Array(3)].map((_, i) => (
+            <Card key={i} className="animate-pulse">
+              <CardContent className="h-[132px] p-5" />
+            </Card>
+          ))}
+        </div>
       </div>
     );
   }
@@ -184,34 +185,34 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
   const hasAlerts = pendentesCount > 0;
 
   return (
-    <div className="space-y-6 mb-4">
-      {/* KPIs */}
-      <div className="space-y-2">
-        <h3 className="text-sm font-display font-semibold text-muted-foreground uppercase tracking-wider">
-          Resumo — {format(new Date(), "d 'de' MMMM", { locale: ptBR })}
-        </h3>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-          {kpis.map((kpi) => (
-            <Card key={kpi.label} className={`relative overflow-hidden ${kpi.alert ? "ring-1 ring-amber-500/30" : ""}`}>
-              <CardContent className="p-4 flex items-center gap-3">
-                <div className={`rounded-xl p-2.5 ${kpi.bgColor}`}>
-                  <kpi.icon className={`w-4 h-4 ${kpi.color}`} />
-                </div>
-                <div>
-                  <p className="text-2xl font-display font-bold text-foreground leading-none">
-                    {kpi.value}
-                  </p>
-                  <p className="text-[10px] font-body uppercase tracking-wider text-muted-foreground mt-0.5">
-                    {kpi.label}
-                  </p>
-                </div>
-                {kpi.alert && (
-                  <div className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-                )}
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+    <div className="mb-4 space-y-6">
+      {/* Cabeçalho */}
+      <div>
+        <p className="text-sm text-muted-foreground first-letter:uppercase">
+          {format(new Date(), "EEEE, d 'de' MMMM", { locale: ptBR })}
+        </p>
+        <h2 className="mt-1 font-display text-[32px] leading-tight text-foreground md:text-[36px]">
+          Resumo do dia
+        </h2>
+      </div>
+
+      {/* Indicadores */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {kpis.map((kpi) => (
+          <Card key={kpi.label} className={kpi.alert ? "border-amber-500/40" : ""}>
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm text-muted-foreground">{kpi.label}</p>
+                <kpi.icon className={`h-4 w-4 shrink-0 ${kpi.alert ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground"}`} aria-hidden="true" />
+              </div>
+              <p className="mt-3 font-body text-[40px] font-semibold leading-none tracking-tight text-foreground tabular-nums">{kpi.value}</p>
+              <p className={`mt-2 flex items-center gap-1.5 text-xs ${kpi.alert ? "text-amber-800 dark:text-amber-300" : "text-muted-foreground"}`}>
+                {kpi.alert && <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />}
+                {kpi.hint}
+              </p>
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
       {/* Two-column layout for desktop */}
@@ -219,9 +220,9 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
         {/* Próximos agendamentos */}
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-display font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-              <CalendarDays className="w-4 h-4" />
-              Próximos Agendamentos
+            <CardTitle className={sectionTitle}>
+              <CalendarDays className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+              Próximos agendamentos
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-0">
@@ -233,48 +234,53 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
               </div>
             ) : !proximosAgendamentos?.length ? (
               <div className="flex flex-col items-center justify-center py-8 text-center">
-                <div className="rounded-full bg-muted/50 p-4 mb-3">
-                  <CalendarDays className="w-8 h-8 text-muted-foreground/50" />
+                <div className="mb-3 rounded-full bg-muted p-4">
+                  <CalendarDays className="h-7 w-7 text-muted-foreground" aria-hidden="true" />
                 </div>
-                <p className="text-sm font-body text-muted-foreground">Nenhum agendamento futuro</p>
-                <p className="text-xs text-muted-foreground/60 mt-1">Os agendamentos aparecerão aqui</p>
+                <p className="text-sm font-medium text-foreground">Nenhum agendamento futuro</p>
+                <p className="mt-1 text-xs text-muted-foreground">Novas marcações aparecem aqui automaticamente.</p>
               </div>
             ) : (
-              <div className="space-y-2">
+              <>
+              <ul className="divide-y divide-border">
                 {proximosAgendamentos.map((ag) => (
-                  <div
+                  <li
                     key={ag.id}
-                    className="flex items-center justify-between p-3 rounded-xl bg-muted/30 hover:bg-muted/50 transition-colors"
+                    className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="text-center shrink-0">
-                        <p className="text-sm font-display font-bold text-foreground leading-none">
-                          {format(new Date(ag.data_horario), "dd/MM HH:mm")}
+                    <div className="flex min-w-0 items-center gap-3.5">
+                      <div className="w-14 shrink-0 rounded-xl bg-muted px-2 py-1.5 text-center">
+                        <p className="text-[15px] font-semibold leading-none text-foreground tabular-nums">
+                          {format(new Date(ag.data_horario), "HH:mm")}
+                        </p>
+                        <p className="mt-1 text-[11px] leading-none text-muted-foreground tabular-nums">
+                          {format(new Date(ag.data_horario), "dd/MM")}
                         </p>
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-body text-foreground truncate">
+                        <p className="truncate text-sm font-medium text-foreground">
                           {ag.profiles?.full_name ?? "Paciente"}
                         </p>
-                        <p className="text-xs text-muted-foreground truncate">
+                        <p className="truncate text-xs text-muted-foreground">
                           {ag.procedimentos?.procedimento ?? "Procedimento"}
                         </p>
                       </div>
                     </div>
                     {statusBadge(ag.status)}
-                  </div>
+                  </li>
                 ))}
-                {(data?.totalHoje ?? 0) > 5 && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="w-full text-xs text-muted-foreground"
-                    onClick={() => onNavigate?.("calendario")}
-                  >
-                    Ver todos ({data?.totalHoje}) <ArrowRight className="w-3 h-3 ml-1" />
-                  </Button>
-                )}
-              </div>
+              </ul>
+              {(data?.totalHoje ?? 0) > 5 && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="mt-2 w-full text-xs text-muted-foreground"
+                  onClick={() => onNavigate?.("calendario")}
+                >
+                  Ver todos ({data?.totalHoje}) <ArrowRight className="ml-1 h-3 w-3" />
+                </Button>
+              )}
+              </>
             )}
           </CardContent>
         </Card>
@@ -282,49 +288,51 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
         {/* Resumo da semana */}
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-display font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-              <Calendar className="w-4 h-4" />
-              Última Semana
+            <CardTitle className={sectionTitle}>
+              <Calendar className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+              Últimos 7 dias
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-0">
             {!weekData?.length ? (
               <div className="flex flex-col items-center justify-center py-8 text-center">
-                <div className="rounded-full bg-muted/50 p-4 mb-3">
-                  <Calendar className="w-8 h-8 text-muted-foreground/50" />
+                <div className="mb-3 rounded-full bg-muted p-4">
+                  <Calendar className="h-7 w-7 text-muted-foreground" aria-hidden="true" />
                 </div>
-                <p className="text-sm font-body text-muted-foreground">Sem dados da semana</p>
+                <p className="text-sm text-muted-foreground">Ainda sem agendamentos nos últimos 7 dias.</p>
               </div>
             ) : (
-              <ResponsiveContainer width="100%" height={180}>
-                <BarChart data={weekData} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
+              <ResponsiveContainer width="100%" height={188}>
+                <BarChart data={weekData} margin={{ top: 8, right: 4, bottom: 0, left: -20 }}>
                   <XAxis
                     dataKey="dia"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
+                    tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }}
                   />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
                     allowDecimals={false}
-                    tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
+                    tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }}
                   />
                   <Tooltip
+                    cursor={{ fill: "hsl(var(--muted))" }}
                     contentStyle={{
                       background: "hsl(var(--card))",
                       border: "1px solid hsl(var(--border))",
-                      borderRadius: "8px",
+                      borderRadius: "12px",
                       fontSize: "12px",
+                      boxShadow: "var(--shadow-elevated)",
                     }}
-                    labelStyle={{ color: "hsl(var(--foreground))" }}
+                    labelStyle={{ color: "hsl(var(--foreground))", fontWeight: 600 }}
                     formatter={(value: number) => [`${value} agendamentos`, ""]}
                   />
                   <Bar
                     dataKey="total"
                     fill="hsl(var(--primary))"
-                    radius={[6, 6, 0, 0]}
-                    maxBarSize={32}
+                    radius={[8, 8, 2, 2]}
+                    maxBarSize={28}
                   />
                 </BarChart>
               </ResponsiveContainer>
@@ -336,45 +344,44 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
       {/* Bottom row: Atenção + Atalhos */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Atenção necessária */}
-        <Card className={hasAlerts ? "ring-1 ring-amber-500/20" : ""}>
+        <Card className={hasAlerts ? "border-amber-500/40" : ""}>
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-display font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-              <AlertCircle className="w-4 h-4" />
-              Atenção Necessária
+            <CardTitle className={sectionTitle}>
+              <AlertCircle className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+              Precisa de atenção
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-0">
             {!hasAlerts ? (
-              <div className="flex items-center gap-3 py-4">
-                <div className="rounded-full bg-emerald-500/10 p-2">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+              <div className="flex items-center gap-3 py-3">
+                <div className="rounded-full bg-primary/10 p-2">
+                  <CheckCircle2 className="h-5 w-5 text-primary" aria-hidden="true" />
                 </div>
                 <div>
-                  <p className="text-sm font-body font-medium text-foreground">Tudo em dia!</p>
-                  <p className="text-xs text-muted-foreground">Nenhuma ação pendente</p>
+                  <p className="text-sm font-medium text-foreground">Tudo em dia</p>
+                  <p className="text-xs text-muted-foreground">Nenhuma ação pendente.</p>
                 </div>
               </div>
             ) : (
               <div className="space-y-2">
                 {pendentesCount > 0 && (
-                  <div className="flex items-center justify-between p-3 rounded-xl bg-amber-500/5">
-                    <div className="flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                      <span className="text-sm font-body text-foreground">
+                  <div className="flex items-center justify-between gap-3 rounded-xl bg-amber-500/10 p-3">
+                    <div className="flex items-center gap-2.5">
+                      <Clock className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden="true" />
+                      <span className="text-sm text-foreground">
                         {pendentesCount} agendamento{pendentesCount > 1 ? "s" : ""} sem confirmação
                       </span>
                     </div>
                     <Button
-                      variant="ghost"
+                      variant="outline"
                       size="sm"
-                      className="text-xs h-7"
+                      className="h-8 shrink-0 rounded-lg text-xs"
                       onClick={() => onNavigate?.("calendario")}
                     >
-                      Ver <ArrowRight className="w-3 h-3 ml-1" />
+                      Abrir calendário
                     </Button>
                   </div>
                 )}
-
               </div>
             )}
           </CardContent>
@@ -383,35 +390,35 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
         {/* Atalhos rápidos */}
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-display font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-              <Stethoscope className="w-4 h-4" />
-              Atalhos Rápidos
+            <CardTitle className={sectionTitle}>
+              <Stethoscope className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+              Atalhos
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-0">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               <Button
                 variant="outline"
-                className="h-auto py-3 flex flex-col items-center gap-1.5 text-xs font-body"
+                className="h-auto flex-col items-center gap-2 rounded-xl py-4 text-xs font-medium"
                 onClick={() => onNavigate?.("calendario")}
               >
-                <CalendarPlus className="w-5 h-5 text-primary" />
-                Ver Calendário
+                <CalendarPlus className="!h-5 !w-5 text-primary" aria-hidden="true" />
+                Calendário
               </Button>
               <Button
                 variant="outline"
-                className="h-auto py-3 flex flex-col items-center gap-1.5 text-xs font-body"
+                className="h-auto flex-col items-center gap-2 rounded-xl py-4 text-xs font-medium"
                 onClick={() => onNavigate?.("profissionais")}
               >
-                <UserCircle className="w-5 h-5 text-primary" />
+                <UserCircle className="!h-5 !w-5 text-primary" aria-hidden="true" />
                 Profissionais
               </Button>
               <Button
                 variant="outline"
-                className="h-auto py-3 flex flex-col items-center gap-1.5 text-xs font-body"
+                className="h-auto flex-col items-center gap-2 rounded-xl py-4 text-xs font-medium"
                 onClick={() => onNavigate?.("procedimentos")}
               >
-                <Stethoscope className="w-5 h-5 text-primary" />
+                <Stethoscope className="!h-5 !w-5 text-primary" aria-hidden="true" />
                 Procedimentos
               </Button>
             </div>

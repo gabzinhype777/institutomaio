@@ -1,28 +1,8 @@
 import { useEffect, useRef } from "react";
-import { Calendar, Clock, Scissors, Smile, Eye, Heart, Brain, Stethoscope } from "lucide-react";
+import { Calendar } from "lucide-react";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription, DrawerFooter, DrawerClose } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
-import { motion } from "framer-motion";
-
-const especialidadeConfig: Record<string, { icon: React.ElementType; accent: string }> = {
-  Cirurgia: { icon: Scissors, accent: "from-red-500/20 to-orange-500/20" },
-  Dentística: { icon: Smile, accent: "from-amber-500/20 to-yellow-500/20" },
-  Endodontia: { icon: Eye, accent: "from-blue-500/20 to-cyan-500/20" },
-  Periodontia: { icon: Heart, accent: "from-pink-500/20 to-rose-500/20" },
-  Ortodontia: { icon: Brain, accent: "from-violet-500/20 to-purple-500/20" },
-};
-
-const especialidadeImages: Record<string, string> = {
-  Cirurgia: "https://images.unsplash.com/photo-1606811971618-4486d14f3f99?w=800&q=80",
-  Dentística: "https://images.unsplash.com/photo-1606265752439-1f18756aa5fc?w=800&q=80",
-  Endodontia: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=800&q=80",
-  Periodontia: "https://images.unsplash.com/photo-1598256989800-fe5f95da9787?w=800&q=80",
-  Ortodontia: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=800&q=80",
-};
-
-const defaultConfig = { icon: Stethoscope, accent: "from-primary/20 to-primary/10" };
-const defaultImage = "https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=800&q=80";
-
+import { formatDuracao, formatPreco } from "@/lib/format";
 
 interface ProcedimentoDetailProps {
   open: boolean;
@@ -39,6 +19,11 @@ interface ProcedimentoDetailProps {
   } | null;
   onAgendar: (procedimentoId: number, nome: string, tipoAgendamento?: string) => void;
 }
+
+const tagPorTipo: Record<string, string> = {
+  avaliacao: "Avaliação necessária",
+  orcamento: "Sob consulta",
+};
 
 export function ProcedimentoDetail({ open, onOpenChange, procedimento, onAgendar }: ProcedimentoDetailProps) {
   const closedByPopState = useRef(false);
@@ -68,114 +53,73 @@ export function ProcedimentoDetail({ open, onOpenChange, procedimento, onAgendar
   if (!procedimento) return null;
 
   const displayName = procedimento.nome_popular || procedimento.procedimento;
-  const config = especialidadeConfig[procedimento.especialidade] || defaultConfig;
-  const IconComponent = config.icon;
-  const image = especialidadeImages[procedimento.especialidade] || defaultImage;
-
+  const tipo = procedimento.tipo_agendamento ?? "livre";
+  const tag = tagPorTipo[tipo];
+  const duracao = formatDuracao(procedimento.duracao_minutos);
+  const cta = tipo === "orcamento" ? "Solicitar orçamento" : tipo === "avaliacao" ? "Solicitar avaliação" : "Agendar consulta";
 
   const handleAgendar = () => {
     closedByPopState.current = true;
     history.replaceState(null, "");
     onOpenChange(false);
-    onAgendar(procedimento.id, displayName, procedimento.tipo_agendamento ?? "livre");
+    onAgendar(procedimento.id, displayName, tipo);
   };
 
   return (
     <Drawer open={open} onOpenChange={handleOpenChange}>
-      <DrawerContent className="max-h-[85vh] flex flex-col">
-        <div className="overflow-y-auto flex-1">
-
-          {/* Hero image */}
-          <div className="relative w-full h-48 overflow-hidden">
-            <img
-              src={image}
-              alt={procedimento.especialidade}
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" />
-
-            {/* Icon overlay */}
-            <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.4, ease: "easeOut" }}
-              className="absolute bottom-4 left-5 w-14 h-14 rounded-2xl gradient-gold flex items-center justify-center shadow-gold"
-            >
-              <IconComponent className="w-7 h-7 text-primary-foreground" strokeWidth={1.5} />
-            </motion.div>
-          </div>
-
-          <div className="px-5 pt-3 pb-4">
-            <DrawerHeader className="p-0 mb-4">
-              {/* Specialty badge */}
-              <div className="inline-flex items-center gap-2 bg-accent/60 rounded-full px-3 py-1.5 mb-3 self-start">
-                <span className="text-primary"><IconComponent className="w-4 h-4" /></span>
-                <span className="text-[10px] font-body font-semibold text-accent-foreground uppercase tracking-widest">
-                  {procedimento.especialidade}
-                </span>
-              </div>
-
-              <DrawerTitle className="text-xl font-display font-bold text-foreground tracking-wide text-left">
-                {displayName}
-              </DrawerTitle>
-
-              {procedimento.nome_popular && procedimento.nome_popular !== procedimento.procedimento && (
-                <p className="text-[11px] font-body text-muted-foreground mt-1 text-left">
-                  {procedimento.procedimento}
-                </p>
+      <DrawerContent className="flex max-h-[88vh] flex-col md:mx-auto md:max-w-[640px]">
+        <div className="flex-1 overflow-y-auto px-6 pb-6 pt-5 md:px-9 md:pt-7">
+          <DrawerHeader className="p-0 text-left sm:text-left">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm text-muted-foreground">{procedimento.especialidade}</span>
+              {tag && (
+                <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-foreground/70">{tag}</span>
               )}
-
-              <DrawerDescription className="sr-only">Detalhes do procedimento</DrawerDescription>
-            </DrawerHeader>
-
-            {/* Meta chips */}
-            <div className="flex items-center gap-3 mb-5">
-              <div className="flex items-center gap-1.5 bg-accent/40 rounded-full px-3 py-1.5">
-                <Clock className="w-3.5 h-3.5 text-primary" />
-                <span className="text-[11px] font-body font-medium text-foreground">{procedimento.duracao_minutos} min</span>
-              </div>
             </div>
+            <DrawerTitle className="mt-2 font-display text-[32px] font-normal leading-[1.08] tracking-normal text-foreground md:text-[38px]">
+              {displayName}
+            </DrawerTitle>
+            {procedimento.nome_popular && procedimento.nome_popular !== procedimento.procedimento && (
+              <p className="mt-2 text-sm text-muted-foreground">Nome técnico: {procedimento.procedimento}</p>
+            )}
+            <DrawerDescription className="sr-only">Detalhes do procedimento</DrawerDescription>
+          </DrawerHeader>
 
-            {/* Full description */}
-            <div className="mb-5">
-              <h4 className="text-[10px] font-body font-semibold text-muted-foreground uppercase tracking-widest mb-2">
-                Sobre o procedimento
-              </h4>
-              <p className="text-sm font-body text-foreground/85 leading-relaxed whitespace-pre-line">
-                {procedimento.descricao || procedimento.procedimento}
-              </p>
+          <dl className="mt-6 grid grid-cols-2 gap-3">
+            <div className="rounded-2xl bg-muted/70 p-4">
+              <dt className="text-xs text-muted-foreground">{tipo === "orcamento" ? "Valor" : "Valor a partir de"}</dt>
+              <dd className="mt-1 font-body text-[22px] font-semibold leading-tight tracking-tight text-foreground tabular-nums">
+                {tipo === "orcamento" ? "Sob consulta" : formatPreco(procedimento.preco)}
+              </dd>
             </div>
+            <div className="rounded-2xl bg-muted/70 p-4">
+              <dt className="text-xs text-muted-foreground">Duração</dt>
+              <dd className="mt-1 font-body text-[22px] font-semibold leading-tight tracking-tight text-foreground tabular-nums">
+                {duracao ?? "—"}
+              </dd>
+            </div>
+          </dl>
 
-            {/* Price */}
-            <div className="bg-accent/40 rounded-2xl p-4 mb-2">
-              {procedimento.tipo_agendamento === "orcamento" ? (
-                <span className="text-base font-body text-foreground">Valor sob consulta</span>
-              ) : (<>
-              <span className="text-xs text-muted-foreground font-body block mb-1">A partir de</span>
-              <span className="text-2xl font-body font-semibold text-foreground tabular-nums">
-                {procedimento.preco.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
-              </span></>)}
-            </div>
+          <div className="mt-7">
+            <h3 className="font-body text-sm font-semibold text-foreground">Sobre o procedimento</h3>
+            <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed text-foreground/80 text-pretty">
+              {procedimento.descricao || procedimento.procedimento}
+            </p>
           </div>
         </div>
 
-        {/* Sticky footer CTA */}
-        <DrawerFooter className="pt-0 px-5 pb-5 border-t border-border/40 bg-card sticky bottom-0">
-          <Button variant="gold" size="lg" className="w-full rounded-2xl text-sm" onClick={handleAgendar}>
-            <Calendar className="w-4 h-4 mr-2" />
-            {procedimento.tipo_agendamento === "orcamento" ? "Solicitar orçamento" : procedimento.tipo_agendamento === "avaliacao" ? "Solicitar avaliação" : "Agendar consulta"}
+        <DrawerFooter className="flex-row gap-3 border-t border-border bg-card px-6 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 md:px-9">
+          <DrawerClose asChild>
+            <Button variant="outline" size="lg" className="flex-1 rounded-xl sm:flex-none sm:px-6">
+              Fechar
+            </Button>
+          </DrawerClose>
+          <Button size="lg" className="flex-[2] rounded-xl" onClick={handleAgendar}>
+            <Calendar aria-hidden="true" />
+            {cta}
           </Button>
-          <div className="flex items-center gap-3">
-            <DrawerClose asChild>
-              <Button variant="outline" size="lg" className="flex-1 rounded-2xl text-sm">
-                Fechar
-              </Button>
-            </DrawerClose>
-          </div>
         </DrawerFooter>
       </DrawerContent>
     </Drawer>
   );
 }
-
-

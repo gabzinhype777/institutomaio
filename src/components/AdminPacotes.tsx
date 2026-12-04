@@ -161,7 +161,7 @@ export function AdminPacotes() {
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h2 className="text-2xl font-display font-semibold">Pacotes de Sessões</h2>
+          <h2 className="text-[30px] leading-tight font-display">Pacotes de Sessões</h2>
           <p className="text-sm text-muted-foreground">Combos de N sessões com desconto, validade e controle de saldo.</p>
         </div>
         <div className="flex gap-2">
@@ -198,7 +198,7 @@ export function AdminPacotes() {
                       </div>
                       <Button size="icon" variant="ghost" onClick={() => abrirEditar(p)}><Pencil className="w-4 h-4" /></Button>
                     </div>
-                    <div className="text-2xl font-display font-bold text-primary">
+                    <div className="text-2xl font-body font-semibold tabular-nums text-primary">
                       R$ {Number(p.preco).toFixed(2)}
                     </div>
                     {eco && <Badge className="bg-green-600/10 text-green-700 border-green-600/30">Economia de {eco}%</Badge>}

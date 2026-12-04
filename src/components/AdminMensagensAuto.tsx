@@ -122,7 +122,7 @@ export function AdminMensagensAuto() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-display font-bold">Automação de Mensagens</h2>
+        <h2 className="text-[30px] leading-tight font-display">Automação de Mensagens</h2>
         <p className="text-sm text-muted-foreground font-body">
           Configure templates por evento e acompanhe a fila de envio.
         </p>

@@ -39,7 +39,7 @@ export function AdminAvaliacoes() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-display">Avaliações & NPS</h2>
+        <h2 className="text-[30px] leading-tight font-display">Avaliações & NPS</h2>
         <p className="text-sm text-muted-foreground">Feedback dos clientes pós-atendimento</p>
       </div>
 

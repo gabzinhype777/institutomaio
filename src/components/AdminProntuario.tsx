@@ -140,7 +140,7 @@ export function AdminProntuario() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-display font-bold">Prontuário Clínico</h2>
+        <h2 className="text-[30px] leading-tight font-display">Prontuário Clínico</h2>
         <p className="text-sm text-muted-foreground font-body">
           Evoluções e fotos antes/depois — acesso restrito à equipe.
         </p>
@@ -234,7 +234,7 @@ export function AdminProntuario() {
                       <div className="w-full h-40 bg-muted" />
                     )}
                     <div className="absolute top-1 left-1">
-                      <Badge variant="secondary" className="text-[10px] uppercase">{f.tipo}</Badge>
+                      <Badge variant="secondary" className="text-[11px] capitalize">{f.tipo}</Badge>
                     </div>
                     <Button
                       size="icon" variant="destructive"

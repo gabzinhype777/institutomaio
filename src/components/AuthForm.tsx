@@ -5,9 +5,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
-import { Lock, Mail, User, Sparkles, Eye, EyeOff } from "lucide-react";
+import { Lock, Mail, User, Eye, EyeOff, Loader2 } from "lucide-react";
 
-export function AuthForm() {
+interface AuthFormProps {
+  /** Frase curta sob o título explicando por que entrar nesta tela. */
+  description?: string;
+}
+
+export function AuthForm({ description }: AuthFormProps) {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -43,52 +48,46 @@ export function AuthForm() {
     }
   };
 
+  const inputClass = "h-12 rounded-xl pl-11 text-base md:text-[15px]";
+  const iconClass = "pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground";
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="w-full max-w-md mx-auto"
-    >
-      <div className="bg-card rounded-2xl shadow-card p-8 border border-border/60">
-        <div className="text-center mb-8">
-          <motion.div
-            animate={{ scale: [1, 1.05, 1] }}
-            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-            className="inline-flex items-center justify-center w-14 h-14 rounded-full gradient-gold mb-4 shadow-gold"
-          >
-            <Sparkles className="w-7 h-7 text-primary-foreground" />
-          </motion.div>
-          <h2 className="text-2xl font-display font-semibold text-foreground tracking-wide">
-            {isLogin ? "Bem-vindo de volta" : "Crie sua conta"}
+    <div className="mx-auto w-full max-w-[440px]">
+      <div className="rounded-[28px] border border-border bg-card p-7 shadow-card sm:p-9">
+        <div className="mb-7">
+          <h2 className="font-display text-[32px] leading-tight text-foreground">
+            {isLogin ? "Entre na sua conta" : "Crie sua conta"}
           </h2>
-          <div className="gold-line mx-auto mt-3 max-w-[60px]" />
-          <p className="text-muted-foreground mt-3 font-body text-sm">
+          <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
             {isLogin
-              ? "Acesse sua conta para gerenciar seus agendamentos"
-              : "Cadastre-se para agendar seus procedimentos"}
+              ? description ?? "Acesse sua conta para gerenciar seus agendamentos."
+              : "Cadastre-se para agendar seus procedimentos."}
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <AnimatePresence mode="wait">
+          <AnimatePresence initial={false}>
             {!isLogin && (
               <motion.div
                 key="name"
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2 }}
+                className="overflow-hidden"
               >
-                <Label htmlFor="fullName" className="text-[10px] uppercase tracking-widest font-body font-semibold text-muted-foreground">
+                <Label htmlFor="fullName" className="text-sm font-medium text-foreground">
                   Nome completo
                 </Label>
                 <div className="relative mt-1.5">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <User className={iconClass} aria-hidden="true" />
                   <Input
                     id="fullName"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Seu nome"
-                    className="pl-10 bg-accent/30 border-border/50 focus:ring-primary/30 focus:border-primary/50 transition-all duration-300"
+                    placeholder="Seu nome completo"
+                    autoComplete="name"
+                    className={inputClass}
                     required={!isLogin}
                   />
                 </div>
@@ -97,51 +96,55 @@ export function AuthForm() {
           </AnimatePresence>
 
           <div>
-            <Label htmlFor="email" className="text-[10px] uppercase tracking-widest font-body font-semibold text-muted-foreground">
+            <Label htmlFor="email" className="text-sm font-medium text-foreground">
               E-mail
             </Label>
             <div className="relative mt-1.5">
-              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Mail className={iconClass} aria-hidden="true" />
               <Input
                 id="email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="seu@email.com"
-                className="pl-10 bg-accent/30 border-border/50 focus:ring-primary/30 focus:border-primary/50 transition-all duration-300"
+                autoComplete="email"
+                className={inputClass}
                 required
               />
             </div>
           </div>
 
           <div>
-            <Label htmlFor="password" className="text-[10px] uppercase tracking-widest font-body font-semibold text-muted-foreground">
+            <Label htmlFor="password" className="text-sm font-medium text-foreground">
               Senha
             </Label>
             <div className="relative mt-1.5">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Lock className={iconClass} aria-hidden="true" />
               <Input
                 id="password"
                 type={showPassword ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="pl-10 pr-10 bg-accent/30 border-border/50 focus:ring-primary/30 focus:border-primary/50 transition-all duration-300"
+                placeholder={isLogin ? "Sua senha" : "Mínimo de 6 caracteres"}
+                autoComplete={isLogin ? "current-password" : "new-password"}
+                className={`${inputClass} pr-12`}
                 required
                 minLength={6}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
           </div>
 
-          <Button type="submit" variant="gold" size="lg" className="w-full mt-6" disabled={loading}>
-            {loading ? "Aguarde..." : isLogin ? "Entrar" : "Cadastrar"}
+          <Button type="submit" size="lg" className="!mt-6 w-full rounded-xl" disabled={loading}>
+            {loading && <Loader2 className="animate-spin" aria-hidden="true" />}
+            {loading ? "Aguarde…" : isLogin ? "Entrar" : "Criar conta"}
           </Button>
 
           {isLogin && typeof window !== "undefined" && /lovable\.app|localhost/.test(window.location.hostname) && (
@@ -152,25 +155,24 @@ export function AuthForm() {
                 setPassword("Maio@2026");
                 toast.info("Login de teste preenchido. Clique em Entrar.");
               }}
-              className="w-full text-[11px] text-muted-foreground hover:text-primary transition-colors mt-2 underline"
+              className="w-full rounded-lg py-1 text-xs text-muted-foreground underline underline-offset-4 transition-colors hover:text-primary"
             >
-              ⚡ Preencher login de teste (dev)
+              Preencher login de teste (dev)
             </button>
           )}
         </form>
 
-        <div className="mt-6 text-center">
+        <div className="mt-6 border-t border-border pt-5 text-center text-sm text-muted-foreground">
+          {isLogin ? "Ainda não tem conta?" : "Já tem conta?"}{" "}
           <button
             type="button"
             onClick={() => setIsLogin(!isLogin)}
-            className="text-sm text-muted-foreground hover:text-primary transition-colors font-body relative after:content-[''] after:absolute after:w-full after:scale-x-0 after:h-[1px] after:bottom-0 after:left-0 after:bg-primary after:origin-bottom-right after:transition-transform after:duration-300 hover:after:scale-x-100 hover:after:origin-bottom-left"
+            className="rounded font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            {isLogin ? "Não tem conta? Cadastre-se" : "Já tem conta? Faça login"}
+            {isLogin ? "Cadastre-se" : "Entrar"}
           </button>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
-
-

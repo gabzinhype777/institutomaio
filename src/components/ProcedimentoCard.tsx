@@ -1,68 +1,13 @@
-import { motion } from "framer-motion";
-import { Calendar, ClipboardList, MessageCircle, Stethoscope, Scissors, Smile, Eye, Brain, Heart, Sparkles, ShieldCheck, Wrench, Zap, Radio, AlertTriangle, FlaskConical } from "lucide-react";
-
-const especialidadeIcons: Record<string, React.ReactNode> = {
-  "Harmonização facial": <Sparkles className="w-4 h-4" />,
-  Prevenção: <ShieldCheck className="w-4 h-4" />,
-  Cirurgia: <Scissors className="w-4 h-4" />,
-  Dentística: <Smile className="w-4 h-4" />,
-  Endodontia: <Eye className="w-4 h-4" />,
-  Periodontia: <Heart className="w-4 h-4" />,
-  Ortodontia: <Brain className="w-4 h-4" />,
-  Prótese: <Wrench className="w-4 h-4" />,
-  Implantodontia: <Zap className="w-4 h-4" />,
-  Radiologia: <Radio className="w-4 h-4" />,
-  Urgência: <AlertTriangle className="w-4 h-4" />,
-  "Testes e exames laboratoriais": <FlaskConical className="w-4 h-4" />,
-};
-
-const especialidadeImages: Record<string, string> = {
-  "Harmonização facial": "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=400&q=80",
-  Prevenção: "https://images.unsplash.com/photo-1606265752439-1f18756aa5fc?w=400&q=80",
-  Cirurgia: "https://images.unsplash.com/photo-1606811971618-4486d14f3f99?w=400&q=80",
-  Dentística: "https://images.unsplash.com/photo-1606265752439-1f18756aa5fc?w=400&q=80",
-  Endodontia: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=400&q=80",
-  Periodontia: "https://images.unsplash.com/photo-1598256989800-fe5f95da9787?w=400&q=80",
-  Ortodontia: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&q=80",
-  Prótese: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=400&q=80",
-  Implantodontia: "https://images.unsplash.com/photo-1629909615184-74f495363b67?w=400&q=80",
-  Radiologia: "https://images.unsplash.com/photo-1516549655169-df83a0774514?w=400&q=80",
-  Urgência: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=400&q=80",
-  "Testes e exames laboratoriais": "https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=400&q=80",
-};
-
-const defaultImage = "https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=400&q=80";
+import { Clock } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { formatDuracao, formatPreco } from "@/lib/format";
 
 type TipoAgendamento = "livre" | "avaliacao" | "orcamento";
 
-const tipoConfig: Record<TipoAgendamento, {
-  icon: React.ReactNode;
-  label: string;
-  btnClass: string;
-  badgeLabel: string;
-  badgeClass: string;
-}> = {
-  livre: {
-    icon: <Calendar className="w-3.5 h-3.5" />,
-    label: "Agendar",
-    btnClass: "gradient-gold text-primary-foreground",
-    badgeLabel: "",
-    badgeClass: "",
-  },
-  avaliacao: {
-    icon: <ClipboardList className="w-3.5 h-3.5" />,
-    label: "Solicitar",
-    btnClass: "bg-secondary text-secondary-foreground border border-border",
-    badgeLabel: "Avaliação necessária",
-    badgeClass: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20",
-  },
-  orcamento: {
-    icon: <MessageCircle className="w-3.5 h-3.5" />,
-    label: "Orçamento",
-    btnClass: "bg-secondary text-secondary-foreground border border-border",
-    badgeLabel: "Sob consulta",
-    badgeClass: "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/20",
-  },
+const tipoConfig: Record<TipoAgendamento, { label: string; tag: string | null; variant: "default" | "outline" }> = {
+  livre: { label: "Agendar", tag: null, variant: "default" },
+  avaliacao: { label: "Solicitar avaliação", tag: "Avaliação necessária", variant: "outline" },
+  orcamento: { label: "Solicitar orçamento", tag: "Sob consulta", variant: "outline" },
 };
 
 interface ProcedimentoCardProps {
@@ -71,6 +16,7 @@ interface ProcedimentoCardProps {
   especialidade: string;
   preco: number;
   descricao?: string | null;
+  duracaoMinutos?: number | null;
   index: number;
   popular?: boolean;
   tipoAgendamento?: TipoAgendamento;
@@ -81,100 +27,86 @@ interface ProcedimentoCardProps {
 export function ProcedimentoCard({
   procedimento,
   nomePopular,
-  especialidade,
   preco,
   descricao,
-  index,
-  popular,
+  duracaoMinutos,
   tipoAgendamento = "livre",
   onAgendar,
   onViewDetail,
 }: ProcedimentoCardProps) {
   const displayName = nomePopular || procedimento;
-    const image = especialidadeImages[especialidade] || defaultImage;
-  const tipo = tipoConfig[tipoAgendamento];
+  const tipo = tipoConfig[tipoAgendamento] ?? tipoConfig.livre;
   const showPrice = tipoAgendamento !== "orcamento";
+  const duracao = formatDuracao(duracaoMinutos);
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(index, 6) * 0.03, duration: 0.3, ease: "easeOut" }}
-      className="group flex flex-col h-full min-w-0 bg-card rounded-xl border border-border overflow-hidden transition-[border-color,box-shadow] duration-150 hover:shadow-hover hover:border-foreground/20"
-    >
-      <button
-        type="button"
-        onClick={onViewDetail}
-        aria-label={`Ver detalhes de ${displayName}`}
-        className="text-left flex flex-col flex-1 rounded-t-xl focus-visible:outline-offset-[-2px]"
-      >
-        <div className="relative w-full aspect-[3/2] max-h-[180px] md:max-h-[210px] overflow-hidden bg-muted">
-          <img
-            src={image}
-            alt=""
-            className="w-full h-full object-cover"
-            loading="lazy"
-          />
-        </div>
-        <div className="px-[18px] pt-[18px] pb-4 flex flex-col flex-1">
-          <p className="flex items-center gap-2 text-[11px] font-body font-medium tracking-[0.04em] uppercase text-primary mb-2">
-            {especialidade}
-            {tipoAgendamento !== "livre" && tipo.badgeLabel && (
-              <span className="ml-auto normal-case tracking-normal font-normal text-muted-foreground">{tipo.badgeLabel}</span>
-            )}
-          </p>
-          <h3 className="font-display text-lg font-normal text-card-foreground leading-snug tracking-normal line-clamp-2">
-            {displayName}
-          </h3>
-          <p className="mt-1.5 text-sm leading-[21px] font-body text-muted-foreground line-clamp-2">
-            {descricao || procedimento}
-          </p>
-        </div>
-      </button>
+    <article className="group relative flex h-full min-w-0 flex-col rounded-2xl border border-border bg-card p-5 transition-[border-color,box-shadow] duration-200 hover:border-foreground/20 hover:shadow-hover md:p-6">
+      <div className="flex min-h-[24px] items-center justify-between gap-3 text-[13px] text-muted-foreground">
+        {duracao ? (
+          <span className="inline-flex items-center gap-1.5">
+            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="sr-only">Duração:</span>
+            {duracao}
+          </span>
+        ) : (
+          <span />
+        )}
+        {tipo.tag && (
+          <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-foreground/70">{tipo.tag}</span>
+        )}
+      </div>
 
-      <div className="mx-[18px] border-t border-border" />
-      <div className="px-[18px] py-3.5 flex items-center justify-between gap-3">
+      <h4 className="mt-4 font-display text-[22px] leading-[1.2] text-card-foreground">
+        <button
+          type="button"
+          onClick={onViewDetail}
+          className="text-left after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
+        >
+          {displayName}
+        </button>
+      </h4>
+      <p className="mb-5 mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{descricao || procedimento}</p>
+
+      <div className="mt-auto flex items-end justify-between gap-3 border-t border-border pt-4">
         <div className="min-w-0">
           {showPrice ? (
             <>
-              <span className="block text-[10px] font-body uppercase tracking-[0.08em] text-muted-foreground">A partir de</span>
-              <span className="block font-display text-base text-foreground tabular-nums mt-0.5">
-                {preco.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+              <span className="block text-xs text-muted-foreground">a partir de</span>
+              <span className="mt-1 block font-body text-[20px] font-semibold leading-none tracking-tight text-foreground tabular-nums">
+                {formatPreco(preco)}
               </span>
             </>
           ) : (
-            <span className="block font-body text-sm text-muted-foreground">Valor sob consulta</span>
+            <span className="block text-sm text-muted-foreground">Valor sob consulta</span>
           )}
         </div>
-        <button
+        <Button
           type="button"
+          variant={tipo.variant}
           onClick={onAgendar}
           aria-label={`${tipo.label}: ${displayName}`}
-          className={`shrink-0 inline-flex items-center gap-1.5 h-[44px] md:h-[42px] px-4 rounded-lg text-sm font-body font-medium transition-colors duration-150 ${
-            "bg-primary text-primary-foreground hover:bg-primary/90"
-          }`}
+          className="relative z-10 h-11 shrink-0 rounded-xl px-4"
         >
-          {tipo.icon}
           {tipo.label}
-        </button>
+        </Button>
       </div>
-    </motion.article>
+    </article>
   );
 }
 
 export function ProcedimentoSkeleton() {
   return (
-    <div className="bg-card rounded-xl overflow-hidden flex flex-col h-full animate-pulse border border-border">
-      <div className="w-full aspect-[3/2] bg-muted" />
-      <div className="px-4 pt-3 pb-4 flex flex-col flex-1">
-        <div className="h-4 w-3/4 bg-muted rounded mb-2" />
-        <div className="h-3 w-full bg-muted rounded mb-1" />
-        <div className="h-3 w-2/3 bg-muted rounded mb-4" />
-        <div className="mt-auto pt-3">
-          <div className="h-px w-full bg-muted mb-3" />
-          <div className="h-3 w-14 bg-muted rounded mb-1" />
-          <div className="h-5 w-24 bg-muted rounded" />
+    <div className="flex h-full animate-pulse flex-col rounded-2xl border border-border bg-card p-5 md:p-6" aria-hidden="true">
+      <div className="h-3.5 w-16 rounded bg-muted" />
+      <div className="mt-5 h-6 w-2/3 rounded bg-muted" />
+      <div className="mt-3 h-3.5 w-full rounded bg-muted" />
+      <div className="mt-2 h-3.5 w-4/5 rounded bg-muted" />
+      <div className="mt-6 flex items-end justify-between border-t border-border pt-4">
+        <div>
+          <div className="h-3 w-14 rounded bg-muted" />
+          <div className="mt-2 h-5 w-20 rounded bg-muted" />
         </div>
+        <div className="h-11 w-24 rounded-xl bg-muted" />
       </div>
     </div>
   );

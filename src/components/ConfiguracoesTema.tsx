@@ -94,7 +94,7 @@ export function ConfiguracoesTema() {
         <div className="w-12 h-12 rounded-2xl gradient-gold flex items-center justify-center mx-auto mb-3 shadow-gold">
           <Palette className="w-5 h-5 text-primary-foreground" />
         </div>
-        <h2 className="text-2xl font-display font-bold text-foreground tracking-wide">
+        <h2 className="text-2xl font-display text-foreground">
           Laboratório de Temas
         </h2>
         <div className="gold-line w-12 mx-auto mt-2" />
@@ -131,7 +131,7 @@ export function ConfiguracoesTema() {
 
       {/* Light presets */}
       <div className="space-y-3">
-        <h3 className="text-sm font-display font-semibold text-foreground tracking-wide flex items-center gap-2">
+        <h3 className="text-sm font-display text-foreground flex items-center gap-2">
           <Sun className="w-4 h-4 text-primary" />
           Temas Claros
         </h3>
@@ -176,7 +176,7 @@ export function ConfiguracoesTema() {
 
       {/* Dark presets */}
       <div className="space-y-3">
-        <h3 className="text-sm font-display font-semibold text-foreground tracking-wide flex items-center gap-2">
+        <h3 className="text-sm font-display text-foreground flex items-center gap-2">
           <Moon className="w-4 h-4 text-primary" />
           Temas Escuros
         </h3>
@@ -221,7 +221,7 @@ export function ConfiguracoesTema() {
 
       {/* Background options */}
       <div className="space-y-3">
-        <h3 className="text-sm font-display font-semibold text-foreground tracking-wide flex items-center gap-2">
+        <h3 className="text-sm font-display text-foreground flex items-center gap-2">
           <Image className="w-4 h-4 text-primary" />
           Fundo
         </h3>

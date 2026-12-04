@@ -81,9 +81,9 @@ const Index = () => {
     }
   }, [user, loading, profileLoading, isComplete, navigate]);
 
-  // Apply clinic branding (primary color)
+  // Apply clinic branding (primary color), adjusted for contrast in light and dark mode
   useEffect(() => {
-    if (clinic?.primary_color) applyClinicTheme(clinic.primary_color);
+    applyClinicTheme(clinic?.primary_color ?? null);
   }, [clinic?.primary_color]);
 
   // Auto-open admin tutorial on first admin tab visit
@@ -103,93 +103,120 @@ const Index = () => {
   const containerClass = (isAdminTab && isDesktopAdmin) || activeTab === "procedimentos" ? "max-w-[1240px]" : "max-w-2xl";
 
   const adminSidebarItems = [
-    { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { key: "financeiro", label: "Financeiro & BI", icon: TrendingUp },
+    { key: "dashboard", label: "Resumo do dia", icon: LayoutDashboard },
+    { key: "financeiro", label: "Financeiro e BI", icon: TrendingUp },
     { key: "transacoes", label: "Transações", icon: Receipt },
     { key: "calendario", label: "Calendário", icon: Calendar },
-    { key: "clientes", label: "Clientes (CRM)", icon: Users },
+    { key: "clientes", label: "Clientes", icon: Users },
     { key: "campanhas", label: "Campanhas", icon: Megaphone },
     { key: "avaliacoes", label: "Avaliações", icon: Star },
     { key: "profissionais", label: "Profissionais", icon: UserCircle },
     { key: "procedimentos", label: "Procedimentos", icon: Stethoscope },
-    { key: "salas", label: "Salas & Recursos", icon: DoorOpen },
+    { key: "salas", label: "Salas e recursos", icon: DoorOpen },
     { key: "pacotes", label: "Pacotes", icon: Package },
-    { key: "espera", label: "Lista de Espera", icon: Hourglass },
+    { key: "espera", label: "Lista de espera", icon: Hourglass },
     { key: "unidades", label: "Unidades", icon: Building2 },
     { key: "descontos", label: "Descontos", icon: Tag },
     { key: "relatorios", label: "Relatórios", icon: FileBarChart },
     { key: "anamneses", label: "Anamneses", icon: FileEdit },
     { key: "prontuario", label: "Prontuário", icon: Camera },
-    { key: "mensagens", label: "Mensagens Auto", icon: MessageSquare },
+    { key: "mensagens", label: "Mensagens automáticas", icon: MessageSquare },
   ];
+
+  // Menu do admin agrupado pelo tipo de tarefa, na ordem em que a recepção usa no dia.
+  const adminNavGroups = [
+    { title: "Dia a dia", keys: ["dashboard", "calendario", "clientes", "espera"] },
+    { title: "Financeiro", keys: ["financeiro", "transacoes", "relatorios", "pacotes", "descontos"] },
+    { title: "Relacionamento", keys: ["campanhas", "mensagens", "avaliacoes"] },
+    { title: "Clínica", keys: ["profissionais", "procedimentos", "salas", "unidades", "anamneses", "prontuario"] },
+  ].map((group) => ({
+    title: group.title,
+    items: group.keys
+      .map((key) => adminSidebarItems.find((item) => item.key === key))
+      .filter((item): item is (typeof adminSidebarItems)[number] => !!item),
+  }));
+
+  const mainNav = [
+    { v: "procedimentos", l: "Procedimentos", icon: ClipboardList },
+    { v: "agendamentos", l: "Agendamentos", icon: CalendarDays },
+    { v: "perfil", l: "Perfil", icon: UserCircle },
+    ...(isAdmin ? [{ v: "admin", l: "Admin", icon: Shield }] : []),
+  ];
+
+  const clinicName = clinic?.name ?? "Instituto Maio";
+  const monogram = clinicName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase() || "IM";
 
   return (
     <div className="min-h-screen bg-background relative">
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-background border-b border-border">
-        <div className="mx-auto grid w-full max-w-[1240px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-[18px] sm:px-7 lg:px-10 min-h-16 md:min-h-[72px] lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:gap-x-8">
+      <header className="sticky top-0 z-50 border-b border-border/70 bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
+        <div className="mx-auto grid w-full max-w-[1240px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-[18px] sm:px-7 lg:px-10 min-h-16 md:min-h-[72px] lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:gap-x-6">
           <div className="flex min-w-0 items-center gap-3 py-3">
             {clinic?.logo_url ? (
-              <img src={clinic.logo_url} alt={clinic.name} className="w-9 h-9 shrink-0 rounded-lg object-cover" />
+              <img src={clinic.logo_url} alt="" className="h-10 w-10 shrink-0 rounded-xl object-cover" />
             ) : (
-              <div className="w-9 h-9 shrink-0 rounded-lg bg-primary flex items-center justify-center" aria-hidden="true">
-                <span className="text-primary-foreground font-display font-bold text-sm tracking-wide">
-                  {clinic?.name?.slice(0, 2).toUpperCase() ?? "IM"}
-                </span>
-              </div>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground" aria-hidden="true">
+                <span className="font-display text-[15px] leading-none tracking-[0.06em]">{monogram}</span>
+              </span>
             )}
             <div className="min-w-0">
-              <h1 className="text-lg font-display font-normal text-foreground leading-snug tracking-normal break-words">
-                {clinic?.name ?? "Instituto Maio"}
+              <h1 className="truncate font-display text-[19px] leading-tight text-foreground">
+                {clinicName}
               </h1>
-              <p className="text-[10px] font-body uppercase tracking-[0.12em] text-muted-foreground mt-1">
+              <p className="mt-0.5 truncate text-xs text-muted-foreground">
                 Odontologia & Estética
               </p>
             </div>
           </div>
 
-          <nav aria-label="Navegação principal" className="hidden md:flex md:col-span-2 md:row-start-2 items-center gap-6 border-t border-border lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:border-t-0 lg:gap-5">
-            {[
-              { v: "procedimentos", l: "Procedimentos" },
-              { v: "agendamentos", l: "Agendamentos" },
-              { v: "perfil", l: "Perfil" },
-              ...(isAdmin ? [{ v: "admin", l: "Admin" }] : []),
-            ].map((t) => (
-              <Button
-                key={t.v}
-                type="button"
-                variant="ghost"
-                aria-current={activeTab === t.v ? "page" : undefined}
-                onClick={() => handleTabChange(t.v)}
-                className={`h-12 shrink-0 rounded-none border-b-2 px-1 text-sm font-body hover:bg-transparent transition-colors duration-150 ${activeTab === t.v ? "border-primary text-primary font-medium" : "border-transparent text-muted-foreground hover:text-foreground"}`}
-              >
-                {t.l}
-              </Button>
-            ))}
+          <nav aria-label="Navegação principal" className="hidden md:col-span-2 md:row-start-2 md:flex md:pb-3 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:pb-0">
+            <div className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-card/70 p-1">
+              {mainNav.map((t) => (
+                <button
+                  key={t.v}
+                  type="button"
+                  aria-current={activeTab === t.v ? "page" : undefined}
+                  onClick={() => handleTabChange(t.v)}
+                  className={`h-9 shrink-0 rounded-full px-4 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    activeTab === t.v
+                      ? "bg-foreground text-background"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {t.l}
+                </button>
+              ))}
+            </div>
           </nav>
 
-          <div className="col-start-2 row-start-1 flex shrink-0 items-center gap-1 lg:col-start-3 lg:border-l lg:border-border lg:pl-5">
+          <div className="col-start-2 row-start-1 flex shrink-0 items-center gap-0.5 lg:col-start-3">
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setShowTutorial(true)}
               aria-label="Ver tutorial"
-              className="h-10 w-10 rounded-full focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-10 w-10 rounded-full text-muted-foreground"
             >
-              <HelpCircle className="w-4 h-4" />
+              <HelpCircle className="h-[18px] w-[18px]" />
             </Button>
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
               aria-label={theme === "dark" ? "Ativar modo claro" : "Ativar modo escuro"}
-              className="h-10 w-10 rounded-full focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-10 w-10 rounded-full text-muted-foreground"
             >
-              {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {theme === "dark" ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
             </Button>
             {user && (
-              <Button variant="ghost" size="icon" onClick={signOut} aria-label="Sair da conta" className="h-10 w-10 rounded-full focus-visible:ring-2 focus-visible:ring-ring">
-                <LogOut className="w-4 h-4" />
+              <Button variant="ghost" size="icon" onClick={signOut} aria-label="Sair da conta" className="h-10 w-10 rounded-full text-muted-foreground">
+                <LogOut className="h-[18px] w-[18px]" />
               </Button>
             )}
           </div>
@@ -197,40 +224,25 @@ const Index = () => {
       </header>
 
       {/* Main content */}
-      <main className={`container ${containerClass} mx-auto px-[18px] sm:px-7 lg:px-10 py-6 md:py-8 pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-16 relative z-10`}>
+      <main className={`container ${containerClass} mx-auto px-[18px] sm:px-7 lg:px-10 py-6 md:py-8 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-16 relative z-10`}>
         <Tabs value={activeTab} onValueChange={handleTabChange}>
-          {/* Bottom tab bar — hidden on md+ when admin */}
-          <TabsList aria-label="Navegação principal" className="fixed bottom-0 left-0 right-0 z-50 h-auto rounded-none w-full bg-background border-t border-border flex justify-center gap-1 px-2 pb-[env(safe-area-inset-bottom)] md:hidden">
-            <TabsTrigger
-              value="procedimentos"
-              className="flex-1 md:flex-none flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 h-16 md:h-12 md:px-0 rounded-none bg-transparent text-muted-foreground border-t-2 md:border-t-0 md:border-b-2 border-transparent data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:border-primary data-[state=active]:shadow-none transition-colors duration-150"
-            >
-              <ClipboardList className="w-5 h-5" />
-              <span className="text-[11px] md:text-sm font-body font-medium">Procedimentos</span>
-            </TabsTrigger>
-            <TabsTrigger
-              value="agendamentos"
-              className="flex-1 md:flex-none flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 h-16 md:h-12 md:px-0 rounded-none bg-transparent text-muted-foreground border-t-2 md:border-t-0 md:border-b-2 border-transparent data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:border-primary data-[state=active]:shadow-none transition-colors duration-150"
-            >
-              <CalendarDays className="w-5 h-5" />
-              <span className="text-[11px] md:text-sm font-body font-medium">Agendamentos</span>
-            </TabsTrigger>
-            <TabsTrigger
-              value="perfil"
-              className="flex-1 md:flex-none flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 h-16 md:h-12 md:px-0 rounded-none bg-transparent text-muted-foreground border-t-2 md:border-t-0 md:border-b-2 border-transparent data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:border-primary data-[state=active]:shadow-none transition-colors duration-150"
-            >
-              <UserCircle className="w-5 h-5" />
-              <span className="text-[11px] md:text-sm font-body font-medium">Perfil</span>
-            </TabsTrigger>
-            {isAdmin && (
+          {/* Barra inferior (celular) */}
+          <TabsList
+            aria-label="Navegação principal"
+            className="fixed inset-x-0 bottom-0 z-50 flex h-auto w-full justify-around gap-1 rounded-none border-t border-border/70 bg-card/90 px-2 pb-[calc(0.375rem+env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-md md:hidden"
+          >
+            {mainNav.map((t) => (
               <TabsTrigger
-                value="admin"
-                className="flex-1 md:flex-none flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 h-16 md:h-12 md:px-0 rounded-none bg-transparent text-muted-foreground border-t-2 md:border-t-0 md:border-b-2 border-transparent data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:border-primary data-[state=active]:shadow-none transition-colors duration-150"
+                key={t.v}
+                value={t.v}
+                className="group flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-none bg-transparent px-1 text-muted-foreground shadow-none transition-colors duration-150 data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none"
               >
-                <Shield className="w-5 h-5" />
-                <span className="text-[11px] md:text-sm font-body font-medium">Admin</span>
+                <span className="flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-150 group-data-[state=active]:bg-primary/10 group-data-[state=active]:text-primary">
+                  <t.icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="max-w-full truncate text-[11px] font-medium leading-none">{t.l}</span>
               </TabsTrigger>
-            )}
+            ))}
           </TabsList>
 
           <TabsContent value="procedimentos">
@@ -246,19 +258,16 @@ const Index = () => {
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="py-8"
+                className="py-6 md:py-10"
               >
-                <p className="text-center text-muted-foreground font-body mb-6">
-                  Faça login para acessar seus agendamentos
-                </p>
-                <AuthForm />
+                <AuthForm description="Entre para marcar e acompanhar suas consultas." />
               </motion.div>
             ) : (
-              <div className="space-y-8">
+              <div className="space-y-10">
                 <AgendamentoForm preSelectedProcedimento={selectedProcedimento} />
                 <div>
-                  <h3 className="text-xl font-display font-semibold text-foreground mb-4 tracking-wide">
-                    Meus Agendamentos
+                  <h3 className="mb-4 font-display text-[26px] leading-tight text-foreground">
+                    Meus agendamentos
                   </h3>
                   <MeusAgendamentos />
                 </div>
@@ -268,11 +277,8 @@ const Index = () => {
 
           <TabsContent value="perfil">
             {!user ? (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="py-8">
-                <p className="text-center text-muted-foreground font-body mb-6">
-                  Faça login para acessar seu perfil
-                </p>
-                <AuthForm />
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="py-6 md:py-10">
+                <AuthForm description="Entre para ver e atualizar seus dados." />
               </motion.div>
             ) : (
               <PerfilPage />
@@ -283,30 +289,44 @@ const Index = () => {
             <TabsContent value="admin">
               {/* Desktop: sidebar + content layout */}
               {isDesktopAdmin ? (
-                <div className="flex gap-6">
+                <div className="flex gap-8">
                   {/* Sidebar */}
-                  <aside className="w-56 shrink-0">
-                    <nav className="sticky top-20 space-y-1">
-                      {adminSidebarItems.map((item) => (
-                        <button
-                          key={item.key}
-                          onClick={() => setAdminSubTab(item.key)}
-                          className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-body transition-all ${
-                            adminSubTab === item.key
-                              ? "bg-primary/10 text-primary font-medium shadow-soft"
-                              : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
-                          }`}
-                        >
-                          <item.icon className="w-4 h-4" />
-                          {item.label}
-                        </button>
+                  <aside className="w-60 shrink-0">
+                    <nav
+                      aria-label="Administração"
+                      className="sticky top-[92px] max-h-[calc(100vh-112px)] overflow-y-auto rounded-2xl border border-border bg-card p-2 shadow-card scrollbar-hide"
+                    >
+                      {adminNavGroups.map((group) => (
+                        <div key={group.title} className="pb-1.5">
+                          <p className="px-3 pb-1 pt-2.5 text-xs font-medium text-muted-foreground">{group.title}</p>
+                          {group.items.map((item) => {
+                            const active = adminSubTab === item.key;
+                            return (
+                              <button
+                                key={item.key}
+                                type="button"
+                                aria-current={active ? "page" : undefined}
+                                onClick={() => setAdminSubTab(item.key)}
+                                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                                  active
+                                    ? "bg-primary/10 font-semibold text-primary"
+                                    : "text-foreground/75 hover:bg-muted hover:text-foreground"
+                                }`}
+                              >
+                                <item.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                {item.label}
+                              </button>
+                            );
+                          })}
+                        </div>
                       ))}
-                      <div className="pt-2">
+                      <div className="mt-1 border-t border-border pt-1.5">
                         <button
+                          type="button"
                           onClick={() => setShowAdminTutorial(true)}
-                          className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-body text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-all"
+                          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-foreground/75 transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
-                          <HelpCircle className="w-4 h-4" />
+                          <HelpCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                           Ajuda
                         </button>
                       </div>
@@ -341,7 +361,7 @@ const Index = () => {
                   <Tabs defaultValue="dashboard" className="space-y-4">
                     <div className="flex items-center justify-between">
                       <div className="overflow-x-auto flex-1">
-                        <TabsList className="w-max justify-start bg-muted/50 p-1 h-auto">
+                        <TabsList className="h-auto w-max justify-start rounded-xl bg-muted p-1">
                           <TabsTrigger value="dashboard" className="text-xs gap-1.5 data-[state=active]:bg-card">
                             <LayoutDashboard className="w-3.5 h-3.5" /> Dashboard
                           </TabsTrigger>

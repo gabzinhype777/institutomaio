@@ -167,7 +167,7 @@ export function AdminFinanceiro() {
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h2 className="text-2xl font-display font-semibold tracking-wide">Financeiro & BI</h2>
+          <h2 className="text-[30px] leading-tight font-display">Financeiro & BI</h2>
           <p className="text-sm text-muted-foreground font-body">{label} · {format(dataInicio, "dd MMM", { locale: ptBR })} – {format(dataFim, "dd MMM yyyy", { locale: ptBR })}</p>
         </div>
         <Tabs value={periodo} onValueChange={(v) => setPeriodo(v as Periodo)}>
@@ -193,8 +193,8 @@ export function AdminFinanceiro() {
               <CardContent className="p-4">
                 <div className="flex items-start justify-between">
                   <div className="space-y-1 min-w-0">
-                    <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground font-body">{k.label}</p>
-                    <p className={`text-lg font-display font-semibold tracking-tight truncate ${k.tone}`}>
+                    <p className="text-xs text-muted-foreground">{k.label}</p>
+                    <p className={`text-lg font-body font-semibold tracking-tight tabular-nums truncate ${k.tone}`}>
                       {loadingMetricas ? "..." : k.value}
                     </p>
                   </div>
@@ -211,7 +211,7 @@ export function AdminFinanceiro() {
       {/* Faturamento diário */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-base font-display tracking-wide">Evolução do faturamento</CardTitle>
+          <CardTitle className="text-base font-display">Evolução do faturamento</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="h-64 -ml-4">
@@ -240,7 +240,7 @@ export function AdminFinanceiro() {
       <div className="grid md:grid-cols-2 gap-4">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-base font-display tracking-wide flex items-center gap-2">
+            <CardTitle className="text-base font-display flex items-center gap-2">
               <Award className="w-4 h-4 text-primary" /> Top serviços
             </CardTitle>
           </CardHeader>
@@ -252,11 +252,11 @@ export function AdminFinanceiro() {
                 {(rankingServicos ?? []).slice(0, 5).map((s: any, i: number) => (
                   <li key={s.procedimento_id} className="flex items-center justify-between gap-3 p-2 rounded-lg hover:bg-muted/40">
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-display flex items-center justify-center shrink-0">{i + 1}</span>
+                      <span className="w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-semibold tabular-nums flex items-center justify-center shrink-0">{i + 1}</span>
                       <span className="text-sm font-body truncate">{s.nome}</span>
                     </div>
                     <div className="text-right shrink-0">
-                      <p className="text-sm font-display font-semibold">{formatBRL(Number(s.receita))}</p>
+                      <p className="text-sm font-semibold tabular-nums">{formatBRL(Number(s.receita))}</p>
                       <p className="text-[10px] text-muted-foreground">{s.total_atendimentos} atend.</p>
                     </div>
                   </li>
@@ -268,7 +268,7 @@ export function AdminFinanceiro() {
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-base font-display tracking-wide flex items-center gap-2">
+            <CardTitle className="text-base font-display flex items-center gap-2">
               <Award className="w-4 h-4 text-primary" /> Top profissionais
             </CardTitle>
           </CardHeader>
@@ -280,11 +280,11 @@ export function AdminFinanceiro() {
                 {(rankingProfissionais ?? []).slice(0, 5).map((p: any, i: number) => (
                   <li key={p.profissional_id} className="flex items-center justify-between gap-3 p-2 rounded-lg hover:bg-muted/40">
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-display flex items-center justify-center shrink-0">{i + 1}</span>
+                      <span className="w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-semibold tabular-nums flex items-center justify-center shrink-0">{i + 1}</span>
                       <span className="text-sm font-body truncate">{p.nome}</span>
                     </div>
                     <div className="text-right shrink-0">
-                      <p className="text-sm font-display font-semibold">{formatBRL(Number(p.receita))}</p>
+                      <p className="text-sm font-semibold tabular-nums">{formatBRL(Number(p.receita))}</p>
                       <p className="text-[10px] text-muted-foreground">{p.total_atendimentos} atend.</p>
                     </div>
                   </li>

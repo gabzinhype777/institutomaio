@@ -144,7 +144,7 @@ export function AdminDescontos() {
     }
   };
 
-  const labelClass = "text-[10px] uppercase tracking-widest font-body font-semibold text-muted-foreground";
+  const labelClass = "text-sm font-medium text-foreground";
 
   const renderDescontoRow = (d: any) => {
     const profile = d.profiles;
@@ -186,7 +186,7 @@ export function AdminDescontos() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-display font-bold text-foreground tracking-wide">
+        <h2 className="text-[30px] leading-tight font-display text-foreground">
           Descontos
         </h2>
         <Button variant="gold" size="sm" className="gap-1.5" onClick={() => setShowNew(true)}>
@@ -249,7 +249,6 @@ export function AdminDescontos() {
                       setCpfInput(formatCpfInput(e.target.value));
                       setPatientNotFound(false);
                     }}
-                    className="bg-accent/30 border-border/50"
                     maxLength={14}
                   />
                   <Button
@@ -296,7 +295,7 @@ export function AdminDescontos() {
                   <div>
                     <Label className={labelClass}>Tipo</Label>
                     <Select value={tipo} onValueChange={setTipo}>
-                      <SelectTrigger className="mt-1.5 bg-accent/30 border-border/50">
+                      <SelectTrigger className="mt-1.5">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -311,7 +310,7 @@ export function AdminDescontos() {
                       value={valor}
                       onChange={(e) => setValor(e.target.value)}
                       placeholder={tipo === "percentual" ? "Ex: 10" : "Ex: 50,00"}
-                      className="mt-1.5 bg-accent/30 border-border/50"
+                      className="mt-1.5"
                     />
                   </div>
                 </div>
@@ -321,7 +320,7 @@ export function AdminDescontos() {
                     value={motivo}
                     onChange={(e) => setMotivo(e.target.value)}
                     placeholder="Ex: Cliente recorrente, Indicação..."
-                    className="mt-1.5 bg-accent/30 border-border/50"
+                    className="mt-1.5"
                     maxLength={200}
                   />
                 </div>
@@ -331,7 +330,7 @@ export function AdminDescontos() {
                     type="date"
                     value={validade}
                     onChange={(e) => setValidade(e.target.value)}
-                    className="mt-1.5 bg-accent/30 border-border/50"
+                    className="mt-1.5"
                   />
                   <p className="text-[10px] text-muted-foreground mt-1">Deixe em branco para desconto sem expiração.</p>
                 </div>

@@ -151,7 +151,7 @@ export function AdminListaEspera() {
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h2 className="text-2xl font-display font-semibold">Lista de Espera</h2>
+          <h2 className="text-[30px] leading-tight font-display">Lista de Espera</h2>
           <p className="text-sm text-muted-foreground">Clientes esperando por uma vaga. Quando uma abrir, notifique direto pelo WhatsApp.</p>
         </div>
         <div className="flex gap-2">

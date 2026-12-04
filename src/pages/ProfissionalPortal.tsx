@@ -130,7 +130,7 @@ export default function ProfissionalPortal() {
       <header className="sticky top-0 z-40 bg-card/90 backdrop-blur-xl border-b">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
           <div>
-            <div className="text-xs uppercase tracking-widest text-muted-foreground">Portal do Profissional</div>
+            <div className="text-sm text-muted-foreground">Portal do Profissional</div>
             <div className="font-display font-semibold text-lg">
               {fichas.find(f => f.id === profSel)?.nome ?? "—"}
               <span className="text-sm font-normal text-muted-foreground ml-2">
@@ -182,7 +182,7 @@ export default function ProfissionalPortal() {
                   const hoje = isSameDay(dia, new Date());
                   return (
                     <Card key={dia.toISOString()} className={`p-3 min-h-[180px] ${hoje ? "ring-2 ring-primary" : ""}`}>
-                      <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">
+                      <div className="text-xs font-medium text-muted-foreground mb-2">
                         {format(dia, "EEE d", { locale: ptBR })}
                       </div>
                       {items.length === 0 ? (
@@ -236,16 +236,16 @@ export default function ProfissionalPortal() {
             {comissao && (
               <div className="grid sm:grid-cols-3 gap-3">
                 <Card className="p-4">
-                  <div className="text-xs text-muted-foreground uppercase">Atendimentos</div>
-                  <div className="text-3xl font-display font-bold">{comissao.total_atendimentos}</div>
+                  <div className="text-xs text-muted-foreground">Atendimentos</div>
+                  <div className="text-3xl font-body font-semibold tracking-tight tabular-nums">{comissao.total_atendimentos}</div>
                 </Card>
                 <Card className="p-4">
-                  <div className="text-xs text-muted-foreground uppercase">Faturamento gerado</div>
-                  <div className="text-3xl font-display font-bold">R$ {comissao.faturamento.toFixed(2)}</div>
+                  <div className="text-xs text-muted-foreground">Faturamento gerado</div>
+                  <div className="text-3xl font-body font-semibold tracking-tight tabular-nums">R$ {comissao.faturamento.toFixed(2)}</div>
                 </Card>
                 <Card className="p-4 bg-primary/5 border-primary/30">
-                  <div className="text-xs text-muted-foreground uppercase">Sua comissão</div>
-                  <div className="text-3xl font-display font-bold text-primary">R$ {comissao.comissao_total.toFixed(2)}</div>
+                  <div className="text-xs text-muted-foreground">Sua comissão</div>
+                  <div className="text-3xl font-body font-semibold tracking-tight tabular-nums text-primary">R$ {comissao.comissao_total.toFixed(2)}</div>
                 </Card>
               </div>
             )}

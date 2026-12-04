@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Drawer, DrawerContent, DrawerOverlay, DrawerPortal } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Search, Star, Clock, ArrowRight, ArrowLeft, ClipboardList, DollarSign, UserCheck, CalendarCheck, X, Heart, HelpCircle } from "lucide-react";
+import { Search, Star, Clock, ArrowRight, ArrowLeft, ClipboardList, DollarSign, UserCheck, CalendarCheck, CalendarClock, X, HelpCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
@@ -46,21 +46,23 @@ const slides = [
     title: "Seu sorriso, seu tempo",
     subtitle: "Instituto Maio",
     content: (
-      <div className="flex flex-col items-center text-center gap-5">
+      <div className="flex flex-col items-center gap-6 text-center">
         <motion.div
-          className="w-20 h-20 rounded-3xl gradient-gold flex items-center justify-center shadow-gold"
-          initial={{ scale: 0.5, rotate: -10 }}
-          animate={{ scale: 1, rotate: 0 }}
-          transition={{ type: "spring", damping: 15, stiffness: 200 }}
+          className="relative flex h-24 w-24 items-center justify-center"
+          initial={{ scale: 0.85, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ type: "spring", damping: 18, stiffness: 220 }}
         >
-          <Sparkles className="w-9 h-9 text-primary-foreground" />
+          <span aria-hidden="true" className="absolute inset-0 rounded-full bg-blush" />
+          <span aria-hidden="true" className="absolute -inset-3 rounded-full border border-blush-foreground/15" />
+          <CalendarClock className="relative h-10 w-10 text-primary" strokeWidth={1.5} />
         </motion.div>
-        <div className="space-y-2.5">
-          <p className="text-sm text-foreground font-body leading-relaxed max-w-[280px] font-medium">
+        <div className="space-y-2">
+          <p className="mx-auto max-w-[300px] text-base font-medium leading-relaxed text-foreground">
             Agende consultas 24h por dia, sem espera no WhatsApp.
           </p>
-          <p className="text-xs text-muted-foreground font-body leading-relaxed max-w-[280px]">
-            Explore procedimentos, compare preços e escolha o melhor horário — tudo na palma da sua mão.
+          <p className="mx-auto max-w-[300px] text-sm leading-relaxed text-muted-foreground">
+            Explore procedimentos, compare preços e escolha o melhor horário, tudo pelo celular.
           </p>
         </div>
       </div>
@@ -75,21 +77,18 @@ const slides = [
         {[
           {
             icon: Search,
-            label: "Explorar Procedimentos",
-            desc: "Descubra tratamentos, preços e detalhes antes de decidir.",
-            color: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
+            label: "Explorar procedimentos",
+            desc: "Veja tratamentos, preços e detalhes antes de decidir.",
           },
           {
             icon: Star,
-            label: "Primeira Avaliação",
-            desc: "Novo por aqui? Agende sua avaliação gratuita em segundos.",
-            color: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+            label: "Primeira avaliação",
+            desc: "É a primeira vez? Agende sua avaliação gratuita em segundos.",
           },
           {
             icon: Clock,
-            label: "Retorno Rápido",
-            desc: "Botox, limpeza, depilação… escolha o serviço e pronto.",
-            color: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+            label: "Retorno rápido",
+            desc: "Botox, limpeza, manutenção do aparelho: escolha o serviço e pronto.",
           },
         ].map((item, i) => (
           <motion.div
@@ -98,14 +97,14 @@ const slides = [
             variants={staggerItem}
             initial="hidden"
             animate="visible"
-            className="flex gap-3.5 items-start p-3 rounded-xl bg-muted/40 border border-border/50"
+            className="flex items-start gap-3.5 rounded-2xl border border-border bg-background p-3.5"
           >
-            <div className={`w-10 h-10 rounded-xl ${item.color} flex items-center justify-center shrink-0`}>
-              <item.icon className="w-5 h-5" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <item.icon className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-semibold font-body text-foreground">{item.label}</p>
-              <p className="text-xs text-muted-foreground font-body leading-relaxed mt-0.5">{item.desc}</p>
+              <p className="text-sm font-semibold text-foreground">{item.label}</p>
+              <p className="mt-0.5 text-[13px] leading-relaxed text-muted-foreground">{item.desc}</p>
             </div>
           </motion.div>
         ))}
@@ -130,27 +129,17 @@ const slides = [
             variants={staggerItem}
             initial="hidden"
             animate="visible"
-            className="flex gap-3 items-center p-2.5 rounded-xl hover:bg-muted/30 transition-colors"
+            className="flex items-center gap-3.5 rounded-2xl p-2.5"
           >
-            <div className="w-9 h-9 rounded-full gradient-gold flex items-center justify-center shrink-0 shadow-sm">
-              <span className="text-primary-foreground font-display text-xs font-bold">{i + 1}</span>
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary/25 bg-primary/5">
+              <span className="font-display text-sm leading-none text-primary">{i + 1}</span>
             </div>
-            <div className="flex-1 flex items-center gap-2.5">
-              <step.icon className="w-4 h-4 text-primary shrink-0" />
-              <p className="text-sm text-foreground font-body leading-snug">{step.text}</p>
+            <div className="flex flex-1 items-center gap-2.5">
+              <step.icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <p className="text-sm leading-snug text-foreground">{step.text}</p>
             </div>
           </motion.div>
         ))}
-        <motion.div
-          custom={4}
-          variants={staggerItem}
-          initial="hidden"
-          animate="visible"
-          className="flex items-center justify-center gap-1.5 pt-3 text-xs text-muted-foreground font-body"
-        >
-          <Heart className="w-3.5 h-3.5 text-primary" />
-          <span>Simples assim!</span>
-        </motion.div>
       </div>
     ),
   },
@@ -169,9 +158,9 @@ function FAQSlide() {
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.3 }}
-        className="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center mx-auto mb-3"
+        className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10"
       >
-        <HelpCircle className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+        <HelpCircle className="h-6 w-6 text-primary" aria-hidden="true" />
       </motion.div>
       <Accordion type="single" collapsible className="space-y-1.5">
         {faqItems.map((item, i) => (
@@ -182,11 +171,11 @@ function FAQSlide() {
             initial="hidden"
             animate="visible"
           >
-            <AccordionItem value={`faq-${i}`} className="border rounded-xl border-border/50 px-3 overflow-hidden">
-              <AccordionTrigger className="text-sm font-body font-medium text-foreground py-3 hover:no-underline">
+            <AccordionItem value={`faq-${i}`} className="overflow-hidden rounded-2xl border border-border bg-background px-3.5">
+              <AccordionTrigger className="py-3 text-left text-sm font-medium text-foreground hover:no-underline">
                 {item.question}
               </AccordionTrigger>
-              <AccordionContent className="text-xs text-muted-foreground font-body leading-relaxed pb-3">
+              <AccordionContent className="pb-3 text-[13px] leading-relaxed text-muted-foreground">
                 {item.answer}
               </AccordionContent>
             </AccordionItem>
@@ -218,41 +207,43 @@ export function TutorialModal({ open, onOpenChange }: TutorialModalProps) {
     if (step > 0) setStep(step - 1);
   };
 
-  const progress = ((step + 1) / slides.length) * 100;
-
   return (
     <Drawer open={open} onOpenChange={(val) => { if (!val) handleClose(); else onOpenChange(val); }}>
       <DrawerPortal>
-        <DrawerOverlay className="bg-black/60 backdrop-blur-sm" />
+        <DrawerOverlay />
         <motion.div
-          className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-[420px] rounded-t-3xl bg-card border border-border shadow-elevated flex flex-col overflow-hidden"
+          className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-w-[440px] flex-col overflow-hidden rounded-t-[28px] border border-b-0 border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-elevated"
           initial={{ y: "100%" }}
           animate={{ y: 0 }}
           exit={{ y: "100%" }}
           transition={{ type: "spring", damping: 28, stiffness: 300 }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Como usar o app"
         >
-          {/* Progress bar */}
-          <div className="h-1 bg-muted">
-            <motion.div
-              className="h-full bg-primary rounded-r-full"
-              initial={{ width: 0 }}
-              animate={{ width: `${progress}%` }}
-              transition={{ duration: 0.4, ease: "easeOut" }}
-            />
+          {/* Progresso em etapas */}
+          <div className="flex gap-1.5 px-6 pt-5" aria-hidden="true">
+            {slides.map((s, i) => (
+              <span
+                key={s.id}
+                className={`h-1 flex-1 rounded-full transition-colors duration-300 ${i <= step ? "bg-primary" : "bg-muted"}`}
+              />
+            ))}
           </div>
 
-          {/* Skip button */}
-          <div className="flex justify-between items-center px-5 pt-3">
-            <span className="text-[10px] font-body text-muted-foreground uppercase tracking-widest">
+          {/* Etapa atual e pular */}
+          <div className="flex items-center justify-between px-6 pt-3">
+            <span className="text-xs text-muted-foreground tabular-nums">
               {step + 1} de {slides.length}
             </span>
             {step < slides.length - 1 && (
               <button
+                type="button"
                 onClick={handleClose}
-                className="text-xs text-muted-foreground hover:text-foreground font-body transition-colors flex items-center gap-1"
+                className="-mr-2 flex items-center gap-1 rounded-lg px-2 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Pular
-                <X className="w-3 h-3" />
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -269,12 +260,12 @@ export function TutorialModal({ open, onOpenChange }: TutorialModalProps) {
                 className="flex-1 flex flex-col"
               >
                 {/* Title */}
-                <div className="text-center mb-5">
-                  <h2 className="text-xl font-display font-bold text-foreground tracking-wide leading-snug">
+                <div className="mb-6 text-center">
+                  <h2 className="font-display text-[28px] leading-tight text-foreground">
                     {slides[step].title}
                   </h2>
                   {slides[step].subtitle && (
-                    <p className="text-sm font-display text-gradient-gold font-semibold mt-1">
+                    <p className="mt-1 text-sm text-muted-foreground">
                       {slides[step].subtitle}
                     </p>
                   )}
@@ -288,28 +279,28 @@ export function TutorialModal({ open, onOpenChange }: TutorialModalProps) {
             </AnimatePresence>
 
             {/* Navigation buttons */}
-            <div className="flex gap-2.5 mt-5">
+            <div className="mt-6 flex gap-2.5">
               {step > 0 && (
                 <Button
                   onClick={handleBack}
                   variant="outline"
-                  className="h-12 rounded-xl px-4 font-body"
+                  aria-label="Voltar"
+                  className="h-12 rounded-xl px-4"
                 >
-                  <ArrowLeft className="w-4 h-4" />
+                  <ArrowLeft className="h-4 w-4" />
                 </Button>
               )}
               <Button
                 onClick={handleNext}
-                variant="gold"
-                className="flex-1 h-12 rounded-xl text-sm font-semibold font-body gap-2"
+                className="h-12 flex-1 gap-2 rounded-xl text-[15px]"
               >
                 {step < slides.length - 1 ? (
                   <>
                     Próximo
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </>
                 ) : (
-                  "Começar a usar ✨"
+                  "Começar"
                 )}
               </Button>
             </div>

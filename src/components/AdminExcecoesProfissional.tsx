@@ -155,7 +155,7 @@ export function AdminExcecoesProfissional({ profissionalId, profissionalNome, op
           {/* List */}
           {excecoes.length > 0 && (
             <div className="space-y-2">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Exceções cadastradas</h4>
+              <h4 className="font-body text-sm font-semibold text-foreground">Exceções cadastradas</h4>
               {excecoes.map(e => {
                 const t = tipoLabels[e.tipo] || tipoLabels.folga;
                 return (

@@ -432,78 +432,79 @@ export function AdminCalendario() {
   return (
     <div className="space-y-4">
       {/* Controls */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <h2 className="text-2xl font-display font-bold text-foreground tracking-wide">
-          Agenda
-        </h2>
-        <div className="flex items-center gap-2 flex-wrap">
-          <Button variant="gold" size="sm" className="gap-1.5" onClick={() => setShowNovoAgendamento(true)}>
-            <Plus className="w-3.5 h-3.5" /> Novo Agendamento
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-[32px] leading-tight text-foreground">
+            Agenda
+          </h2>
+          <Button className="h-10 gap-1.5 rounded-xl" onClick={() => setShowNovoAgendamento(true)}>
+            <Plus className="h-4 w-4" aria-hidden="true" /> Novo agendamento
           </Button>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <Input
-              placeholder="Buscar paciente..."
+              placeholder="Buscar paciente"
+              aria-label="Buscar paciente"
               value={searchPatient}
               onChange={e => setSearchPatient(e.target.value)}
-              className="w-40 h-9 text-xs pl-8"
+              className="h-9 w-48 rounded-lg pl-8 text-sm"
             />
           </div>
           <Select value={filterStatus} onValueChange={setFilterStatus}>
-            <SelectTrigger className="w-32 h-9 text-xs">
+            <SelectTrigger className="h-9 w-36 rounded-lg text-sm" aria-label="Filtrar por status">
               <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Todos</SelectItem>
+              <SelectItem value="all">Todos os status</SelectItem>
               <SelectItem value="pendente">Pendente</SelectItem>
               <SelectItem value="confirmado">Confirmado</SelectItem>
             </SelectContent>
           </Select>
-          <div className="flex items-center gap-2">
-          </div>
           <Select value={filterProfId} onValueChange={setFilterProfId}>
-            <SelectTrigger className="w-40 h-9 text-xs">
+            <SelectTrigger className="h-9 w-48 rounded-lg text-sm" aria-label="Filtrar por profissional">
               <SelectValue placeholder="Profissional" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Todos</SelectItem>
+              <SelectItem value="all">Todos os profissionais</SelectItem>
               {profissionais.map(p => (
                 <SelectItem key={p.id} value={p.id}>{p.nome}</SelectItem>
               ))}
             </SelectContent>
           </Select>
-          <div className="flex border rounded-lg overflow-hidden">
-            <Button
-              variant={viewMode === "day" ? "default" : "ghost"}
-              size="sm"
-              className="rounded-none h-9 gap-1"
+          <div className="ml-auto inline-flex items-center gap-0.5 rounded-xl bg-muted p-1" role="group" aria-label="Visualização">
+            <button
+              type="button"
+              aria-pressed={viewMode === "day"}
               onClick={() => setViewMode("day")}
+              className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${viewMode === "day" ? "bg-card text-foreground shadow-[0_1px_2px_hsl(var(--shadow-color)/0.10)]" : "text-muted-foreground hover:text-foreground"}`}
             >
-              <CalendarDays className="w-3.5 h-3.5" /> Dia
-            </Button>
-            <Button
-              variant={viewMode === "week" ? "default" : "ghost"}
-              size="sm"
-              className="rounded-none h-9 gap-1"
+              <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" /> Dia
+            </button>
+            <button
+              type="button"
+              aria-pressed={viewMode === "week"}
               onClick={() => setViewMode("week")}
+              className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${viewMode === "week" ? "bg-card text-foreground shadow-[0_1px_2px_hsl(var(--shadow-color)/0.10)]" : "text-muted-foreground hover:text-foreground"}`}
             >
-              <LayoutGrid className="w-3.5 h-3.5" /> Semana
-            </Button>
+              <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" /> Semana
+            </button>
           </div>
         </div>
       </div>
 
       {/* Navigation */}
-      <div className="flex items-center justify-between">
-        <Button variant="ghost" size="icon" onClick={() => navigate(-1)} className="h-8 w-8">
+      <div className="flex items-center justify-between rounded-2xl border border-border bg-card px-2 py-1.5">
+        <Button variant="ghost" size="icon" onClick={() => navigate(-1)} className="h-9 w-9 rounded-lg" aria-label={viewMode === "day" ? "Dia anterior" : "Semana anterior"}>
           <ChevronLeft className="w-4 h-4" />
         </Button>
-        <button onClick={() => setCurrentDate(new Date())} className="font-display font-semibold text-foreground tracking-wide text-sm hover:text-primary transition-colors">
+        <button onClick={() => setCurrentDate(new Date())} title="Voltar para hoje" className="rounded-lg px-3 py-1 text-[15px] font-semibold text-foreground tabular-nums transition-colors first-letter:uppercase hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           {viewMode === "day"
             ? format(currentDate, "EEEE, d 'de' MMMM", { locale: ptBR })
             : `${format(weekStart, "d MMM", { locale: ptBR })} — ${format(addDays(weekStart, 6), "d MMM", { locale: ptBR })}`}
         </button>
-        <Button variant="ghost" size="icon" onClick={() => navigate(1)} className="h-8 w-8">
+        <Button variant="ghost" size="icon" onClick={() => navigate(1)} className="h-9 w-9 rounded-lg" aria-label={viewMode === "day" ? "Próximo dia" : "Próxima semana"}>
           <ChevronRight className="w-4 h-4" />
         </Button>
       </div>

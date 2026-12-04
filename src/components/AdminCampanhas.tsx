@@ -78,7 +78,7 @@ export function AdminCampanhas() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-display">Campanhas Automáticas</h2>
+          <h2 className="text-[30px] leading-tight font-display">Campanhas Automáticas</h2>
           <p className="text-sm text-muted-foreground">Retenção e reativação no piloto automático</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>

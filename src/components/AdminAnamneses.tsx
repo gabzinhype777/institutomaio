@@ -108,7 +108,7 @@ export function AdminAnamneses() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-display font-bold">Anamneses</h2>
+        <h2 className="text-[30px] leading-tight font-display">Anamneses</h2>
         <p className="text-sm text-muted-foreground font-body">
           Modelos por especialidade — preencha e consulte o histórico do cliente.
         </p>

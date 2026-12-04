@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { CalendarIcon, Clock, Send, User, MessageCircle, Star, Tag } from "lucide-react";
+import { CalendarIcon, Send, User, MessageCircle, Star, Tag } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
@@ -308,29 +308,25 @@ export function AgendamentoForm({ preSelectedProcedimento }: AgendamentoFormProp
     setDate(undefined);
   };
 
-  const selectTriggerClass = "mt-1.5 bg-accent/30 border-border/50 focus:ring-primary/30 focus:border-primary/50 transition-all duration-300";
-  const labelClass = "text-[10px] uppercase tracking-widest font-body font-semibold text-muted-foreground";
+  const selectTriggerClass = "mt-1.5 h-12 rounded-xl text-[15px]";
+  const labelClass = "text-sm font-medium text-foreground";
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-card rounded-2xl border border-border/60 p-8 shadow-card max-w-lg mx-auto"
+      transition={{ duration: 0.25, ease: "easeOut" }}
+      className="mx-auto max-w-lg rounded-[28px] border border-border bg-card p-6 shadow-card sm:p-8"
     >
       {/* Header */}
-      <div className="text-center mb-8">
-        <motion.div
-          animate={{ scale: [1, 1.05, 1] }}
-          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-          className="inline-flex items-center justify-center w-14 h-14 rounded-full gradient-gold mb-4 shadow-gold"
-        >
-          <CalendarIcon className="w-7 h-7 text-primary-foreground" />
-        </motion.div>
-        <h3 className="text-2xl font-display font-semibold text-foreground tracking-wide">
-          {modoSolicitacao ? "Solicitação de Consulta" : "Agendar Consulta"}
+      <div className="mb-7 text-center">
+        <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+          <CalendarIcon className="h-6 w-6 text-primary" aria-hidden="true" />
+        </div>
+        <h3 className="font-display text-[30px] leading-tight text-foreground">
+          {modoSolicitacao ? "Solicitação de consulta" : "Agendar consulta"}
         </h3>
-        <div className="gold-line mx-auto mt-3 max-w-[60px]" />
-        <p className="text-muted-foreground mt-3 font-body text-sm">
+        <p className="mt-2 text-sm text-muted-foreground">
           {modoSolicitacao
             ? "Sua solicitação será analisada pela equipe."
             : "Escolha o procedimento, profissional e horário ideal"}
@@ -353,9 +349,9 @@ export function AgendamentoForm({ preSelectedProcedimento }: AgendamentoFormProp
             {steps.map((step, i) => (
               <div key={step} className="flex items-center gap-1.5">
                 <div className={cn(
-                  "w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-body font-semibold transition-all duration-300",
+                  "w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-semibold tabular-nums transition-colors duration-300",
                   i < currentStep
-                    ? "gradient-gold text-primary-foreground shadow-gold"
+                    ? "bg-primary text-primary-foreground"
                     : i === currentStep
                     ? "border-2 border-primary text-primary"
                     : "border border-border text-muted-foreground"
@@ -363,7 +359,7 @@ export function AgendamentoForm({ preSelectedProcedimento }: AgendamentoFormProp
                   {i + 1}
                 </div>
                 <span className={cn(
-                  "text-[9px] font-body uppercase tracking-wider hidden sm:inline",
+                  "text-[11px] font-medium hidden sm:inline",
                   i < currentStep ? "text-primary font-semibold" : "text-muted-foreground"
                 )}>
                   {step}
@@ -412,7 +408,7 @@ export function AgendamentoForm({ preSelectedProcedimento }: AgendamentoFormProp
                   <>
                     {avaliacaoProcs.length > 0 && (
                       <SelectGroup>
-                        <SelectLabel className="text-xs uppercase tracking-wider text-primary font-bold flex items-center gap-1.5">
+                        <SelectLabel className="text-xs font-semibold text-primary flex items-center gap-1.5">
                           ⭐ Comece por aqui
                         </SelectLabel>
                         {avaliacaoProcs.map((p) => (
@@ -433,7 +429,7 @@ export function AgendamentoForm({ preSelectedProcedimento }: AgendamentoFormProp
                       return (iA === -1 ? 99 : iA) - (iB === -1 ? 99 : iB);
                     }).map(([esp, procs]) => (
                       <SelectGroup key={esp}>
-                        <SelectLabel className="text-xs uppercase tracking-wider text-muted-foreground/70 font-semibold">
+                        <SelectLabel className="text-xs font-semibold text-muted-foreground">
                           {esp}
                         </SelectLabel>
                         {procs!.map((p) => (
@@ -496,7 +492,7 @@ export function AgendamentoForm({ preSelectedProcedimento }: AgendamentoFormProp
                 </SelectContent>
               </Select>
               {preferidoData?.profissional_id === profissionalId && profissionalId && (
-                <p className="text-[10px] text-primary mt-1 flex items-center gap-1">
+                <p className="mt-1.5 flex items-center gap-1 text-xs text-primary">
                   <Star className="w-3 h-3" /> Profissional do seu último atendimento ({preferidoData.total_atendimentos}x)
                 </p>
               )}
@@ -513,7 +509,7 @@ export function AgendamentoForm({ preSelectedProcedimento }: AgendamentoFormProp
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
-                    className={cn("w-full justify-start text-left mt-1.5 bg-accent/30 border-border/50 hover:bg-accent/50 transition-all duration-300", !date && "text-muted-foreground")}
+                    className={cn("mt-1.5 h-12 w-full justify-start rounded-xl text-left text-[15px] font-normal", !date && "text-muted-foreground")}
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
                     {date ? format(date, "PPP", { locale: ptBR }) : "Selecione uma data"}
@@ -545,36 +541,54 @@ export function AgendamentoForm({ preSelectedProcedimento }: AgendamentoFormProp
         <AnimatePresence mode="wait">
           {date && (profissionalId || isAvaliacao) && (
             <motion.div key="horario" {...fieldAnimation}>
-              <Label className={labelClass}>
-                Horário
+              <div className="flex items-baseline justify-between gap-3">
+                <Label id="horario-label" className={labelClass}>Horário</Label>
                 {selectedProcedimento && (
-                  <span className="text-muted-foreground/70 ml-1 normal-case tracking-normal text-[10px]">
-                    (duração: {(selectedProcedimento as any).duracao_minutos ?? 30}min)
+                  <span className="text-xs text-muted-foreground">
+                    Duração: {(selectedProcedimento as any).duracao_minutos ?? 30} min
                   </span>
                 )}
-              </Label>
-              <Select value={horario} onValueChange={setHorario}>
-                <SelectTrigger className={selectTriggerClass}>
-                  <SelectValue placeholder="Selecione um horário" />
-                </SelectTrigger>
-                <SelectContent>
-                  {loadingSlots ? (
-                    <div className="px-3 py-2 text-sm text-muted-foreground">Carregando horários...</div>
-                  ) : availableSlots.length === 0 ? (
-                    <div className="px-3 py-2 text-sm text-muted-foreground">Nenhum horário disponível nesta data</div>
-                  ) : (
-                    slotList.map(({ h, ocupado }) => (
-                      <SelectItem key={h} value={h} disabled={ocupado} className={ocupado ? "opacity-60" : undefined}>
-                        <span className="flex items-center gap-2">
-                          <Clock className="w-3 h-3" />
-                          <span className={ocupado ? "line-through decoration-destructive decoration-2" : undefined}>{h}</span>
-                          {ocupado && <span className="text-[10px] uppercase tracking-wider text-destructive">Ocupado</span>}
-                        </span>
-                      </SelectItem>
-                    ))
-                  )}
-                </SelectContent>
-              </Select>
+              </div>
+              {loadingSlots ? (
+                <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4" aria-busy="true">
+                  <span className="sr-only" role="status">Carregando horários…</span>
+                  {Array.from({ length: 8 }).map((_, i) => (
+                    <div key={i} className="h-11 animate-pulse rounded-xl bg-muted" aria-hidden="true" />
+                  ))}
+                </div>
+              ) : availableSlots.length === 0 ? (
+                <p className="mt-2 rounded-xl border border-dashed border-border px-4 py-5 text-center text-sm text-muted-foreground">
+                  Nenhum horário disponível nesta data. Escolha outro dia.
+                </p>
+              ) : (
+                <div role="radiogroup" aria-labelledby="horario-label" className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
+                  {slotList.map(({ h, ocupado }) => {
+                    const selecionado = horario === h;
+                    return (
+                      <button
+                        key={h}
+                        type="button"
+                        role="radio"
+                        aria-checked={selecionado}
+                        aria-label={ocupado ? `${h}, ocupado` : h}
+                        disabled={ocupado}
+                        onClick={() => setHorario(h)}
+                        className={cn(
+                          "relative flex h-11 flex-col items-center justify-center rounded-xl border text-[15px] font-semibold tabular-nums transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                          selecionado
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : ocupado
+                            ? "cursor-not-allowed border-dashed border-border bg-muted/50 text-muted-foreground"
+                            : "border-border bg-card text-foreground hover:border-primary/50",
+                        )}
+                      >
+                        <span className={ocupado ? "line-through decoration-destructive/70 decoration-2" : undefined}>{h}</span>
+                        {ocupado && <span className="text-[10px] font-medium leading-none text-destructive">Ocupado</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
@@ -586,17 +600,16 @@ export function AgendamentoForm({ preSelectedProcedimento }: AgendamentoFormProp
             value={observacoes}
             onChange={(e) => setObservacoes(e.target.value)}
             placeholder="Alguma informação adicional..."
-            className="mt-1.5 resize-none bg-accent/30 border-border/50 focus:ring-primary/30 focus:border-primary/50 transition-all duration-300"
+            className="mt-1.5 resize-none rounded-xl text-[15px]"
             rows={3}
           />
         </div>
 
-        {/* Separator + Submit */}
-        <div className="pt-2">
-          <div className="gold-line mx-auto mb-6 max-w-[120px]" />
-          <Button type="submit" variant="gold" size="lg" className="w-full" disabled={loading || !horario}>
-            <Send className="w-4 h-4 mr-2" />
-            {loading ? "Agendando..." : modoSolicitacao ? "Enviar Solicitação" : "Confirmar Agendamento"}
+        {/* Submit */}
+        <div className="border-t border-border pt-5">
+          <Button type="submit" size="lg" className="w-full rounded-xl" disabled={loading || !horario}>
+            <Send className="h-4 w-4" aria-hidden="true" />
+            {loading ? "Agendando…" : modoSolicitacao ? "Enviar solicitação" : "Confirmar agendamento"}
           </Button>
         </div>
       </form>

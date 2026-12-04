@@ -199,7 +199,7 @@ export function AdminProfissionais() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-display font-bold text-foreground tracking-wide">
+        <h2 className="text-[30px] leading-tight font-display text-foreground">
           Gerenciar Profissionais
         </h2>
         {!showForm && (

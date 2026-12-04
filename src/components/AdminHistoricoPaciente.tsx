@@ -61,14 +61,14 @@ export function AdminHistoricoPaciente({ open, onOpenChange, userId, fullName }:
           {/* Summary */}
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-xl border border-border/50 bg-muted/30 p-3 text-center">
-              <p className="text-2xl font-display font-bold text-foreground">{realizados.length}</p>
-              <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-body mt-1">Consultas realizadas</p>
+              <p className="text-2xl font-body font-semibold tabular-nums text-foreground">{realizados.length}</p>
+              <p className="text-xs text-muted-foreground mt-1">Consultas realizadas</p>
             </div>
             <div className="rounded-xl border border-border/50 bg-muted/30 p-3 text-center">
-              <p className="text-sm font-display font-bold text-foreground">
+              <p className="text-sm font-semibold tabular-nums text-foreground">
                 {ultimaVisita ? format(new Date(ultimaVisita), "dd/MM/yyyy") : "—"}
               </p>
-              <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-body mt-1">Última visita</p>
+              <p className="text-xs text-muted-foreground mt-1">Última visita</p>
             </div>
           </div>
 

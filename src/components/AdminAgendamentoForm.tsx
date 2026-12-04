@@ -416,8 +416,8 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
     setPacoteClienteId("");
   };
 
-  const labelClass = "text-[10px] uppercase tracking-widest font-body font-semibold text-muted-foreground";
-  const selectClass = "mt-1.5 bg-accent/30 border-border/50";
+  const labelClass = "text-sm font-medium text-foreground";
+  const selectClass = "mt-1.5";
 
   const grouped = useMemo(() => {
     if (!procedimentos) return {};
@@ -446,7 +446,6 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
                 setPatient(null);
                 setPatientNotFound(false);
               }}
-              className="bg-accent/30 border-border/50"
               maxLength={14}
             />
             <Button
@@ -498,7 +497,7 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="Nome do paciente"
-                  className="mt-1 bg-accent/30 border-border/50"
+                  className="mt-1"
                   maxLength={100}
                 />
               </div>
@@ -514,14 +513,14 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
                     setNewPhone(formatted);
                   }}
                   placeholder="(00) 00000-0000"
-                  className="mt-1 bg-accent/30 border-border/50"
+                  className="mt-1"
                   maxLength={15}
                 />
               </div>
               <div>
                 <Label className={labelClass}>Gênero</Label>
                 <Select value={newGender} onValueChange={setNewGender}>
-                  <SelectTrigger className="mt-1 bg-accent/30 border-border/50">
+                  <SelectTrigger className="mt-1">
                     <SelectValue placeholder="Selecione" />
                   </SelectTrigger>
                   <SelectContent>
@@ -537,7 +536,7 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
                   type="date"
                   value={newBirthDate}
                   onChange={(e) => setNewBirthDate(e.target.value)}
-                  className="mt-1 bg-accent/30 border-border/50"
+                  className="mt-1"
                 />
               </div>
             </div>
@@ -577,7 +576,7 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
             <SelectContent className="max-h-72">
               {Object.entries(grouped).map(([esp, procs]) => (
                 <SelectGroup key={esp}>
-                  <SelectLabel className="text-xs uppercase tracking-wider text-muted-foreground/70 font-semibold">
+                  <SelectLabel className="text-xs font-semibold text-muted-foreground">
                     {esp}
                   </SelectLabel>
                   {procs!.map((p) => (
@@ -641,7 +640,7 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
               <Button
                 type="button"
                 variant="outline"
-                className={cn("w-full justify-start text-left mt-1.5 bg-accent/30 border-border/50", !date && "text-muted-foreground")}
+                className={cn("w-full justify-start text-left mt-1.5", !date && "text-muted-foreground")}
               >
                 <CalendarIcon className="mr-2 h-4 w-4" />
                 {date ? format(date, "PPP", { locale: ptBR }) : "Selecione uma data"}
@@ -693,7 +692,7 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
                     <span className="flex items-center gap-2">
                       <Clock className="w-3 h-3" />
                       <span className={ocupado ? "line-through decoration-destructive decoration-2" : undefined}>{h}</span>
-                      {ocupado && <span className="text-[10px] uppercase tracking-wider text-destructive">Ocupado</span>}
+                      {ocupado && <span className="text-[11px] font-medium text-destructive">Ocupado</span>}
                     </span>
                   </SelectItem>
                 ))
@@ -782,7 +781,7 @@ export function AdminAgendamentoForm({ onSuccess, prefilledPatient, prefilledPro
             value={observacoes}
             onChange={(e) => setObservacoes(e.target.value)}
             placeholder="Informações adicionais..."
-            className="mt-1.5 resize-none bg-accent/30 border-border/50"
+            className="mt-1.5 resize-none"
             rows={3}
             maxLength={500}
           />

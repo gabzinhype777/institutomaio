@@ -103,7 +103,7 @@ export function AdminClientes() {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-display">{termoCliente}s</h2>
+          <h2 className="text-[30px] leading-tight font-display">{termoCliente}s</h2>
           <p className="text-sm text-muted-foreground">Gestão de relacionamento e ficha 360°</p>
         </div>
         <Dialog open={openNovo} onOpenChange={setOpenNovo}>

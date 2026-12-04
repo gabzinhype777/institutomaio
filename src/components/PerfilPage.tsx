@@ -186,7 +186,7 @@ export function PerfilPage() {
             </div>
           </div>
           <div>
-            <h2 className="text-xl font-display font-bold text-foreground tracking-wide">
+            <h2 className="text-xl font-display text-foreground">
               {profile?.full_name || "Meu Perfil"}
             </h2>
             <p className="text-xs text-muted-foreground font-body">{profile?.email}</p>
@@ -203,13 +203,13 @@ export function PerfilPage() {
       <div className="bg-card rounded-2xl border border-border/60 p-5 shadow-card space-y-5">
         {/* CPF */}
         <motion.div variants={staggerItem} className="group">
-          <Label className="text-[10px] uppercase tracking-widest font-body font-semibold text-muted-foreground">CPF</Label>
+          <Label className="text-sm font-medium text-foreground">CPF</Label>
           {editing ? (
             <Input
               value={maskCPFInput(cpf)}
               onChange={(e) => setCpf(e.target.value)}
               placeholder="000.000.000-00"
-              className="mt-1.5 bg-accent/30 border-border/50 focus:ring-primary/30 focus:border-primary/50 transition-all duration-300"
+              className="mt-1.5"
               inputMode="numeric"
             />
           ) : (
@@ -230,13 +230,13 @@ export function PerfilPage() {
 
         {/* Telefone */}
         <motion.div variants={staggerItem} className="group">
-          <Label className="text-[10px] uppercase tracking-widest font-body font-semibold text-muted-foreground">Telefone</Label>
+          <Label className="text-sm font-medium text-foreground">Telefone</Label>
           {editing ? (
             <Input
               value={maskPhoneInput(phone)}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="(00) 00000-0000"
-              className="mt-1.5 bg-accent/30 border-border/50 focus:ring-primary/30 focus:border-primary/50 transition-all duration-300"
+              className="mt-1.5"
               inputMode="numeric"
             />
           ) : (
@@ -257,13 +257,13 @@ export function PerfilPage() {
 
         {/* Data de Nascimento */}
         <motion.div variants={staggerItem} className="group">
-          <Label className="text-[10px] uppercase tracking-widest font-body font-semibold text-muted-foreground">Data de Nascimento</Label>
+          <Label className="text-sm font-medium text-foreground">Data de Nascimento</Label>
           {editing ? (
             <Input
               type="date"
               value={birthDate}
               onChange={(e) => setBirthDate(e.target.value)}
-              className="mt-1.5 bg-accent/30 border-border/50 focus:ring-primary/30 focus:border-primary/50 transition-all duration-300"
+              className="mt-1.5"
               max={new Date().toISOString().split("T")[0]}
             />
           ) : (
@@ -279,10 +279,10 @@ export function PerfilPage() {
 
         {/* Sexo */}
         <motion.div variants={staggerItem} className="group">
-          <Label className="text-[10px] uppercase tracking-widest font-body font-semibold text-muted-foreground">Sexo</Label>
+          <Label className="text-sm font-medium text-foreground">Sexo</Label>
           {editing ? (
             <Select value={gender} onValueChange={setGender}>
-              <SelectTrigger className="mt-1.5 bg-accent/30 border-border/50 focus:ring-primary/30 focus:border-primary/50 transition-all duration-300">
+              <SelectTrigger className="mt-1.5">
                 <SelectValue placeholder="Selecione" />
               </SelectTrigger>
               <SelectContent>
@@ -307,7 +307,7 @@ export function PerfilPage() {
 
         {/* Preferências de Notificação */}
         <motion.div variants={staggerItem} className="space-y-3">
-          <Label className="text-[10px] uppercase tracking-widest font-body font-semibold text-muted-foreground">
+          <Label className="text-sm font-medium text-foreground">
             Preferências de Notificação
           </Label>
           <div className="flex items-center justify-between rounded-lg px-3 py-2.5 hover:bg-accent/20 transition-colors duration-200">

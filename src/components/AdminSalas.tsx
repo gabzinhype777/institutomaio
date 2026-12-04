@@ -90,7 +90,7 @@ export function AdminSalas() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-display font-semibold">Salas & Recursos</h2>
+          <h2 className="text-[30px] leading-tight font-display">Salas & Recursos</h2>
           <p className="text-sm text-muted-foreground">Gerencie cadeiras, macas, salas e equipamentos reserváveis.</p>
         </div>
         <Button onClick={abrirNovo} className="gap-2"><Plus className="w-4 h-4" /> Nova sala</Button>

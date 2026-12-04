@@ -84,7 +84,7 @@ export function AdminUnidades() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-display font-semibold">Unidades</h2>
+          <h2 className="text-[30px] leading-tight font-display">Unidades</h2>
           <p className="text-sm text-muted-foreground">Filiais, lojas ou pontos de atendimento da sua clínica.</p>
         </div>
         <Button onClick={abrirNovo} className="gap-2"><Plus className="w-4 h-4" /> Nova unidade</Button>

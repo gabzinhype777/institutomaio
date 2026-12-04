@@ -128,7 +128,7 @@ export default function CompletarCadastro() {
           <div className="w-14 h-14 rounded-2xl gradient-gold flex items-center justify-center shadow-gold mx-auto mb-4">
             <UserCheck className="w-7 h-7 text-primary-foreground" />
           </div>
-          <h1 className="text-2xl font-display font-bold text-foreground tracking-wide">
+          <h1 className="text-2xl font-display text-foreground">
             Completar Cadastro
           </h1>
           <p className="text-sm text-muted-foreground font-body mt-2">

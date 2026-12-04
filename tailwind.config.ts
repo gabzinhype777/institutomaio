@@ -14,9 +14,9 @@ export default {
   	},
   	extend: {
   		fontFamily: {
-  			display: ['Cinzel', 'Georgia', 'serif'],
-  			body: ['Inter', 'system-ui', 'sans-serif'],
-  			sans: ['Inter', 'system-ui', 'sans-serif'],
+  			display: ['Marcellus', 'Georgia', 'Times New Roman', 'serif'],
+  			body: ['Figtree', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+  			sans: ['Figtree', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
   		},
   		colors: {
   			border: 'hsl(var(--border))',
@@ -58,6 +58,10 @@ export default {
   				dark: 'hsl(var(--gold-dark))'
   			},
   			cream: 'hsl(var(--cream))',
+  			blush: {
+  				DEFAULT: 'hsl(var(--blush))',
+  				foreground: 'hsl(var(--blush-foreground))'
+  			},
   			sidebar: {
   				DEFAULT: 'hsl(var(--sidebar-background))',
   				foreground: 'hsl(var(--sidebar-foreground))',

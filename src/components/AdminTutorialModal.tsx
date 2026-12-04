@@ -194,7 +194,7 @@ export function AdminTutorialModal({ open, onOpenChange }: AdminTutorialModalPro
 
           {/* Header */}
           <div className="flex justify-between items-center px-5 pt-3">
-            <span className="text-[10px] font-body text-muted-foreground uppercase tracking-widest">
+            <span className="text-xs text-muted-foreground tabular-nums">
               {step + 1} de {slides.length}
             </span>
             {step < slides.length - 1 && (
@@ -220,7 +220,7 @@ export function AdminTutorialModal({ open, onOpenChange }: AdminTutorialModalPro
                 className="flex-1 flex flex-col"
               >
                 <div className="text-center mb-5">
-                  <h2 className="text-xl font-display font-bold text-foreground tracking-wide leading-snug">
+                  <h2 className="text-xl font-display text-foreground leading-snug">
                     {slides[step].title}
                   </h2>
                   {slides[step].subtitle && (

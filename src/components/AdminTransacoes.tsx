@@ -105,7 +105,7 @@ export function AdminTransacoes() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-display font-semibold tracking-wide">Transações</h2>
+          <h2 className="text-[30px] leading-tight font-display">Transações</h2>
           <p className="text-sm text-muted-foreground font-body">Caixa, recebimentos e despesas</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
@@ -247,7 +247,7 @@ export function AdminTransacoes() {
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className={`text-sm font-display font-semibold ${
+                    <p className={`text-sm font-semibold tabular-nums ${
                       t.tipo === "entrada" ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
                     }`}>
                       {t.tipo === "entrada" ? "+" : "−"}{formatBRL(Number(t.valor_liquido))}
