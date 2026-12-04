@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -8 358 116" width="716" height="232">
+  <title>Lotada</title>
+  <g fill="none" stroke="#0F4A3A" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6.5 16.5V83.5"/>
+    <path d="M109 22V71a12.5 12.5 0 0 0 12.5 12.5"/>
+    <path d="M95.5 42.5H122.5"/>
+    <circle cx="167" cy="63" r="20.5"/>
+    <path d="M187.5 42.5V83.5"/>
+    <circle cx="233" cy="63" r="20.5"/>
+    <path d="M253.5 16.5V83.5"/>
+    <circle cx="299" cy="63" r="20.5"/>
+    <path d="M319.5 42.5V83.5"/>
+  </g>
+  <circle cx="52" cy="63" r="27" fill="#2E9E78"/>
+</svg>

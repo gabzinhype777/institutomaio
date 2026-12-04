@@ -11,6 +11,8 @@ import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { Stethoscope, Scissors, PawPrint, Activity, Briefcase, Check, ArrowRight, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
+import { LotadaLogo, LotadaMark } from "@/components/LotadaLogo";
+import { PRODUTO } from "@/lib/brand";
 
 const ICONS: Record<string, any> = {
   odonto_estetica: Stethoscope,
@@ -70,7 +72,7 @@ export default function Onboarding() {
       toast({ title: "Erro ao criar negócio", description: error.message, variant: "destructive" });
       return;
     }
-    toast({ title: "Negócio criado!", description: "Bem-vindo ao Instituto Maio." });
+    toast({ title: "Negócio criado!", description: `Bem-vindo à ${PRODUTO.nome}. Seu painel já está pronto.` });
     await refetch();
     navigate("/", { replace: true });
   };
@@ -79,14 +81,16 @@ export default function Onboarding() {
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-3xl">
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-          <div className="text-center mb-8">
-            <div className="inline-flex w-12 h-12 rounded-2xl gradient-gold items-center justify-center shadow-gold mb-4">
-              <span className="text-primary-foreground font-display font-bold">Vz</span>
+          <div className="mb-10 text-center">
+            <div className="mb-6 inline-flex items-center gap-3">
+              <LotadaMark className="h-10 w-10" />
+              <LotadaLogo className="h-7 text-primary" />
             </div>
-            <h1 className="text-3xl font-display font-bold tracking-tight">Vamos configurar seu negócio</h1>
-            <p className="text-muted-foreground font-body mt-2 text-sm">
-              {step === 1 ? "Escolha o setor que melhor descreve seu negócio" : "Como vai se chamar?"}
+            <h1 className="font-display text-[38px] leading-tight text-foreground md:text-[44px]">Vamos configurar seu negócio</h1>
+            <p className="mt-2 text-[15px] text-muted-foreground">
+              {step === 1 ? "Escolha o setor que melhor descreve seu negócio." : "Como ele vai se chamar?"}
             </p>
+            <p className="mt-1 text-xs text-muted-foreground">{PRODUTO.slogan}</p>
           </div>
 
           {step === 1 ? (
@@ -141,7 +145,7 @@ export default function Onboarding() {
               <div className="space-y-2">
                 <Label htmlFor="slug">Endereço público</Label>
                 <div className="flex items-center">
-                  <span className="text-xs text-muted-foreground font-body whitespace-nowrap pr-1">institutomaio.app/c/</span>
+                  <span className="text-xs text-muted-foreground font-body whitespace-nowrap pr-1">{typeof window !== "undefined" ? window.location.host : ""}/c/</span>
                   <Input
                     id="slug"
                     value={slug}

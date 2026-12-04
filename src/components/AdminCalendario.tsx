@@ -18,6 +18,7 @@ import { format, addDays, startOfWeek, isSameDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
 import { useActiveClinic } from "@/hooks/useActiveClinic";
+import { CLINICA_PADRAO } from "@/lib/brand";
 import { refreshAppointmentData } from "@/lib/scheduling";
 
 const HOURS = Array.from({ length: 11 }, (_, i) => i + 7);
@@ -51,9 +52,9 @@ function phoneDigits(phone: string | null | undefined): string {
   return (phone ?? "").replace(/\D/g, "");
 }
 
-function waLink(phone: string | null | undefined, patientName: string, dateStr: string): string {
+function waLink(phone: string | null | undefined, patientName: string, dateStr: string, clinicName: string = CLINICA_PADRAO.nome): string {
   const digits = phoneDigits(phone);
-  const msg = encodeURIComponent(`Olá ${patientName}, confirmamos sua consulta no Instituto Maio em ${dateStr}. Qualquer dúvida, estamos à disposição!`);
+  const msg = encodeURIComponent(`Olá ${patientName}, confirmamos sua consulta no ${clinicName} em ${dateStr}. Qualquer dúvida, estamos à disposição!`);
   return `https://wa.me/55${digits}?text=${msg}`;
 }
 
@@ -303,7 +304,7 @@ export function AdminCalendario() {
     const procName = a.procedimentos?.nome_popular || a.procedimentos?.procedimento || "—";
     const procTecnico = a.procedimentos?.nome_popular ? a.procedimentos.procedimento : null;
     const lines = [
-      "AGENDAMENTO — Instituto Maio",
+      `AGENDAMENTO — ${clinic?.name ?? CLINICA_PADRAO.nome}`,
       `Paciente: ${a.profiles?.full_name || "—"}`,
       `Telefone: ${a.profiles?.phone || "—"}`,
       `Procedimento: ${procName}${procTecnico ? ` (${procTecnico})` : ""}`,
@@ -397,7 +398,7 @@ export function AdminCalendario() {
                 <>
                   <DropdownMenuItem asChild>
                     <a
-                      href={waLink(a.profiles.phone, a.profiles.full_name || "", format(new Date(a.data_horario), "dd/MM 'às' HH:mm", { locale: ptBR }))}
+                      href={waLink(a.profiles.phone, a.profiles.full_name || "", format(new Date(a.data_horario), "dd/MM 'às' HH:mm", { locale: ptBR }), clinic?.name)}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={e => e.stopPropagation()}
@@ -589,7 +590,7 @@ export function AdminCalendario() {
                         {hasPhone && (
                           <>
                             <a
-                              href={waLink(a.profiles!.phone, a.profiles?.full_name || "", format(start, "dd/MM 'às' HH:mm", { locale: ptBR }))}
+                              href={waLink(a.profiles!.phone, a.profiles?.full_name || "", format(start, "dd/MM 'às' HH:mm", { locale: ptBR }), clinic?.name)}
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={e => e.stopPropagation()}
@@ -739,7 +740,7 @@ export function AdminCalendario() {
                           {a.profiles!.phone}
                         </a>
                         <a
-                          href={waLink(a.profiles!.phone, a.profiles?.full_name || "", dateFormatted)}
+                          href={waLink(a.profiles!.phone, a.profiles?.full_name || "", dateFormatted, clinic?.name)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="p-1 rounded hover:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"

@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { Lock, Mail, User, Eye, EyeOff, Loader2 } from "lucide-react";
+import { FeitoComLotada } from "@/components/LotadaLogo";
 
 interface AuthFormProps {
   /** Frase curta sob o título explicando por que entrar nesta tela. */
@@ -172,6 +173,9 @@ export function AuthForm({ description }: AuthFormProps) {
             {isLogin ? "Cadastre-se" : "Entrar"}
           </button>
         </div>
+      </div>
+      <div className="mt-5 flex justify-center">
+        <FeitoComLotada />
       </div>
     </div>
   );

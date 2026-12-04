@@ -9,6 +9,7 @@ export interface ActiveClinic {
   vertical: string;
   primary_color: string | null;
   logo_url: string | null;
+  specialty: string | null;
   termo_cliente: string;
   termo_servico: string;
   termo_profissional: string;
@@ -49,6 +50,7 @@ export function useActiveClinic() {
         vertical: c.vertical,
         primary_color: c.primary_color,
         logo_url: c.logo_url,
+        specialty: c.specialty ?? null,
         termo_cliente: c.termo_cliente,
         termo_servico: c.termo_servico,
         termo_profissional: c.termo_profissional,

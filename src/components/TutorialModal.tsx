@@ -6,6 +6,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 interface TutorialModalProps {
+  /** Nome da clínica mostrado na primeira tela. */
+  clinicName?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -186,7 +188,7 @@ function FAQSlide() {
   );
 }
 
-export function TutorialModal({ open, onOpenChange }: TutorialModalProps) {
+export function TutorialModal({ open, onOpenChange, clinicName }: TutorialModalProps) {
   const [step, setStep] = useState(0);
 
   const handleClose = () => {
@@ -264,9 +266,9 @@ export function TutorialModal({ open, onOpenChange }: TutorialModalProps) {
                   <h2 className="font-display text-[28px] leading-tight text-foreground">
                     {slides[step].title}
                   </h2>
-                  {slides[step].subtitle && (
+                  {(slides[step].id === "proposta" ? clinicName ?? slides[step].subtitle : slides[step].subtitle) && (
                     <p className="mt-1 text-sm text-muted-foreground">
-                      {slides[step].subtitle}
+                      {slides[step].id === "proposta" ? clinicName ?? slides[step].subtitle : slides[step].subtitle}
                     </p>
                   )}
                 </div>

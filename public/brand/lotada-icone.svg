@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+  <title>Lotada</title>
+  <rect width="100" height="100" rx="24" fill="#0F4A3A"/>
+  <path d="M29 29V71" stroke="#F5F3EE" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="60" cy="60" r="17" fill="#BEE6D3"/>
+</svg>

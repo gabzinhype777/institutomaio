@@ -41,6 +41,8 @@ import { motion } from "framer-motion";
 import { useTheme } from "next-themes";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { applyClinicTheme } from "@/lib/clinicTheme";
+import { CLINICA_PADRAO } from "@/lib/brand";
+import { FeitoComLotada } from "@/components/LotadaLogo";
 
 const adminSidebarItems = [
   { key: "dashboard", label: "Resumo do dia", icon: LayoutDashboard },
@@ -200,7 +202,8 @@ const Index = () => {
   ];
   const headerNav = mainNav.filter((t) => t.v !== "agendamentos").map((t) => (t.v === "procedimentos" ? { ...t, l: "Procedimentos" } : t));
 
-  const clinicName = clinic?.name ?? "Instituto Maio";
+  const clinicName = clinic?.name ?? CLINICA_PADRAO.nome;
+  const clinicSpecialty = clinic?.specialty || CLINICA_PADRAO.especialidade;
   const monogram = clinicName
     .split(/\s+/)
     .filter(Boolean)
@@ -241,7 +244,7 @@ const Index = () => {
                 {clinicName}
               </h1>
               <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                Odontologia e estética
+                {clinicSpecialty}
               </p>
             </div>
           </div>
@@ -343,6 +346,11 @@ const Index = () => {
 
           <TabsContent value="procedimentos">
             <ProcedimentosList onAgendar={handleAgendar} />
+            <footer className="mt-16 flex flex-col items-center gap-1.5 border-t border-border pb-2 pt-8 text-center">
+              <p className="font-display text-lg text-foreground">{clinicName}</p>
+              <p className="text-xs text-muted-foreground">{clinicSpecialty}</p>
+              <FeitoComLotada className="mt-3" />
+            </footer>
           </TabsContent>
 
           <TabsContent value="agendamentos">
@@ -460,6 +468,9 @@ const Index = () => {
                           Ajuda
                         </button>
                       </div>
+                      <div className="mt-2 border-t border-deep-foreground/10 px-3.5 pb-1.5 pt-3">
+                        <FeitoComLotada onDark texto="Feito com" />
+                      </div>
                     </nav>
                   </aside>
 
@@ -536,13 +547,16 @@ const Index = () => {
                     <HelpCircle aria-hidden="true" />
                     Ajuda do admin
                   </Button>
+                  <div className="mt-6 flex justify-center">
+                    <FeitoComLotada texto="Feito com" />
+                  </div>
                 </div>
               )}
             </TabsContent>
           )}
         </Tabs>
       </main>
-      <TutorialModal open={showTutorial} onOpenChange={setShowTutorial} />
+      <TutorialModal open={showTutorial} onOpenChange={setShowTutorial} clinicName={clinicName} />
       <AdminTutorialModal open={showAdminTutorial} onOpenChange={setShowAdminTutorial} />
       {isAdmin && (
         <AdminCommandPalette
