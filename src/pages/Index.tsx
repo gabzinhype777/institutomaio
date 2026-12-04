@@ -41,8 +41,8 @@ import { motion } from "framer-motion";
 import { useTheme } from "next-themes";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { applyClinicTheme } from "@/lib/clinicTheme";
-import { CLINICA_PADRAO } from "@/lib/brand";
-import { FeitoComLotada } from "@/components/LotadaLogo";
+import { CLINICA_PADRAO, PRODUTO } from "@/lib/brand";
+import { FeitoComLotada, LotadaLogo, LotadaMark } from "@/components/LotadaLogo";
 
 const adminSidebarItems = [
   { key: "dashboard", label: "Resumo do dia", icon: LayoutDashboard },
@@ -231,23 +231,25 @@ const Index = () => {
       {/* Header */}
       <header className="sticky top-0 z-50 border-b border-border/60 bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/75">
         <div className="mx-auto grid w-full max-w-[1240px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-[18px] sm:px-7 lg:px-10 min-h-16 md:min-h-[72px] lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:gap-x-6">
-          <div className="flex min-w-0 items-center gap-3 py-3">
-            {clinic?.logo_url ? (
-              <img src={clinic.logo_url} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />
-            ) : (
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-deep text-deep-foreground ring-2 ring-brand ring-offset-2 ring-offset-background" aria-hidden="true">
-                <span className="font-display text-[15px] leading-none tracking-[0.06em]">{monogram}</span>
+          {/* Marca do produto no topo; a clínica aparece logo abaixo */}
+          <button
+            type="button"
+            onClick={() => handleTabChange("procedimentos")}
+            aria-label={`${PRODUTO.nome}, ${clinicName}. Ir para o início`}
+            className="flex min-w-0 items-center gap-3 rounded-2xl py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <LotadaMark className="h-10 w-10 shrink-0" />
+            <span className="min-w-0">
+              <LotadaLogo className="block h-[21px] text-foreground" />
+              <span className="mt-1.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+                {clinic?.logo_url && (
+                  <img src={clinic.logo_url} alt="" className="h-4 w-4 shrink-0 rounded-full object-cover" />
+                )}
+                <span className="truncate">{clinicName}</span>
               </span>
-            )}
-            <div className="min-w-0">
-              <h1 className="truncate font-display text-[19px] leading-tight text-foreground">
-                {clinicName}
-              </h1>
-              <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                {clinicSpecialty}
-              </p>
-            </div>
-          </div>
+            </span>
+          </button>
+          <h1 className="sr-only">{`${clinicName}, agendamento online ${PRODUTO.nome}`}</h1>
 
           <nav aria-label="Navegação principal" className="hidden md:col-span-2 md:row-start-2 md:flex md:items-center md:justify-between md:gap-4 md:pb-3 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:pb-0">
             <div className="inline-flex items-center gap-1">
