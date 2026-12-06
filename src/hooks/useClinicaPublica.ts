@@ -18,7 +18,7 @@ export interface ClinicaPublica {
   assistente_ia: boolean;
 }
 
-const CHAVE_ULTIMA_CLINICA = "lotada-ultima-clinica";
+export const CHAVE_ULTIMA_CLINICA = "lotada-ultima-clinica";
 
 async function buscar(slug: string | null): Promise<ClinicaPublica | null> {
   const { data, error } = await supabase.rpc("clinica_publica", slug ? { _slug: slug } : {});

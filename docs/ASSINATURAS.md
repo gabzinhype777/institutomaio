@@ -4,7 +4,7 @@ Como as clínicas assinam a Lotada, o que já está pronto e o que falta você f
 
 ## Como funciona
 
-1. A clínica conhece a Lotada em `/para-clinicas` (o selo "Agendamento online por Lotada" no catálogo de cada clínica leva para lá).
+1. A clínica conhece a Lotada na página inicial do site (também em `/para-clinicas`; o selo "Agendamento online por Lotada" no catálogo de cada clínica leva para lá).
 2. Em `/onboarding`, cria a conta, escolhe o tipo de negócio e recebe o link `/c/endereco-da-clinica`.
 3. Ganha **14 dias grátis** com tudo do plano Profissional, sem cartão.
 4. No painel, em **Assinatura**, escolhe o plano e vai para a página de pagamento do Asaas (Pix, boleto ou cartão).

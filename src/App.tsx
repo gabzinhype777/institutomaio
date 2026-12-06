@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { MotionConfig } from "framer-motion";
 import Index from "./pages/Index";
+import Inicio from "./pages/Inicio";
 import CompletarCadastro from "./pages/CompletarCadastro";
 import Onboarding from "./pages/Onboarding";
 import ParaClinicas from "./pages/ParaClinicas";
@@ -34,7 +35,8 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<Index />} />
+            {/* Visitante novo vê a página de vendas; logado vê o app; paciente volta à clínica dele */}
+            <Route path="/" element={<Inicio />} />
             {/* Endereço público de cada clínica: catálogo e agendamento só dela */}
             <Route path="/c/:slug" element={<Index />} />
             <Route path="/completar-cadastro" element={<CompletarCadastro />} />

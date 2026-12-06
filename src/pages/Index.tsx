@@ -230,6 +230,11 @@ const Index = () => {
   const clinicName = clinicaCatalogo?.name ?? (naoEncontrada ? PRODUTO.nome : CLINICA_PADRAO.nome);
   const clinicSpecialty = clinicaCatalogo?.specialty || (naoEncontrada ? "" : CLINICA_PADRAO.especialidade);
   const clinicLogo = clinicaCatalogo?.logo_url ?? null;
+
+  // Nome da clínica na aba do navegador (a página de vendas troca o título enquanto está aberta)
+  useEffect(() => {
+    document.title = naoEncontrada ? `Clínica não encontrada · ${PRODUTO.nome}` : `${clinicName}: agendamento online`;
+  }, [clinicName, naoEncontrada]);
   // No painel, sempre a clínica da equipe logada (mesmo visitando o endereço de outra)
   const nomeClinicaAdmin = clinic?.name ?? clinicName;
   const monogram = nomeClinicaAdmin
