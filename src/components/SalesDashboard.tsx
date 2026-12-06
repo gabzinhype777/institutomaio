@@ -8,7 +8,7 @@ const consultas = [
 
 export function SalesDashboard() {
   return (
-    <div className="relative rounded-[32px] bg-deep p-3 text-deep-foreground sm:p-5" aria-label="Ilustração de um painel de agenda da Lotada com dados de exemplo">
+    <div className="relative rounded-[32px] bg-deep p-3 text-deep-foreground sm:p-5" role="img" aria-label="Ilustração de um painel de agenda da Lotada com dados de exemplo">
       <div className="overflow-hidden rounded-[22px] bg-card text-card-foreground">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div className="flex items-center gap-2 text-sm font-semibold"><span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">L</span> Minha clínica</div>

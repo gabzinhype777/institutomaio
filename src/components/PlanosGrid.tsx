@@ -61,7 +61,7 @@ export function PlanosGrid({ planos, ciclo, rotuloBotao, onEscolher, planoAtual,
           >
             <div className="flex items-baseline justify-between gap-3">
               <h3 id={`plano-${plano.id}`} className="font-display text-[28px] leading-tight">{plano.nome}</h3>
-              {escuro && <span className="rounded-full bg-mint px-3 py-1 text-xs font-semibold text-mint-foreground">Mais escolhido</span>}
+              {escuro && <span className="rounded-full bg-mint px-3 py-1 text-xs font-semibold text-mint-foreground">Destaque</span>}
             </div>
             <p className={`mt-2 text-sm leading-relaxed ${escuro ? "text-deep-foreground/75" : "text-muted-foreground"}`}>{plano.descricao}</p>
 

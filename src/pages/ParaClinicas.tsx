@@ -1,13 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
 import { ArrowDown, ArrowRight, CalendarDays, Check, Clock3, MessageCircle, Sparkles } from "lucide-react";
 import { SalesDashboard } from "@/components/SalesDashboard";
 import { useAuth } from "@/hooks/useAuth";
 import { descontoAnual, usePlanos } from "@/hooks/useAssinatura";
 import { CicloToggle, PlanosGrid, type Ciclo } from "@/components/PlanosGrid";
 import { LotadaLogo, LotadaMark } from "@/components/LotadaLogo";
-import { EASE_SAIDA } from "@/components/PageTransition";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { CONTATO_LOTADA, linkWhatsAppLotada } from "@/lib/brand";
@@ -128,7 +126,7 @@ export default function ParaClinicas() {
                 <a href="#recursos">Conhecer a Lotada <ArrowDown aria-hidden="true" /></a>
               </Button>
             </div>
-            <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground"><span className="flex items-center gap-1.5"><Check className="size-4 text-primary" /> 14 dias grátis</span><span className="flex items-center gap-1.5"><Check className="size-4 text-primary" /> Sem cartão para começar</span></p>
+            <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground"><span className="flex items-center gap-1.5"><Check className="size-4 text-primary" aria-hidden="true" /> 14 dias grátis</span><span className="flex items-center gap-1.5"><Check className="size-4 text-primary" aria-hidden="true" /> Sem cartão para começar</span></p>
           </div>
           <SalesDashboard />
         </section>
