@@ -153,7 +153,7 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    html:has(.sales-page) { scroll-behavior: smooth; }
+    html:has(.sales-page):not(.lenis) { scroll-behavior: smooth; }
   }
 
   body {

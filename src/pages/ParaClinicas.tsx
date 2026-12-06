@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowDown, ArrowRight, CalendarDays, Check, Clock3, MessageCircle, Sparkles } from "lucide-react";
 import { SalesDashboard } from "@/components/SalesDashboard";
+import { SalesExperience, SalesReveal } from "@/components/SalesExperience";
 import { useAuth } from "@/hooks/useAuth";
 import { descontoAnual, usePlanos } from "@/hooks/useAssinatura";
 import { CicloToggle, PlanosGrid, type Ciclo } from "@/components/PlanosGrid";
@@ -88,7 +89,8 @@ export default function ParaClinicas() {
 
   return (
     <div className="sales-page min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-40 border-b border-border bg-background">
+      <SalesExperience />
+      <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-4 px-[18px] py-4 sm:px-7">
           <Link to="/para-clinicas" className="inline-flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Lotada, início">
             <LotadaMark className="h-8 w-8" />
@@ -105,51 +107,61 @@ export default function ParaClinicas() {
             <Button type="button" className="hidden h-10 sm:inline-flex" onClick={testar}>Começar grátis <ArrowRight aria-hidden="true" /></Button>
           </div>
         </div>
+        <nav aria-label="Navegação móvel" className="flex justify-between gap-4 overflow-x-auto border-t border-border px-5 py-3 text-sm font-medium text-muted-foreground md:hidden">
+          <a href="#recursos" className="whitespace-nowrap hover:text-foreground">Recursos</a><a href="#como-funciona" className="whitespace-nowrap hover:text-foreground">Como funciona</a><a href="#planos" className="whitespace-nowrap hover:text-foreground">Planos</a><a href="#perguntas" className="whitespace-nowrap hover:text-foreground">Dúvidas</a>
+        </nav>
       </header>
 
       <main>
         {/* Abertura */}
         <section className="mx-auto grid max-w-[1280px] items-center gap-12 px-[18px] pb-16 pt-14 sm:px-7 md:grid-cols-2 md:gap-12 md:pb-24 md:pt-20 lg:gap-20">
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-primary">Gestão e agendamento para clínicas</p>
+          <SalesReveal className="min-w-0">
+            <p className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-mint/50 px-4 py-2 text-sm font-semibold text-primary"><span className="size-2 rounded-full bg-primary" aria-hidden="true" /> Gestão e agendamento para clínicas</p>
             <h1 className="mt-5 max-w-[12ch] text-balance font-display text-[48px] leading-[1.05] text-foreground sm:text-[64px] lg:text-[76px]">
-              Mais cuidado. Menos rotina.
+              Mais tempo para cuidar. Menos tempo para organizar.
             </h1>
             <p className="mt-6 max-w-[31rem] text-[17px] leading-relaxed text-muted-foreground md:text-lg">
               Sua clínica mais organizada, seus pacientes mais próximos. Agendamentos, equipe e gestão em um só lugar — para você dedicar mais tempo ao que importa.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Button type="button" size="lg" className="h-[54px] px-7 text-base" onClick={testar}>
-                Começar meu teste grátis <ArrowRight aria-hidden="true" />
+              <Button type="button" size="lg" className="group h-[54px] px-7 text-base shadow-hover transition-transform duration-300 hover:-translate-y-1" onClick={testar}>
+                Experimentar grátis por 14 dias <ArrowRight className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </Button>
               <Button asChild size="lg" variant="ghost" className="h-[54px] px-5 text-base">
                 <a href="#recursos">Conhecer a Lotada <ArrowDown aria-hidden="true" /></a>
               </Button>
             </div>
             <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground"><span className="flex items-center gap-1.5"><Check className="size-4 text-primary" aria-hidden="true" /> 14 dias grátis</span><span className="flex items-center gap-1.5"><Check className="size-4 text-primary" aria-hidden="true" /> Sem cartão para começar</span></p>
-          </div>
-          <SalesDashboard />
+          </SalesReveal>
+          <SalesReveal delay={0.15}><SalesDashboard /></SalesReveal>
         </section>
 
-        <section id="recursos" aria-labelledby="recursos-titulo" className="scroll-mt-24 border-y border-border bg-card">
+        <section id="recursos" aria-labelledby="recursos-titulo" className="scroll-mt-36 md:scroll-mt-24 border-y border-border bg-card">
           <div className="mx-auto max-w-[1280px] px-[18px] py-16 sm:px-7 md:py-24">
             <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
               <h2 id="recursos-titulo" className="max-w-[15ch] text-balance font-display text-[36px] leading-tight md:text-[48px]">Tudo o que sua rotina precisa, junto.</h2>
               <p className="max-w-[38ch] text-base leading-relaxed text-muted-foreground">Do primeiro contato à organização da agenda, a Lotada conecta os detalhes para sua clínica funcionar melhor.</p>
             </div>
             <div className="mt-10 grid gap-4 md:grid-cols-3">
-              <article className="rounded-3xl bg-background p-6 md:p-8"><CalendarDays className="size-7 text-primary" aria-hidden="true" /><h3 className="mt-8 font-display text-2xl">Agenda sempre aberta</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">Compartilhe seu link e deixe o paciente escolher procedimento, profissional e horário disponível.</p></article>
-              <article className="rounded-3xl bg-background p-6 md:p-8"><MessageCircle className="size-7 text-primary" aria-hidden="true" /><h3 className="mt-8 font-display text-2xl">Conversas que avançam</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">Nos planos Profissional e Clínica+, confirmações e lembretes pelo WhatsApp ajudam a organizar o atendimento.</p></article>
-              <article className="rounded-3xl bg-background p-6 md:p-8"><Sparkles className="size-7 text-primary" aria-hidden="true" /><h3 className="mt-8 font-display text-2xl">Sua clínica em perspectiva</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">Acompanhe clientes, profissionais, atendimentos e financeiro sem espalhar sua rotina em várias ferramentas.</p></article>
+              <SalesReveal><article className="h-full rounded-3xl bg-background p-6 transition-transform duration-300 hover:-translate-y-1 md:p-8"><CalendarDays className="size-7 text-primary" aria-hidden="true" /><h3 className="mt-8 font-display text-2xl">Agenda sempre aberta</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">Compartilhe seu link e deixe o paciente escolher procedimento, profissional e horário disponível.</p></article></SalesReveal>
+              <SalesReveal delay={0.1}><article className="h-full rounded-3xl bg-background p-6 transition-transform duration-300 hover:-translate-y-1 md:p-8"><MessageCircle className="size-7 text-primary" aria-hidden="true" /><h3 className="mt-8 font-display text-2xl">Conversas que avançam</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">Nos planos Profissional e Clínica+, confirmações e lembretes pelo WhatsApp ajudam a organizar o atendimento.</p></article></SalesReveal>
+              <SalesReveal delay={0.2}><article className="h-full rounded-3xl bg-background p-6 transition-transform duration-300 hover:-translate-y-1 md:p-8"><Sparkles className="size-7 text-primary" aria-hidden="true" /><h3 className="mt-8 font-display text-2xl">Sua clínica em perspectiva</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">Acompanhe clientes, profissionais, atendimentos e financeiro sem espalhar sua rotina em várias ferramentas.</p></article></SalesReveal>
             </div>
           </div>
+        </section>
+
+        <section className="bg-deep px-[18px] py-16 text-deep-foreground sm:px-7 md:py-20">
+          <SalesReveal className="mx-auto flex max-w-[1180px] flex-col items-start justify-between gap-8 md:flex-row md:items-end">
+            <div><p className="text-sm font-semibold text-deep-foreground/75">Sua rotina, com mais espaço para o que importa</p><h2 className="mt-4 max-w-[22ch] text-balance font-display text-[36px] leading-tight md:text-[48px]">A agenda trabalha. Você cuida.</h2><p className="mt-4 max-w-[55ch] text-base leading-relaxed text-deep-foreground/80">Deixe seus pacientes encontrarem horários e mantenha as informações da clínica em um só lugar.</p></div>
+            <Button type="button" size="lg" className="group h-[54px] shrink-0 bg-mint px-7 text-base text-mint-foreground transition-transform duration-300 hover:-translate-y-1 hover:bg-mint/90" onClick={testar}>Começar agora <ArrowRight className="transition-transform group-hover:translate-x-1" aria-hidden="true" /></Button>
+          </SalesReveal>
         </section>
 
         {/* Como funciona */}
         <section aria-labelledby="como-funciona" className="bg-background">
           <div className="mx-auto max-w-[1180px] px-[18px] py-16 sm:px-7 md:py-24">
             <p className="text-sm font-semibold text-primary">Simples desde o primeiro passo</p>
-            <h2 id="como-funciona" className="mt-3 scroll-mt-24 text-balance font-display text-[36px] leading-tight md:text-[48px]">Sua clínica online em três passos.</h2>
+            <h2 id="como-funciona" className="mt-3 scroll-mt-36 md:scroll-mt-24 text-balance font-display text-[36px] leading-tight md:text-[48px]">Sua clínica online em três passos.</h2>
             <ol className="mt-10 grid gap-8 md:grid-cols-3 md:gap-10">
               {PASSOS(window.location.host).map((passo, i) => (
                 <li key={passo.titulo} className="min-w-0">
@@ -194,7 +206,7 @@ export default function ParaClinicas() {
         </section>
 
         {/* Planos */}
-        <section id="planos" aria-labelledby="planos-titulo" className="scroll-mt-24 border-t border-border">
+        <section id="planos" aria-labelledby="planos-titulo" className="scroll-mt-36 md:scroll-mt-24 border-t border-border">
           <div className="mx-auto max-w-[1180px] px-[18px] py-16 sm:px-7 md:py-24">
             <div className="flex flex-wrap items-end justify-between gap-5">
               <div>
@@ -223,7 +235,7 @@ export default function ParaClinicas() {
         </section>
 
         {/* Dúvidas */}
-        <section id="perguntas" aria-labelledby="perguntas-titulo" className="mx-auto max-w-[860px] scroll-mt-24 px-[18px] py-16 sm:px-7 md:py-24">
+        <section id="perguntas" aria-labelledby="perguntas-titulo" className="mx-auto max-w-[860px] scroll-mt-36 md:scroll-mt-24 px-[18px] py-16 sm:px-7 md:py-24">
           <h2 id="perguntas-titulo" className="font-display text-[36px] leading-tight md:text-[44px]">Dúvidas</h2>
           <Accordion type="single" collapsible className="mt-8">
             {PERGUNTAS.map(({ p, r }) => (
@@ -237,7 +249,7 @@ export default function ParaClinicas() {
 
         {/* Fechamento */}
         <section className="mx-auto max-w-[1180px] px-[18px] pb-20 sm:px-7">
-          <div className="flex flex-col items-start justify-between gap-6 rounded-[32px] bg-deep p-8 text-deep-foreground md:flex-row md:items-center md:p-12">
+          <SalesReveal className="flex flex-col items-start justify-between gap-6 rounded-[32px] bg-deep p-8 text-deep-foreground md:flex-row md:items-center md:p-12">
             <div><p className="flex items-center gap-2 text-sm text-deep-foreground/80"><Clock3 className="size-4" aria-hidden="true" /> Uma rotina mais leve começa aqui</p><h2 className="mt-4 max-w-[17ch] text-balance font-display text-[34px] leading-tight md:text-[44px]">Sua clínica merece mais tempo para cuidar.</h2><p className="mt-4 max-w-[44ch] text-sm leading-relaxed text-deep-foreground/80">Experimente a Lotada por 14 dias. Sem cartão para começar e com liberdade para decidir depois.</p></div>
             <div className="flex flex-wrap gap-3">
               <Button type="button" size="lg" className="h-[52px] bg-mint px-7 text-base text-mint-foreground hover:bg-mint/90" onClick={testar}>
@@ -252,7 +264,7 @@ export default function ParaClinicas() {
                 </Button>
               )}
             </div>
-          </div>
+          </SalesReveal>
         </section>
       </main>
 
