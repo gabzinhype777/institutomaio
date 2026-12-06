@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowDown, ArrowRight, CalendarDays, Check, Clock3, MessageCircle, Sparkles } from "lucide-react";
 import { SalesDashboard } from "@/components/SalesDashboard";
+import { SalesInteractivePanel } from "@/components/SalesInteractivePanel";
 import { SalesExperience, SalesReveal } from "@/components/SalesExperience";
 import { useAuth } from "@/hooks/useAuth";
 import { descontoAnual, usePlanos } from "@/hooks/useAssinatura";
@@ -97,6 +98,7 @@ export default function ParaClinicas() {
             <LotadaLogo className="h-[18px] text-foreground" />
           </Link>
           <nav aria-label="Navegação principal" className="hidden items-center gap-8 text-sm font-medium text-muted-foreground md:flex">
+            <a href="#demonstracao" className="transition-colors hover:text-foreground">Ver o painel</a>
             <a href="#recursos" className="transition-colors hover:text-foreground">Recursos</a>
             <a href="#como-funciona" className="transition-colors hover:text-foreground">Como funciona</a>
             <a href="#planos" className="transition-colors hover:text-foreground">Planos</a>
@@ -108,7 +110,7 @@ export default function ParaClinicas() {
           </div>
         </div>
         <nav aria-label="Navegação móvel" className="flex justify-between gap-4 overflow-x-auto border-t border-border px-5 py-3 text-sm font-medium text-muted-foreground md:hidden">
-          <a href="#recursos" className="whitespace-nowrap hover:text-foreground">Recursos</a><a href="#como-funciona" className="whitespace-nowrap hover:text-foreground">Como funciona</a><a href="#planos" className="whitespace-nowrap hover:text-foreground">Planos</a><a href="#perguntas" className="whitespace-nowrap hover:text-foreground">Dúvidas</a>
+          <a href="#demonstracao" className="whitespace-nowrap hover:text-foreground">Ver painel</a><a href="#recursos" className="whitespace-nowrap hover:text-foreground">Recursos</a><a href="#como-funciona" className="whitespace-nowrap hover:text-foreground">Como funciona</a><a href="#planos" className="whitespace-nowrap hover:text-foreground">Planos</a><a href="#perguntas" className="whitespace-nowrap hover:text-foreground">Dúvidas</a>
         </nav>
       </header>
 
@@ -128,12 +130,30 @@ export default function ParaClinicas() {
                 Experimentar grátis por 14 dias <ArrowRight className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </Button>
               <Button asChild size="lg" variant="ghost" className="h-[54px] px-5 text-base">
-                <a href="#recursos">Conhecer a Lotada <ArrowDown aria-hidden="true" /></a>
+                <a href="#demonstracao">Explorar o painel <ArrowDown aria-hidden="true" /></a>
               </Button>
             </div>
             <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground"><span className="flex items-center gap-1.5"><Check className="size-4 text-primary" aria-hidden="true" /> 14 dias grátis</span><span className="flex items-center gap-1.5"><Check className="size-4 text-primary" aria-hidden="true" /> Sem cartão para começar</span></p>
           </SalesReveal>
           <SalesReveal delay={0.15}><SalesDashboard /></SalesReveal>
+        </section>
+
+        <section id="demonstracao" aria-labelledby="demonstracao-titulo" className="scroll-mt-36 bg-deep px-[18px] py-16 text-deep-foreground sm:px-7 md:scroll-mt-24 md:py-24">
+          <div className="mx-auto grid max-w-[1180px] items-center gap-10 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
+            <SalesReveal>
+              <p className="text-sm font-semibold text-deep-foreground/75">Uma prévia da sua nova rotina</p>
+              <h2 id="demonstracao-titulo" className="mt-4 max-w-[15ch] text-balance font-display text-[36px] leading-tight md:text-[48px]">Sua clínica inteira, em uma tela.</h2>
+              <p className="mt-5 max-w-[40ch] text-base leading-relaxed text-deep-foreground/80">Uma agenda organizada, seus pacientes por perto e o financeiro à vista. Explore o painel e veja como tudo se conecta.</p>
+              <ul className="mt-7 flex flex-col gap-4 text-sm sm:text-base">
+                <li className="flex items-start gap-3"><Check className="mt-1 size-4 shrink-0 text-deep-foreground" aria-hidden="true" /> Veja os atendimentos de cada dia</li>
+                <li className="flex items-start gap-3"><Check className="mt-1 size-4 shrink-0 text-deep-foreground" aria-hidden="true" /> Acompanhe recebimentos e valores previstos</li>
+                <li className="flex items-start gap-3"><Check className="mt-1 size-4 shrink-0 text-deep-foreground" aria-hidden="true" /> Consulte pacientes e próximos atendimentos</li>
+              </ul>
+              <Button type="button" size="lg" className="group mt-8 h-[54px] bg-mint px-7 text-base text-mint-foreground transition-transform duration-300 hover:-translate-y-1 hover:bg-mint/90" onClick={testar}>Quero minha clínica na Lotada <ArrowRight className="transition-transform group-hover:translate-x-1" aria-hidden="true" /></Button>
+              <p className="mt-3 text-sm text-deep-foreground/75">14 dias grátis, sem cartão para começar.</p>
+            </SalesReveal>
+            <SalesReveal delay={0.12}><SalesInteractivePanel /></SalesReveal>
+          </div>
         </section>
 
         <section id="recursos" aria-labelledby="recursos-titulo" className="scroll-mt-36 md:scroll-mt-24 border-y border-border bg-card">
