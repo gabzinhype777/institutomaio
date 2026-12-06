@@ -21,7 +21,14 @@ interface AgendamentoFormProps {
   preSelectedProcedimento?: { id: number; nome: string; tipoAgendamento?: string } | null;
   /** Chamado depois que o agendamento ou a solicitação é salvo. */
   onAgendado?: () => void;
+  /** Clínica do catálogo aberto: só os procedimentos dela aparecem. */
+  clinicId?: string | null;
+  /** false quando o teste da clínica acabou ou a assinatura está bloqueada. */
+  aceitaAgendamento?: boolean;
+  clinicName?: string;
 }
+
+const MENSAGEM_AGENDA_PAUSADA = "A agenda online desta clínica está pausada. Fale com a clínica para marcar.";
 
 // Static fallback removed — slots now come from get_horarios_disponiveis RPC
 
@@ -32,7 +39,7 @@ const fieldAnimation = {
   transition: { duration: 0.3, ease: "easeInOut" as const },
 };
 
-export function AgendamentoForm({ preSelectedProcedimento, onAgendado }: AgendamentoFormProps) {
+export function AgendamentoForm({ preSelectedProcedimento, onAgendado, clinicId, aceitaAgendamento = true, clinicName }: AgendamentoFormProps) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [date, setDate] = useState<Date>();
@@ -45,9 +52,11 @@ export function AgendamentoForm({ preSelectedProcedimento, onAgendado }: Agendam
   const [loading, setLoading] = useState(false);
 
   const { data: procedimentos } = useQuery({
-    queryKey: ["procedimentos"],
+    queryKey: ["procedimentos", clinicId ?? "todas"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("procedimentos").select("*").eq("ativo", true).order("especialidade");
+      let consulta = supabase.from("procedimentos").select("*").eq("ativo", true);
+      if (clinicId) consulta = consulta.eq("clinic_id", clinicId);
+      const { data, error } = await consulta.order("especialidade");
       if (error) throw error;
       return data;
     },
@@ -270,6 +279,11 @@ export function AgendamentoForm({ preSelectedProcedimento, onAgendado }: Agendam
       const error = submitError;
 
       if (error) {
+        // Teste vencido ou assinatura bloqueada (RPC ou regra do banco no insert direto)
+        if (error.message?.includes("CLINICA_INDISPONIVEL") || error.message?.includes("row-level security")) {
+          toast.error(MENSAGEM_AGENDA_PAUSADA);
+          return;
+        }
         // Handle conflict error from the RPC or exclusion constraint
         if (error.message?.includes("HORARIO_INDISPONIVEL") || error.message?.includes("no_overlap_profissional") || error.message?.includes("conflicting")) {
           toast.error("Este horário já foi reservado por outro paciente. Por favor, escolha outro horário.");
@@ -284,10 +298,10 @@ export function AgendamentoForm({ preSelectedProcedimento, onAgendado }: Agendam
       const procNome = selectedProcedimento?.nome_popular || selectedProcedimento?.procedimento || "";
       const profNome = profissionais?.find(p => p.id === profissionalId)?.nome;
       const dataFormatada = format(dataHorario, "dd/MM 'às' HH:mm", { locale: ptBR });
-      toast.success(modoSolicitacao ? "Solicitação enviada!" : "Agendamento confirmado!", {
+      toast.success(modoSolicitacao ? "Solicitação enviada" : "Consulta marcada", {
         description: modoSolicitacao
-          ? `${procNome} — aguarde confirmação da equipe`
-          : `${procNome}${profNome ? ` com ${profNome}` : ""} — ${dataFormatada}`,
+          ? `${procNome}. A equipe confirma o horário com você.`
+          : `${procNome}${profNome ? ` com ${profNome}` : ""}, ${dataFormatada}.`,
       });
       // Invalidate caches
       await refreshAppointmentData(queryClient);
@@ -314,12 +328,22 @@ export function AgendamentoForm({ preSelectedProcedimento, onAgendado }: Agendam
   const selectTriggerClass = "mt-1.5 h-12 rounded-xl text-[15px]";
   const labelClass = "text-sm font-medium text-foreground";
 
+  if (!aceitaAgendamento) {
+    return (
+      <div className="mx-auto max-w-lg rounded-3xl border border-border bg-card p-6 text-center sm:p-8">
+        <h2 className="font-display text-[28px] leading-tight text-foreground">Agenda online pausada</h2>
+        <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
+          {clinicName ? `${clinicName} não está recebendo agendamentos pelo app agora.` : MENSAGEM_AGENDA_PAUSADA}{" "}
+          Fale com a clínica pelo telefone ou WhatsApp para marcar.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25, ease: "easeOut" }}
-      className="mx-auto max-w-lg rounded-[28px] border border-border bg-card p-6 shadow-card sm:p-8"
+      initial={false}
+      className="mx-auto max-w-lg rounded-3xl border border-border bg-card p-6 sm:p-8"
     >
       {/* Header */}
       <div className="mb-7 text-center">

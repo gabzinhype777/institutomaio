@@ -25,8 +25,25 @@ function render(template: string, vars: Record<string, string>) {
   return template.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
 }
 
+// Só o servidor pode disparar campanhas: a chave service_role no Authorization
+// (ex.: agendamento do n8n) ou o cabeçalho x-cron-secret igual ao segredo CRON_SECRET.
+function autorizado(req: Request): boolean {
+  const segredo = Deno.env.get("CRON_SECRET") ?? "";
+  if (segredo && req.headers.get("x-cron-secret") === segredo) return true;
+  const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+  const servico = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  return servico.length > 0 && token === servico;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  if (!autorizado(req)) {
+    return new Response(JSON.stringify({ error: "Não autorizado." }), {
+      status: 401,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
 
   if (!N8N_WEBHOOK) {
     return new Response(JSON.stringify({

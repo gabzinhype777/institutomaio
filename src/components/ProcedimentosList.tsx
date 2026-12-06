@@ -15,23 +15,32 @@ interface ProcedimentosListProps {
   onAgendar: (procedimentoId: number, nome: string, tipoAgendamento?: string) => void;
   /** Especialidade da clínica (vem do cadastro), mostrada no selo da foto. */
   especialidadeClinica?: string;
+  /** Clínica do catálogo aberto (link /c/slug ou clínica padrão). Enquanto carrega, undefined. */
+  clinicId?: string | null;
+  /** false quando o plano da clínica não inclui o assistente com IA. */
+  assistenteIa?: boolean;
 }
 
-export function ProcedimentosList({ onAgendar, especialidadeClinica = CLINICA_PADRAO.especialidade }: ProcedimentosListProps) {
+export function ProcedimentosList({
+  onAgendar,
+  especialidadeClinica = CLINICA_PADRAO.especialidade,
+  clinicId,
+  assistenteIa = true,
+}: ProcedimentosListProps) {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
   const [selectedProcedimento, setSelectedProcedimento] = useState<any>(null);
   const catalogoRef = useRef<HTMLDivElement>(null);
 
-  const { data: procedimentos, isLoading, error } = useQuery({
-    queryKey: ["procedimentos"],
+  // isPending cobre também a espera pela clínica (consulta desligada até saber qual é)
+  const { data: procedimentos, isPending: isLoading, error } = useQuery({
+    queryKey: ["procedimentos", clinicId ?? "todas"],
+    enabled: clinicId !== undefined,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("procedimentos")
-        .select("*")
-        .eq("ativo", true)
-        .order("especialidade");
+      let consulta = supabase.from("procedimentos").select("*").eq("ativo", true);
+      if (clinicId) consulta = consulta.eq("clinic_id", clinicId);
+      const { data, error } = await consulta.order("especialidade");
       if (error) throw error;
       return data;
     },
@@ -112,7 +121,7 @@ export function ProcedimentosList({ onAgendar, especialidadeClinica = CLINICA_PA
             id="procedimentos-titulo"
             className="max-w-[11ch] font-display text-[44px] leading-[1] text-foreground sm:text-[56px] lg:text-[72px]"
           >
-            Seu sorriso, no seu tempo.
+            {/odonto|dent|sorriso/i.test(especialidadeClinica) ? "Seu sorriso, no seu tempo." : "Seu cuidado, no seu tempo."}
           </h2>
           <p className="mt-5 max-w-[32rem] text-base leading-relaxed text-muted-foreground text-pretty md:text-lg">
             Escolha o procedimento, veja valor e duração e marque o horário online, sem esperar resposta no WhatsApp.
@@ -127,7 +136,7 @@ export function ProcedimentosList({ onAgendar, especialidadeClinica = CLINICA_PA
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar procedimento"
-              className="h-14 rounded-full border-transparent bg-card pl-12 pr-5 text-base shadow-card md:text-base"
+              className="h-14 rounded-full border-border bg-card pl-12 pr-5 text-base md:text-base"
             />
           </div>
 
@@ -161,7 +170,7 @@ export function ProcedimentosList({ onAgendar, especialidadeClinica = CLINICA_PA
               <span className="mt-0.5 block text-xs text-muted-foreground">Escolha dia e horário pelo app.</span>
             </span>
           </div>
-          <div className="absolute -right-3 top-10 rounded-full bg-mint px-4 py-2 text-sm font-semibold text-mint-foreground shadow-card">
+          <div className="absolute -right-3 top-10 rounded-full bg-mint px-4 py-2 text-sm font-semibold text-mint-foreground">
             {especialidadeClinica}
           </div>
         </div>
@@ -225,7 +234,9 @@ export function ProcedimentosList({ onAgendar, especialidadeClinica = CLINICA_PA
         </div>
       </section>
 
-      <AssistenteProcedimentos procedimentos={procedimentos} onSelect={setSelectedProcedimento} />
+      {assistenteIa && (
+        <AssistenteProcedimentos procedimentos={procedimentos} onSelect={setSelectedProcedimento} clinicId={clinicId} />
+      )}
 
       {/* Catálogo por especialidade */}
       <div ref={catalogoRef} className="scroll-mt-28">
@@ -284,22 +295,22 @@ export function ProcedimentosList({ onAgendar, especialidadeClinica = CLINICA_PA
             };
 
             return (
-              <section key={category} aria-labelledby={`cat-${category}`} className="pt-8 md:pt-10">
-                <div className="mb-4 flex items-center gap-4 overflow-hidden rounded-[28px] p-3 pr-6 md:mb-5" style={theme.style}>
-                  <span className="shape-arch h-[72px] w-[58px] shrink-0 overflow-hidden md:h-[84px] md:w-[68px]">
-                    <img src={unsplash(theme.foto, 200)} alt="" loading="lazy" className="h-full w-full object-cover" />
-                  </span>
-                  <div className="min-w-0">
-                    <h3 id={`cat-${category}`} className="truncate font-display text-[26px] leading-tight md:text-[32px]">
-                      {category}
-                    </h3>
-                    <p className="text-sm font-medium opacity-80 tabular-nums">
-                      {items.length} {items.length === 1 ? "procedimento" : "procedimentos"}
-                    </p>
-                  </div>
+              <section
+                key={category}
+                aria-labelledby={`cat-${category}`}
+                className="mt-6 scroll-mt-28 rounded-3xl p-3 sm:p-4 md:mt-8 md:p-6"
+                style={{ backgroundColor: theme.fill }}
+              >
+                <div className="mb-3 flex items-baseline justify-between gap-4 px-2 pt-2 md:mb-5 md:px-1 md:pt-0" style={{ color: theme.ink }}>
+                  <h3 id={`cat-${category}`} className="min-w-0 truncate font-display text-[28px] leading-tight md:text-[34px]">
+                    {category}
+                  </h3>
+                  <p className="shrink-0 text-sm font-semibold tabular-nums">
+                    {items.length} {items.length === 1 ? "procedimento" : "procedimentos"}
+                  </p>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 min-[700px]:grid-cols-2 min-[1100px]:grid-cols-3 md:gap-5">
+                <div className="grid grid-cols-1 gap-3 min-[700px]:grid-cols-2 min-[1100px]:grid-cols-3 md:gap-4">
                   {displayItems.map((p, i) => (
                     <ProcedimentoCard
                       key={p.id}
@@ -322,7 +333,8 @@ export function ProcedimentosList({ onAgendar, especialidadeClinica = CLINICA_PA
                     type="button"
                     aria-expanded={isExpanded}
                     onClick={toggleExpand}
-                    className="mt-4 flex min-h-[44px] items-center gap-1.5 rounded-full px-1 text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    style={{ color: theme.ink }}
+                    className="mt-3 flex min-h-[44px] items-center gap-1.5 rounded-full px-2 text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {isExpanded ? (
                       <>

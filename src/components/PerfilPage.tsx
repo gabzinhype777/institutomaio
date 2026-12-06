@@ -200,7 +200,7 @@ export function PerfilPage() {
         )}
       </motion.div>
 
-      <div className="bg-card rounded-2xl border border-border/60 p-5 shadow-card space-y-5">
+      <div className="bg-card rounded-2xl border border-border/60 p-5 space-y-5">
         {/* CPF */}
         <motion.div variants={staggerItem} className="group">
           <Label className="text-sm font-medium text-foreground">CPF</Label>

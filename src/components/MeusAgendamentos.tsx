@@ -4,7 +4,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { format, isBefore, differenceInHours } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { CalendarCheck, Clock, XCircle, Tag, CheckCheck, ShieldCheck } from "lucide-react";
+import { CalendarCheck, CalendarPlus, Clock, Download, RotateCcw, XCircle, Tag, CheckCheck, ShieldCheck } from "lucide-react";
+import { arquivoIcs, baixarIcs, linkGoogleAgenda } from "@/lib/calendario";
+import { eventoDaConsulta } from "@/components/ProximaConsulta";
 import { motion, AnimatePresence } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,7 +33,14 @@ const CANCEL_REASONS = [
   "Outro motivo",
 ];
 
-export function MeusAgendamentos() {
+interface MeusAgendamentosProps {
+  /** Repetir um procedimento já feito: abre a tela de agendar com ele escolhido. */
+  onAgendarDeNovo?: (procedimentoId: number, nome: string, tipoAgendamento?: string) => void;
+  /** Nome da clínica no título do evento de agenda. */
+  clinicName?: string;
+}
+
+export function MeusAgendamentos({ onAgendarDeNovo, clinicName }: MeusAgendamentosProps = {}) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [cancellingId, setCancellingId] = useState<string | null>(null);
@@ -47,7 +56,7 @@ export function MeusAgendamentos() {
       if (!user) return [];
       const { data, error } = await supabase
         .from("agendamentos")
-        .select("*, procedimentos(procedimento, especialidade, preco, nome_popular)")
+        .select("*, procedimentos(procedimento, especialidade, preco, nome_popular, tipo_agendamento)")
         .eq("user_id", user.id)
         .order("data_horario", { ascending: true });
       if (error) throw error;
@@ -149,7 +158,7 @@ export function MeusAgendamentos() {
     return (
       <div className="space-y-3">
         {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="bg-card rounded-2xl border border-border/60 p-6 animate-pulse shadow-card">
+          <div key={i} className="bg-card rounded-2xl border border-border/60 p-6 animate-pulse">
             <div className="h-4 w-32 bg-muted rounded" />
             <div className="h-3 w-48 bg-muted rounded mt-3" />
           </div>
@@ -198,8 +207,8 @@ export function MeusAgendamentos() {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
-                transition={{ delay: i * 0.07, duration: 0.35 }}
-                className={`rounded-[22px] border border-border bg-card p-4 shadow-card sm:p-5 ${a.status === "cancelado" ? "opacity-70" : ""}`}
+                transition={{ delay: Math.min(i, 4) * 0.03, duration: 0.24 }}
+                className={`rounded-2xl border border-border bg-card p-4 sm:p-5 ${a.status === "cancelado" ? "opacity-70" : ""}`}
               >
                 <div className="flex items-start gap-4">
                   <div
@@ -258,6 +267,45 @@ export function MeusAgendamentos() {
                     </div>
                   </div>
                 </div>
+
+                {/* Próxima: levar para a agenda do celular. Passada: marcar de novo. */}
+                {(() => {
+                  const futura = a.status !== "cancelado" && !isBefore(new Date(a.data_horario), new Date());
+                  const proc = (a as any).procedimentos;
+                  if (futura) {
+                    const evento = eventoDaConsulta(a as any, clinicName);
+                    return (
+                      <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-3">
+                        <Button asChild variant="outline" size="sm" className="gap-1.5 text-xs">
+                          <a href={linkGoogleAgenda(evento)} target="_blank" rel="noopener noreferrer">
+                            <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                            Google Agenda
+                          </a>
+                        </Button>
+                        <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={() => baixarIcs("consulta.ics", arquivoIcs(evento))}>
+                          <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                          iPhone e Outlook
+                        </Button>
+                      </div>
+                    );
+                  }
+                  if (onAgendarDeNovo && proc && a.procedimento_id) {
+                    return (
+                      <div className="mt-4 border-t border-border pt-3">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="gap-1.5 text-xs"
+                          onClick={() => onAgendarDeNovo(a.procedimento_id, proc.nome_popular || proc.procedimento, proc.tipo_agendamento ?? undefined)}
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                          Agendar de novo
+                        </Button>
+                      </div>
+                    );
+                  }
+                  return null;
+                })()}
 
                 {/* Confirm Presence Button */}
                 {canConfirmPresence(a) && (

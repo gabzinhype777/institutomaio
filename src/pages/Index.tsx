@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ProcedimentosList } from "@/components/ProcedimentosList";
 import { AgendamentoForm } from "@/components/AgendamentoForm";
@@ -29,11 +29,15 @@ import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useActiveClinic } from "@/hooks/useActiveClinic";
 import { useProfileComplete } from "@/hooks/useProfileComplete";
+import { useClinicaPublica } from "@/hooks/useClinicaPublica";
+import { useAssinatura } from "@/hooks/useAssinatura";
+import { AdminAssinatura, AvisoAssinatura } from "@/components/AdminAssinatura";
+import { ProximaConsulta } from "@/components/ProximaConsulta";
 import { Button } from "@/components/ui/button";
 import {
   ArrowLeft, CalendarCheck, CalendarPlus, LogOut, Sun, Moon, Shield, UserCircle, Stethoscope, Calendar, HelpCircle,
   LayoutDashboard, Tag, TrendingUp, Receipt, Users, Star, Megaphone, DoorOpen, Package, Hourglass, Building2,
-  FileBarChart, FileEdit, Camera, MessageSquare, Search, Home, Plus,
+  FileBarChart, FileEdit, Camera, MessageSquare, Search, Home, Plus, CreditCard,
 } from "lucide-react";
 import { TutorialModal } from "@/components/TutorialModal";
 import { AdminTutorialModal } from "@/components/AdminTutorialModal";
@@ -43,6 +47,10 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { applyClinicTheme } from "@/lib/clinicTheme";
 import { CLINICA_PADRAO, PRODUTO } from "@/lib/brand";
 import { FeitoComLotada, LotadaLogo, LotadaMark } from "@/components/LotadaLogo";
+import { MOLA_NAV, PageTransition } from "@/components/PageTransition";
+
+/** Troca de tela começa no topo, sem rolar por cima do conteúdo novo. */
+const irParaTopo = () => window.scrollTo({ top: 0, behavior: "instant" });
 
 const adminSidebarItems = [
   { key: "dashboard", label: "Resumo do dia", icon: LayoutDashboard },
@@ -63,6 +71,7 @@ const adminSidebarItems = [
   { key: "anamneses", label: "Anamneses", icon: FileEdit },
   { key: "prontuario", label: "Prontuário", icon: Camera },
   { key: "mensagens", label: "Mensagens automáticas", icon: MessageSquare },
+  { key: "assinatura", label: "Assinatura", icon: CreditCard },
 ];
 
 // Menu do admin agrupado pelo tipo de tarefa, na ordem em que a recepção usa no dia.
@@ -71,7 +80,7 @@ const adminNavGroups: AdminNavGroup[] = [
   { title: "Dia a dia", color: { fill: "hsl(var(--mint))", ink: "hsl(var(--mint-foreground))" }, keys: ["dashboard", "calendario", "clientes", "espera"] },
   { title: "Financeiro", color: { fill: "hsl(var(--cat-4))", ink: "hsl(var(--cat-4-fg))" }, keys: ["financeiro", "transacoes", "relatorios", "pacotes", "descontos"] },
   { title: "Relacionamento", color: { fill: "hsl(var(--peach))", ink: "hsl(var(--peach-foreground))" }, keys: ["campanhas", "mensagens", "avaliacoes"] },
-  { title: "Clínica", color: { fill: "hsl(var(--cat-3))", ink: "hsl(var(--cat-3-fg))" }, keys: ["profissionais", "procedimentos", "salas", "unidades", "anamneses", "prontuario"] },
+  { title: "Clínica", color: { fill: "hsl(var(--cat-3))", ink: "hsl(var(--cat-3-fg))" }, keys: ["profissionais", "procedimentos", "salas", "unidades", "anamneses", "prontuario", "assinatura"] },
 ].map((group) => ({
   title: group.title,
   color: group.color,
@@ -100,6 +109,7 @@ function renderAdminModule(key: string, onNavigate: (tab: string) => void) {
     case "anamneses": return <AdminAnamneses />;
     case "prontuario": return <AdminProntuario />;
     case "mensagens": return <AdminMensagensAuto />;
+    case "assinatura": return <AdminAssinatura />;
     default: return null;
   }
 }
@@ -109,6 +119,16 @@ const Index = () => {
   const { isAdmin: legacyAdmin } = useUserRole();
   const { clinic, isAdmin: clinicAdmin } = useActiveClinic();
   const isAdmin = clinicAdmin || legacyAdmin;
+  // Catálogo: a clínica do endereço (/c/:slug); sem endereço, a da equipe logada ou a padrão.
+  const { slug } = useParams<{ slug?: string }>();
+  const { clinica: clinicaPublica, naoEncontrada, carregando: carregandoClinica } = useClinicaPublica(slug);
+  const clinicaCatalogo = slug ? clinicaPublica : (clinic ?? clinicaPublica);
+  const aceitaAgendamento = clinicaCatalogo && "aceita_agendamento" in clinicaCatalogo ? clinicaCatalogo.aceita_agendamento : true;
+  const assistenteIa = clinicaCatalogo && "assistente_ia" in clinicaCatalogo ? clinicaCatalogo.assistente_ia : true;
+  // undefined enquanto a clínica carrega (catálogo espera); null se não houver clínica (mostra tudo)
+  const clinicIdCatalogo = clinicaCatalogo?.id ?? (carregandoClinica ? undefined : null);
+  const { data: assinatura } = useAssinatura(clinicAdmin ? clinic?.id : null);
+  const painelBloqueado = assinatura?.situacao === "bloqueada";
   const { isComplete, loading: profileLoading } = useProfileComplete();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
@@ -123,7 +143,7 @@ const Index = () => {
 
   const handleTabChange = (value: string) => {
     setActiveTab(value);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    irParaTopo();
     history.pushState({ tab: value }, "");
   };
 
@@ -134,7 +154,7 @@ const Index = () => {
     const handlePopState = (event: PopStateEvent) => {
       if (event.state?.tab) {
         setActiveTab(event.state.tab);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        irParaTopo();
       }
     };
 
@@ -154,8 +174,8 @@ const Index = () => {
 
   // Cor cadastrada da clínica vira destaque (logo, item ativo), igual para equipe e paciente
   useEffect(() => {
-    applyClinicTheme(clinic?.primary_color ?? null);
-  }, [clinic?.primary_color]);
+    applyClinicTheme(clinicaCatalogo?.primary_color ?? null);
+  }, [clinicaCatalogo?.primary_color]);
 
   // Auto-open admin tutorial on first admin tab visit
   useEffect(() => {
@@ -187,7 +207,12 @@ const Index = () => {
     setAdminSubTab(key);
     setAdminMobileModule(key);
     if (activeTab !== "admin") handleTabChange("admin");
-    else window.scrollTo({ top: 0, behavior: "smooth" });
+    else irParaTopo();
+  };
+
+  const abrirModuloDesktop = (key: string) => {
+    setAdminSubTab(key);
+    irParaTopo();
   };
 
   const isAdminTab = activeTab === "admin";
@@ -202,9 +227,12 @@ const Index = () => {
   ];
   const headerNav = mainNav.filter((t) => t.v !== "agendamentos").map((t) => (t.v === "procedimentos" ? { ...t, l: "Procedimentos" } : t));
 
-  const clinicName = clinic?.name ?? CLINICA_PADRAO.nome;
-  const clinicSpecialty = clinic?.specialty || CLINICA_PADRAO.especialidade;
-  const monogram = clinicName
+  const clinicName = clinicaCatalogo?.name ?? (naoEncontrada ? PRODUTO.nome : CLINICA_PADRAO.nome);
+  const clinicSpecialty = clinicaCatalogo?.specialty || (naoEncontrada ? "" : CLINICA_PADRAO.especialidade);
+  const clinicLogo = clinicaCatalogo?.logo_url ?? null;
+  // No painel, sempre a clínica da equipe logada (mesmo visitando o endereço de outra)
+  const nomeClinicaAdmin = clinic?.name ?? clinicName;
+  const monogram = nomeClinicaAdmin
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
@@ -229,7 +257,7 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background relative">
       {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-border/60 bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/75">
+      <header className="sticky top-0 z-50 border-b border-border/70 bg-background">
         <div className="mx-auto grid w-full max-w-[1240px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-[18px] sm:px-7 lg:px-10 min-h-16 md:min-h-[72px] lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:gap-x-6">
           {/* Marca do produto no topo; a clínica aparece logo abaixo */}
           <button
@@ -242,8 +270,8 @@ const Index = () => {
             <span className="min-w-0">
               <LotadaLogo className="block h-[21px] text-foreground" />
               <span className="mt-1.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-                {clinic?.logo_url && (
-                  <img src={clinic.logo_url} alt="" className="h-4 w-4 shrink-0 rounded-full object-cover" />
+                {clinicLogo && (
+                  <img src={clinicLogo} alt="" className="h-4 w-4 shrink-0 rounded-full object-cover" />
                 )}
                 <span className="truncate">{clinicName}</span>
               </span>
@@ -253,21 +281,26 @@ const Index = () => {
 
           <nav aria-label="Navegação principal" className="hidden md:col-span-2 md:row-start-2 md:flex md:items-center md:justify-between md:gap-4 md:pb-3 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:pb-0">
             <div className="inline-flex items-center gap-1">
-              {headerNav.map((t) => (
-                <button
-                  key={t.v}
-                  type="button"
-                  aria-current={activeTab === t.v ? "page" : undefined}
-                  onClick={() => handleTabChange(t.v)}
-                  className={`h-10 shrink-0 rounded-full px-4 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                    activeTab === t.v
-                      ? "bg-foreground text-background"
-                      : "text-foreground/70 hover:bg-muted hover:text-foreground"
-                  }`}
-                >
-                  {t.l}
-                </button>
-              ))}
+              {headerNav.map((t) => {
+                const ativo = activeTab === t.v;
+                return (
+                  <button
+                    key={t.v}
+                    type="button"
+                    aria-current={ativo ? "page" : undefined}
+                    onClick={() => handleTabChange(t.v)}
+                    className={`relative h-10 shrink-0 rounded-full px-4 text-sm font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                      ativo ? "text-background" : "text-foreground/70 hover:bg-muted hover:text-foreground"
+                    }`}
+                  >
+                    {/* A pílula escura desliza até o item clicado */}
+                    {ativo && (
+                      <motion.span layoutId="nav-topo-ativo" transition={MOLA_NAV} className="absolute inset-0 rounded-full bg-foreground" aria-hidden="true" />
+                    )}
+                    <span className="relative">{t.l}</span>
+                  </button>
+                );
+              })}
             </div>
             <Button type="button" onClick={() => handleTabChange("agendamentos")} className="h-10 px-5 lg:hidden">
               <CalendarPlus aria-hidden="true" />
@@ -324,7 +357,7 @@ const Index = () => {
           {/* Barra inferior (celular): "Agendar" sempre em destaque */}
           <TabsList
             aria-label="Navegação principal"
-            className="fixed inset-x-0 bottom-0 z-50 flex h-auto w-full justify-around gap-1 rounded-none border-t border-border/70 bg-card/95 px-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 backdrop-blur-md md:hidden"
+            className="fixed inset-x-0 bottom-0 z-50 flex h-auto w-full justify-around gap-1 rounded-none border-t border-border bg-card px-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 md:hidden"
           >
             {mainNav.map((t) => (
               <TabsTrigger
@@ -333,13 +366,16 @@ const Index = () => {
                 className="group flex h-[58px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-none bg-transparent px-0.5 text-foreground/60 shadow-none transition-colors duration-150 data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none"
               >
                 <span
-                  className={`flex h-9 w-[52px] items-center justify-center rounded-full transition-colors duration-150 ${
+                  className={`relative flex h-9 w-[52px] items-center justify-center rounded-full transition-colors duration-200 ${
                     t.destaque
-                      ? "bg-primary text-primary-foreground shadow-[0_6px_16px_-6px_hsl(var(--primary)/0.6)]"
-                      : "group-data-[state=active]:bg-foreground group-data-[state=active]:text-background"
+                      ? "bg-primary text-primary-foreground"
+                      : "group-data-[state=active]:text-background"
                   }`}
                 >
-                  <t.icon className="h-[19px] w-[19px]" aria-hidden="true" />
+                  {!t.destaque && activeTab === t.v && (
+                    <motion.span layoutId="nav-baixo-ativo" transition={MOLA_NAV} className="absolute inset-0 rounded-full bg-foreground" aria-hidden="true" />
+                  )}
+                  <t.icon className="relative h-[19px] w-[19px]" aria-hidden="true" />
                 </span>
                 <span className="max-w-full truncate text-[11px] font-semibold leading-none">{t.l}</span>
               </TabsTrigger>
@@ -347,46 +383,71 @@ const Index = () => {
           </TabsList>
 
           <TabsContent value="procedimentos">
-            <ProcedimentosList onAgendar={handleAgendar} especialidadeClinica={clinicSpecialty} />
-            <footer className="mt-16 flex flex-col items-center gap-1.5 border-t border-border pb-2 pt-8 text-center">
-              <p className="font-display text-lg text-foreground">{clinicName}</p>
-              <p className="text-xs text-muted-foreground">{clinicSpecialty}</p>
-              <FeitoComLotada className="mt-3" />
-            </footer>
+            <PageTransition>
+              {naoEncontrada ? (
+                <div className="mx-auto max-w-lg py-16 text-center">
+                  <h2 className="font-display text-[32px] leading-tight text-foreground">Clínica não encontrada</h2>
+                  <p className="mt-2 text-[15px] text-muted-foreground">
+                    O endereço <span className="font-semibold text-foreground">/c/{slug}</span> não existe ou saiu do ar. Confira o link com a clínica.
+                  </p>
+                  <Button type="button" onClick={() => navigate("/")} className="mt-6 h-11 px-6">
+                    Ir para a página inicial
+                  </Button>
+                </div>
+              ) : (
+                <>
+                  {user && <ProximaConsulta onVerConsultas={() => handleTabChange("consultas")} />}
+                  <ProcedimentosList onAgendar={handleAgendar} especialidadeClinica={clinicSpecialty} clinicId={clinicIdCatalogo} assistenteIa={assistenteIa} />
+                </>
+              )}
+              <footer className="mt-16 flex flex-col items-center gap-1.5 border-t border-border pb-2 pt-8 text-center">
+                <p className="font-display text-lg text-foreground">{clinicName}</p>
+                <p className="text-xs text-muted-foreground">{clinicSpecialty}</p>
+                <FeitoComLotada className="mt-3" />
+              </footer>
+            </PageTransition>
           </TabsContent>
 
           <TabsContent value="agendamentos">
+            <PageTransition>
             {loading || !user ? (
               precisaLogin("Entre para marcar sua consulta.")
             ) : (
               <AgendamentoForm
                 preSelectedProcedimento={selectedProcedimento}
                 onAgendado={() => handleTabChange("consultas")}
+                clinicId={clinicaCatalogo?.id}
+                aceitaAgendamento={aceitaAgendamento}
+                clinicName={clinicName}
               />
             )}
+            </PageTransition>
           </TabsContent>
 
           <TabsContent value="consultas">
+            <PageTransition>
             {loading || !user ? (
               precisaLogin("Entre para ver e acompanhar suas consultas.")
             ) : (
               <div>
                 <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
                   <div>
-                    <p className="text-sm text-muted-foreground">Acompanhe, confirme presença ou cancele.</p>
-                    <h2 className="mt-1 font-display text-[36px] leading-tight text-foreground">Suas consultas</h2>
+                    <h2 className="font-display text-[36px] leading-tight text-foreground">Suas consultas</h2>
+                    <p className="mt-1 text-sm text-muted-foreground">Acompanhe, confirme presença ou cancele.</p>
                   </div>
                   <Button type="button" onClick={() => handleTabChange("agendamentos")} className="h-11 px-5">
                     <Plus aria-hidden="true" />
                     Nova consulta
                   </Button>
                 </div>
-                <MeusAgendamentos />
+                <MeusAgendamentos onAgendarDeNovo={handleAgendar} clinicName={clinicName} />
               </div>
             )}
+            </PageTransition>
           </TabsContent>
 
           <TabsContent value="perfil">
+            <PageTransition>
             {loading || !user ? precisaLogin("Entre para ver e atualizar seus dados.") : (
               <div>
                 <PerfilPage />
@@ -403,24 +464,31 @@ const Index = () => {
                 </div>
               </div>
             )}
+            </PageTransition>
           </TabsContent>
 
           {isAdmin && (
             <TabsContent value="admin">
-              {isDesktopAdmin ? (
+              {painelBloqueado ? (
+                /* Teste acabou ou pagamento não veio: só a tela de assinatura */
+                <PageTransition className="mx-auto max-w-[1100px]">
+                  <AdminAssinatura bloqueada />
+                </PageTransition>
+              ) : isDesktopAdmin ? (
                 <div className="flex gap-8">
                   {/* Barra lateral escura */}
                   <aside className="w-64 shrink-0">
-                    <nav
+                    <motion.nav
+                      layoutScroll
                       aria-label="Administração"
-                      className="sticky top-[92px] max-h-[calc(100vh-112px)] overflow-y-auto rounded-[28px] bg-deep p-3 text-deep-foreground shadow-elevated scrollbar-hide"
+                      className="sticky top-[92px] max-h-[calc(100vh-112px)] overflow-y-auto rounded-3xl bg-deep p-3 text-deep-foreground scrollbar-hide"
                     >
                       <div className="flex items-center gap-3 px-2 pb-3 pt-1.5">
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground" aria-hidden="true">
                           <span className="font-display text-[15px] leading-none">{monogram}</span>
                         </span>
                         <div className="min-w-0">
-                          <p className="truncate font-display text-lg leading-tight">{clinicName}</p>
+                          <p className="truncate font-display text-lg leading-tight">{nomeClinicaAdmin}</p>
                           <p className="text-xs text-deep-foreground/60">Painel da clínica</p>
                         </div>
                       </div>
@@ -446,15 +514,18 @@ const Index = () => {
                                 key={item.key}
                                 type="button"
                                 aria-current={active ? "page" : undefined}
-                                onClick={() => setAdminSubTab(item.key)}
-                                className={`flex w-full items-center gap-3 rounded-full px-3.5 py-2 text-left text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint ${
+                                onClick={() => abrirModuloDesktop(item.key)}
+                                className={`relative flex w-full items-center gap-3 rounded-full px-3.5 py-2 text-left text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint ${
                                   active
-                                    ? "bg-mint font-semibold text-mint-foreground"
+                                    ? "font-semibold text-mint-foreground"
                                     : "text-deep-foreground/80 hover:bg-deep-foreground/10 hover:text-deep-foreground"
                                 }`}
                               >
-                                <item.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                                {item.label}
+                                {active && (
+                                  <motion.span layoutId="admin-ativo" transition={MOLA_NAV} className="absolute inset-0 rounded-full bg-mint" aria-hidden="true" />
+                                )}
+                                <item.icon className="relative h-4 w-4 shrink-0" aria-hidden="true" />
+                                <span className="relative">{item.label}</span>
                               </button>
                             );
                           })}
@@ -473,18 +544,21 @@ const Index = () => {
                       <div className="mt-2 border-t border-deep-foreground/10 px-3.5 pb-1.5 pt-3">
                         <FeitoComLotada onDark texto="Feito com" />
                       </div>
-                    </nav>
+                    </motion.nav>
                   </aside>
 
-                  <div className="min-w-0 flex-1">
-                    {renderAdminModule(adminSubTab, setAdminSubTab)}
-                  </div>
+                  <PageTransition key={adminSubTab} className="min-w-0 flex-1">
+                    {adminSubTab !== "assinatura" && (
+                      <AvisoAssinatura clinicId={clinic?.id} onVerPlanos={() => abrirModuloDesktop("assinatura")} />
+                    )}
+                    {renderAdminModule(adminSubTab, abrirModuloDesktop)}
+                  </PageTransition>
                 </div>
               ) : moduloAtualMobile ? (
                 /* Celular: módulo aberto, com volta para a grade */
-                <div>
-                  <div className="sticky top-16 z-30 -mx-[18px] mb-4 flex items-center gap-2 border-b border-border/60 bg-background/90 px-[10px] py-2 backdrop-blur-md sm:-mx-7 sm:px-5">
-                    <Button variant="ghost" size="icon" onClick={() => setAdminMobileModule(null)} aria-label="Voltar para o menu do admin" className="h-10 w-10">
+                <PageTransition key={moduloAtualMobile.key}>
+                  <div className="sticky top-16 z-30 -mx-[18px] mb-4 flex items-center gap-2 border-b border-border/70 bg-background px-[10px] py-2 sm:-mx-7 sm:px-5">
+                    <Button variant="ghost" size="icon" onClick={() => { setAdminMobileModule(null); irParaTopo(); }} aria-label="Voltar para o menu do admin" className="h-10 w-10">
                       <ArrowLeft className="h-5 w-5" />
                     </Button>
                     <span className="min-w-0 flex-1 truncate font-semibold text-foreground">{moduloAtualMobile.label}</span>
@@ -492,18 +566,19 @@ const Index = () => {
                       <Search className="h-[18px] w-[18px]" />
                     </Button>
                   </div>
-                  {renderAdminModule(moduloAtualMobile.key, (key) => setAdminMobileModule(key))}
-                </div>
+                  {renderAdminModule(moduloAtualMobile.key, (key) => { setAdminMobileModule(key); irParaTopo(); })}
+                </PageTransition>
               ) : (
                 /* Celular: grade de módulos, como a tela inicial de um app */
-                <div>
-                  <div className="overflow-hidden rounded-[28px] bg-deep p-5 text-deep-foreground">
+                <PageTransition key="grade">
+                  <AvisoAssinatura clinicId={clinic?.id} onVerPlanos={() => { setAdminMobileModule("assinatura"); irParaTopo(); }} />
+                  <div className="overflow-hidden rounded-3xl bg-deep p-5 text-deep-foreground">
                     <div className="flex items-center gap-3">
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground" aria-hidden="true">
                         <span className="font-display text-base leading-none">{monogram}</span>
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate font-display text-xl leading-tight">{clinicName}</p>
+                        <p className="truncate font-display text-xl leading-tight">{nomeClinicaAdmin}</p>
                         <p className="text-xs text-deep-foreground/60">Painel da clínica</p>
                       </div>
                     </div>
@@ -528,8 +603,8 @@ const Index = () => {
                           <button
                             key={item.key}
                             type="button"
-                            onClick={() => setAdminMobileModule(item.key)}
-                            className="flex min-h-[100px] flex-col items-start justify-between gap-3 rounded-[20px] border border-border bg-card p-3 text-left shadow-card transition-transform duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            onClick={() => { setAdminMobileModule(item.key); irParaTopo(); }}
+                            className="flex min-h-[100px] flex-col items-start justify-between gap-3 rounded-2xl border border-border bg-card p-3 text-left transition-transform duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             <span
                               className="flex h-10 w-10 items-center justify-center rounded-2xl"
@@ -552,7 +627,7 @@ const Index = () => {
                   <div className="mt-6 flex justify-center">
                     <FeitoComLotada texto="Feito com" />
                   </div>
-                </div>
+                </PageTransition>
               )}
             </TabsContent>
           )}

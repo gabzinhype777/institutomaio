@@ -192,27 +192,26 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
     <div className="mb-4 space-y-6">
       {/* Cabeçalho */}
       <div>
-        <p className="text-sm text-muted-foreground first-letter:uppercase">
-          {format(new Date(), "EEEE, d 'de' MMMM", { locale: ptBR })}
-        </p>
-        <h2 className="mt-1 font-display text-[32px] leading-tight text-foreground md:text-[36px]">
+        <h2 className="font-display text-[32px] leading-tight text-foreground md:text-[36px]">
           Resumo do dia
         </h2>
+        <p className="mt-1 text-sm text-muted-foreground first-letter:uppercase">
+          {format(new Date(), "EEEE, d 'de' MMMM", { locale: ptBR })}
+        </p>
       </div>
 
       {/* Indicadores */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {kpis.map((kpi, i) => (
-          <div key={kpi.label} className={`relative overflow-hidden rounded-[24px] p-4 sm:p-5 ${i === 0 ? "col-span-2 sm:col-span-1" : ""} ${kpi.tone}`}>
-            <span aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full border border-current opacity-15" />
-            <div className="relative flex items-center justify-between gap-3">
+          <div key={kpi.label} className={`rounded-3xl p-4 sm:p-5 ${i === 0 ? "col-span-2 sm:col-span-1" : ""} ${kpi.tone}`}>
+            <div className="flex items-center justify-between gap-3">
               <p className="text-sm font-medium opacity-85">{kpi.label}</p>
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-card/20" aria-hidden="true">
                 <kpi.icon className="h-4 w-4" />
               </span>
             </div>
-            <p className="relative mt-4 font-body text-[40px] font-semibold leading-none tracking-tight tabular-nums sm:text-[48px]">{kpi.value}</p>
-            <p className="relative mt-2 flex items-center gap-1.5 text-xs font-medium opacity-80">
+            <p className="mt-4 font-body text-[40px] font-semibold leading-none tracking-tight tabular-nums sm:text-[48px]">{kpi.value}</p>
+            <p className="mt-2 flex items-center gap-1.5 text-xs font-medium opacity-80">
               {kpi.alert && <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />}
               {kpi.hint}
             </p>

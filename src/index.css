@@ -15,29 +15,29 @@
  */
 @layer base {
   :root {
-    --background: 43 26% 95%;
-    --foreground: 45 8% 10%;
+    --background: 160 14% 95%;
+    --foreground: 165 25% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 45 8% 10%;
+    --card-foreground: 165 25% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 45 8% 10%;
+    --popover-foreground: 165 25% 10%;
     --primary: 164 66% 17%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 42 21% 91%;
-    --secondary-foreground: 45 8% 12%;
-    --muted: 42 21% 91%;
-    --muted-foreground: 38 10% 38%;
-    --accent: 42 21% 89%;
-    --accent-foreground: 45 8% 10%;
+    --secondary: 155 13% 90%;
+    --secondary-foreground: 165 25% 12%;
+    --muted: 155 13% 90%;
+    --muted-foreground: 160 9% 35%;
+    --accent: 155 13% 88%;
+    --accent-foreground: 165 25% 10%;
     --destructive: 2 64% 46%;
     --destructive-foreground: 0 0% 100%;
-    --border: 40 19% 85%;
-    --input: 40 16% 80%;
+    --border: 155 11% 84%;
+    --input: 155 10% 78%;
     --ring: 164 66% 17%;
     --radius: 0.75rem;
 
     --deep: 164 70% 13%;
-    --deep-foreground: 43 33% 96%;
+    --deep-foreground: 150 22% 96%;
     --mint: 151 44% 82%;
     --mint-foreground: 160 73% 16%;
     --peach: 17 78% 85%;
@@ -66,7 +66,7 @@
 
     --font-display: 'Marcellus', Georgia, 'Times New Roman', serif;
     --font-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    --shadow-color: 40 25% 12%;
+    --shadow-color: 165 30% 10%;
     --shadow-gold: none;
     --shadow-soft: 0 1px 2px hsl(var(--shadow-color) / 0.06);
     --shadow-card: 0 1px 2px hsl(var(--shadow-color) / 0.05), 0 0 0 1px hsl(var(--shadow-color) / 0.02);
@@ -75,38 +75,38 @@
     --shadow-glow: none;
 
     --sidebar-background: 164 70% 13%;
-    --sidebar-foreground: 43 33% 96%;
+    --sidebar-foreground: 150 22% 96%;
     --sidebar-primary: 151 44% 82%;
     --sidebar-primary-foreground: 160 73% 16%;
     --sidebar-accent: 164 45% 19%;
-    --sidebar-accent-foreground: 43 33% 96%;
+    --sidebar-accent-foreground: 150 22% 96%;
     --sidebar-border: 164 40% 20%;
     --sidebar-ring: 151 44% 82%;
   }
 
   .dark {
-    --background: 120 5% 7%;
-    --foreground: 40 24% 93%;
-    --card: 120 5% 10%;
-    --card-foreground: 40 24% 93%;
-    --popover: 120 5% 11%;
-    --popover-foreground: 40 24% 93%;
+    --background: 165 28% 7%;
+    --foreground: 150 18% 93%;
+    --card: 165 22% 10%;
+    --card-foreground: 150 18% 93%;
+    --popover: 165 20% 11%;
+    --popover-foreground: 150 18% 93%;
     --primary: 154 48% 70%;
     --primary-foreground: 160 50% 9%;
-    --secondary: 120 5% 15%;
-    --secondary-foreground: 40 24% 93%;
-    --muted: 120 5% 14%;
-    --muted-foreground: 43 7% 64%;
-    --accent: 120 5% 16%;
-    --accent-foreground: 40 24% 93%;
+    --secondary: 165 15% 15%;
+    --secondary-foreground: 150 18% 93%;
+    --muted: 165 15% 14%;
+    --muted-foreground: 155 8% 66%;
+    --accent: 165 15% 16%;
+    --accent-foreground: 150 18% 93%;
     --destructive: 2 70% 62%;
     --destructive-foreground: 160 50% 9%;
-    --border: 120 4% 19%;
-    --input: 120 4% 24%;
+    --border: 165 13% 19%;
+    --input: 165 11% 24%;
     --ring: 154 48% 70%;
 
-    --deep: 164 45% 11%;
-    --deep-foreground: 40 24% 93%;
+    --deep: 164 45% 13%;
+    --deep-foreground: 150 18% 93%;
     --mint: 158 28% 18%;
     --mint-foreground: 151 44% 82%;
     --peach: 15 28% 18%;
@@ -126,18 +126,18 @@
 
     --gold-light: 120 5% 15%;
     --gold-dark: 40 65% 70%;
-    --shadow-color: 120 30% 2%;
+    --shadow-color: 165 40% 3%;
     --shadow-soft: 0 1px 2px hsl(var(--shadow-color) / 0.4);
     --shadow-card: 0 1px 2px hsl(var(--shadow-color) / 0.35), 0 0 0 1px hsl(0 0% 100% / 0.02);
     --shadow-elevated: 0 24px 56px -24px hsl(var(--shadow-color) / 0.8), 0 4px 12px hsl(var(--shadow-color) / 0.4);
     --shadow-hover: 0 18px 40px -22px hsl(var(--shadow-color) / 0.9);
 
     --sidebar-background: 164 40% 8%;
-    --sidebar-foreground: 40 24% 93%;
+    --sidebar-foreground: 150 18% 93%;
     --sidebar-primary: 154 48% 70%;
     --sidebar-primary-foreground: 160 50% 9%;
     --sidebar-accent: 164 30% 14%;
-    --sidebar-accent-foreground: 40 24% 93%;
+    --sidebar-accent-foreground: 150 18% 93%;
     --sidebar-border: 164 25% 15%;
     --sidebar-ring: 154 48% 70%;
   }
@@ -154,7 +154,7 @@
 
   body {
     @apply bg-background text-foreground font-body antialiased;
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.6;
     font-weight: 400;
     text-rendering: optimizeLegibility;

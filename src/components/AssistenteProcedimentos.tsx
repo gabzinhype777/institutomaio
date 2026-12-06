@@ -1,16 +1,18 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Sparkles, Loader2, ChevronRight } from "lucide-react";
+import { Loader2, ChevronRight } from "lucide-react";
 import { categoryTheme } from "@/lib/categoryTheme";
 
 interface Props {
   procedimentos: any[] | undefined;
   onSelect: (p: any) => void;
+  /** Clínica do catálogo: a IA só sugere procedimentos dela e usa a cota do plano dela. */
+  clinicId?: string | null;
 }
 
 const exemplos = ["Quero dentes mais brancos", "Linhas de expressão na testa", "Meu sorriso mostra muita gengiva"];
 
-export function AssistenteProcedimentos({ procedimentos, onSelect }: Props) {
+export function AssistenteProcedimentos({ procedimentos, onSelect, clinicId }: Props) {
   const [texto, setTexto] = useState("");
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState("");
@@ -19,9 +21,14 @@ export function AssistenteProcedimentos({ procedimentos, onSelect }: Props) {
   async function consultar(pergunta: string) {
     if (pergunta.trim().length < 3 || loading) return;
     setLoading(true); setErro(""); setRes(null);
-    const { data, error } = await supabase.functions.invoke("assistente-procedimentos", { body: { texto: pergunta } });
+    const { data, error } = await supabase.functions.invoke("assistente-procedimentos", { body: { texto: pergunta, clinicId } });
     setLoading(false);
-    if (error || data?.error) { setErro(data?.error ?? "Não foi possível consultar o assistente. Tente novamente."); return; }
+    if (error || data?.error) {
+      // Respostas 4xx trazem a mensagem no corpo (limite do mês, fora do plano)
+      const corpo = error ? await (error as any).context?.json?.().catch(() => null) : null;
+      setErro(data?.error ?? corpo?.error ?? "Não foi possível consultar o assistente. Tente novamente.");
+      return;
+    }
     setRes(data);
   }
 
@@ -31,17 +38,13 @@ export function AssistenteProcedimentos({ procedimentos, onSelect }: Props) {
   }
 
   return (
-    <section aria-labelledby="assistente-titulo" className="relative mb-4 overflow-hidden rounded-[32px] bg-deep p-6 text-deep-foreground md:p-10">
+    <section aria-labelledby="assistente-titulo" className="relative mb-4 overflow-hidden rounded-3xl bg-deep p-6 text-deep-foreground md:p-10">
       <span aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border border-deep-foreground/10" />
       <span aria-hidden="true" className="pointer-events-none absolute -right-8 -top-8 h-40 w-40 rounded-full border border-deep-foreground/10" />
 
       <div className="relative grid gap-6 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:items-center md:gap-10">
         <div>
-          <span className="inline-flex items-center gap-2 rounded-full bg-mint px-3 py-1 text-xs font-semibold text-mint-foreground">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            Assistente
-          </span>
-          <h3 id="assistente-titulo" className="mt-4 font-display text-[30px] leading-[1.05] md:text-[40px]">
+          <h3 id="assistente-titulo" className="font-display text-[30px] leading-[1.05] md:text-[40px]">
             Não sabe por onde começar?
           </h3>
           <p className="mt-3 max-w-[30rem] text-[15px] leading-relaxed text-deep-foreground/75">
@@ -87,7 +90,7 @@ export function AssistenteProcedimentos({ procedimentos, onSelect }: Props) {
       <div aria-live="polite" className="relative">
         {erro && <p role="alert" className="mt-5 rounded-2xl bg-card px-4 py-3 text-sm text-destructive">{erro}</p>}
         {res && (
-          <div className="mt-7 rounded-[24px] bg-card p-5 text-foreground md:p-6">
+          <div className="mt-7 rounded-2xl bg-card p-5 text-foreground md:p-6">
             <p className="text-[15px] leading-relaxed">{res.mensagem}</p>
             <ul className="mt-4 grid gap-2 md:grid-cols-2">
               {res.sugestoes.map((s) => {
@@ -101,7 +104,7 @@ export function AssistenteProcedimentos({ procedimentos, onSelect }: Props) {
                       onClick={() => onSelect(p)}
                       className="flex h-full w-full items-center gap-3 rounded-2xl border border-border p-3.5 text-left transition-colors hover:border-foreground/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <span className="h-10 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: cat.ink }} aria-hidden="true" />
+                      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: cat.ink }} aria-hidden="true" />
                       <span className="min-w-0 flex-1">
                         <span className="block font-display text-[18px] leading-snug">{p.nome_popular || p.procedimento}</span>
                         <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">{s.motivo}</span>

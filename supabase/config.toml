@@ -3,8 +3,12 @@ project_id = "aaeerclxtpcccttoowvv"
 [functions.cron-campanhas]
 verify_jwt = false
 [functions.create-test-admin]
-verify_jwt = false
+verify_jwt = true
 [functions.processar-mensagens]
 verify_jwt = true
 [functions.assistente-procedimentos]
+verify_jwt = false
+[functions.assinatura-checkout]
+verify_jwt = true
+[functions.asaas-webhook]
 verify_jwt = false

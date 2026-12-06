@@ -232,6 +232,73 @@ export type Database = {
           },
         ]
       }
+      assinaturas: {
+        Row: {
+          atrasada_desde: string | null
+          atualizado_em: string
+          cancelada_em: string | null
+          ciclo: string
+          clinic_id: string
+          criado_em: string
+          gateway: string
+          gateway_assinatura_id: string | null
+          gateway_cliente_id: string | null
+          id: string
+          plano: string
+          proximo_vencimento: string | null
+          status: string
+          valor_centavos: number
+        }
+        ComputedFields: never
+        Insert: {
+          atrasada_desde?: string | null
+          atualizado_em?: string
+          cancelada_em?: string | null
+          ciclo?: string
+          clinic_id: string
+          criado_em?: string
+          gateway?: string
+          gateway_assinatura_id?: string | null
+          gateway_cliente_id?: string | null
+          id?: string
+          plano: string
+          proximo_vencimento?: string | null
+          status?: string
+          valor_centavos: number
+        }
+        Update: {
+          atrasada_desde?: string | null
+          atualizado_em?: string
+          cancelada_em?: string | null
+          ciclo?: string
+          clinic_id?: string
+          criado_em?: string
+          gateway?: string
+          gateway_assinatura_id?: string | null
+          gateway_cliente_id?: string | null
+          id?: string
+          plano?: string
+          proximo_vencimento?: string | null
+          status?: string
+          valor_centavos?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assinaturas_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: true
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assinaturas_plano_fkey"
+            columns: ["plano"]
+            isOneToOne: false
+            referencedRelation: "planos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       avaliacoes: {
         Row: {
           agendamento_id: string | null
@@ -663,6 +730,28 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      eventos_pagamento: {
+        Row: {
+          id: string
+          payload: NonNullable<Json>
+          recebido_em: string
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          id: string
+          payload: NonNullable<Json>
+          recebido_em?: string
+          tipo: string
+        }
+        Update: {
+          id?: string
+          payload?: NonNullable<Json>
+          recebido_em?: string
+          tipo?: string
+        }
+        Relationships: []
       }
       evolucoes: {
         Row: {
@@ -1277,6 +1366,122 @@ export type Database = {
           },
         ]
       }
+      pagamentos: {
+        Row: {
+          assinatura_id: string | null
+          atualizado_em: string
+          clinic_id: string
+          criado_em: string
+          descricao: string
+          forma: string
+          gateway_id: string | null
+          id: string
+          link_pagamento: string | null
+          pago_em: string | null
+          status: string
+          valor_centavos: number
+          vencimento: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assinatura_id?: string | null
+          atualizado_em?: string
+          clinic_id: string
+          criado_em?: string
+          descricao: string
+          forma?: string
+          gateway_id?: string | null
+          id?: string
+          link_pagamento?: string | null
+          pago_em?: string | null
+          status?: string
+          valor_centavos: number
+          vencimento?: string | null
+        }
+        Update: {
+          assinatura_id?: string | null
+          atualizado_em?: string
+          clinic_id?: string
+          criado_em?: string
+          descricao?: string
+          forma?: string
+          gateway_id?: string | null
+          id?: string
+          link_pagamento?: string | null
+          pago_em?: string | null
+          status?: string
+          valor_centavos?: number
+          vencimento?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pagamentos_assinatura_id_fkey"
+            columns: ["assinatura_id"]
+            isOneToOne: false
+            referencedRelation: "assinaturas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pagamentos_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      planos: {
+        Row: {
+          ativo: boolean
+          atualizado_em: string
+          descricao: string
+          destaque: boolean
+          id: string
+          implantacao_centavos: number
+          limite_profissionais: number | null
+          limite_unidades: number | null
+          nome: string
+          ordem: number
+          preco_anual_centavos: number
+          preco_mensal_centavos: number
+          recursos: string[]
+          respostas_ia_mes: number
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          atualizado_em?: string
+          descricao: string
+          destaque?: boolean
+          id: string
+          implantacao_centavos?: number
+          limite_profissionais?: number | null
+          limite_unidades?: number | null
+          nome: string
+          ordem?: number
+          preco_anual_centavos: number
+          preco_mensal_centavos: number
+          recursos?: string[]
+          respostas_ia_mes?: number
+        }
+        Update: {
+          ativo?: boolean
+          atualizado_em?: string
+          descricao?: string
+          destaque?: boolean
+          id?: string
+          implantacao_centavos?: number
+          limite_profissionais?: number | null
+          limite_unidades?: number | null
+          nome?: string
+          ordem?: number
+          preco_anual_centavos?: number
+          preco_mensal_centavos?: number
+          recursos?: string[]
+          respostas_ia_mes?: number
+        }
+        Relationships: []
+      }
       procedimentos: {
         Row: {
           ativo: boolean
@@ -1626,6 +1831,33 @@ export type Database = {
         }
         Relationships: []
       }
+      uso_ia: {
+        Row: {
+          clinic_id: string
+          mes: string
+          respostas: number
+        }
+        ComputedFields: never
+        Insert: {
+          clinic_id: string
+          mes: string
+          respostas?: number
+        }
+        Update: {
+          clinic_id?: string
+          mes?: string
+          respostas?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "uso_ia_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vertical_templates: {
         Row: {
           categorias: NonNullable<Json>
@@ -1695,6 +1927,8 @@ export type Database = {
       }
     }
     Functions: {
+      _plano_vigente: { Args: { _clinic_id: string }; Returns: string }
+      _situacao_assinatura: { Args: { _clinic_id: string }; Returns: string }
       admin_cadastrar_paciente: {
         Args: {
           _birth_date?: string
@@ -1758,6 +1992,22 @@ export type Database = {
           total_gasto: number
         }[]
       }
+      assinatura_da_clinica: {
+        Args: { _clinic_id: string }
+        Returns: {
+          atrasada_desde: string
+          ciclo: string
+          limite_profissionais: number
+          limite_unidades: number
+          plano: string
+          plano_nome: string
+          proximo_vencimento: string
+          situacao: string
+          status: string
+          teste_ate: string
+          valor_centavos: number
+        }[]
+      }
       buscar_agendamento_completo: {
         Args: { p_cpf: string }
         Returns: {
@@ -1814,6 +2064,24 @@ export type Database = {
           ultima_visita: string
         }[]
       }
+      clinica_em_dia: { Args: { _clinic_id: string }; Returns: boolean }
+      clinica_publica: {
+        Args: { _slug?: string }
+        Returns: {
+          aceita_agendamento: boolean
+          address: string
+          assistente_ia: boolean
+          city: string
+          id: string
+          logo_url: string
+          name: string
+          phone: string
+          primary_color: string
+          slug: string
+          specialty: string
+          state: string
+        }[]
+      }
       comissoes_profissional_periodo: {
         Args: {
           _data_fim: string
@@ -1827,6 +2095,7 @@ export type Database = {
           total_atendimentos: number
         }[]
       }
+      consumir_resposta_ia: { Args: { _clinic_id: string }; Returns: string }
       consumir_sessao_pacote: {
         Args: { _agendamento_id?: string; _pacote_cliente_id: string }
         Returns: Json

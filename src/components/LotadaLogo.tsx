@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { PRODUTO } from "@/lib/brand";
 
@@ -44,9 +45,18 @@ export function LotadaMark({ className }: { className?: string }) {
 /** Assinatura discreta do produto, para rodapés e telas de login. */
 export function FeitoComLotada({ className, onDark = false, texto = "Agendamento online por" }: { className?: string; onDark?: boolean; texto?: string }) {
   return (
-    <p className={cn("inline-flex items-center gap-2 text-xs", onDark ? "text-deep-foreground/60" : "text-muted-foreground", className)}>
-      <span>{texto}</span>
-      <LotadaLogo className={cn("h-[13px]", onDark ? "text-deep-foreground" : "text-foreground")} onDark={onDark} />
+    <p className={cn("text-xs", className)}>
+      {/* Cada catálogo de clínica leva à página de vendas: é assim que outras clínicas conhecem a Lotada */}
+      <Link
+        to="/para-clinicas"
+        className={cn(
+          "inline-flex items-center gap-2 rounded-md underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          onDark ? "text-deep-foreground/60" : "text-muted-foreground",
+        )}
+      >
+        <span>{texto}</span>
+        <LotadaLogo className={cn("h-[13px]", onDark ? "text-deep-foreground" : "text-foreground")} onDark={onDark} />
+      </Link>
     </p>
   );
 }

@@ -56,7 +56,6 @@ const slides = [
           transition={{ type: "spring", damping: 18, stiffness: 220 }}
         >
           <span aria-hidden="true" className="absolute inset-0 rounded-full bg-blush" />
-          <span aria-hidden="true" className="absolute -inset-3 rounded-full border border-blush-foreground/15" />
           <CalendarClock className="relative h-10 w-10 text-primary" strokeWidth={1.5} />
         </motion.div>
         <div className="space-y-2">

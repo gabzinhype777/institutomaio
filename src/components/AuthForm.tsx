@@ -11,10 +11,28 @@ import { FeitoComLotada } from "@/components/LotadaLogo";
 interface AuthFormProps {
   /** Frase curta sob o título explicando por que entrar nesta tela. */
   description?: string;
+  /** Frase sob "Crie sua conta". */
+  descricaoCadastro?: string;
+  /** Abre já no cadastro (ex.: quem chega pela página de vendas). */
+  comecarNoCadastro?: boolean;
+  /** Para onde o link de confirmação do e-mail leva. Padrão: a página atual. */
+  redirectTo?: string;
 }
 
-export function AuthForm({ description }: AuthFormProps) {
-  const [isLogin, setIsLogin] = useState(true);
+/** Mensagens do Supabase Auth em português, com o que fazer. */
+function erroDeAcesso(mensagem = ""): string {
+  const m = mensagem.toLowerCase();
+  if (m.includes("invalid login credentials")) return "E-mail ou senha incorretos.";
+  if (m.includes("email not confirmed")) return "Confirme seu e-mail pelo link que enviamos e entre de novo.";
+  if (m.includes("already registered") || m.includes("already been registered")) return "Este e-mail já tem conta. Entre com ele.";
+  if (m.includes("password") && (m.includes("weak") || m.includes("pwned") || m.includes("leaked")))
+    return "Essa senha é fraca ou já vazou em outro site. Escolha outra.";
+  if (m.includes("rate limit") || m.includes("too many")) return "Muitas tentativas. Espere um minuto e tente de novo.";
+  return mensagem || "Não foi possível entrar. Tente de novo.";
+}
+
+export function AuthForm({ description, descricaoCadastro, comecarNoCadastro = false, redirectTo }: AuthFormProps) {
+  const [isLogin, setIsLogin] = useState(!comecarNoCadastro);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
@@ -29,21 +47,25 @@ export function AuthForm({ description }: AuthFormProps) {
       if (isLogin) {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        toast.success("Login realizado com sucesso!");
+        toast.success("Você entrou na sua conta.");
       } else {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
             data: { full_name: fullName },
-            emailRedirectTo: window.location.origin,
+            emailRedirectTo: redirectTo ?? window.location.href,
           },
         });
         if (error) throw error;
-        toast.success("Cadastro realizado! Verifique seu e-mail.");
+        if (!data.session) {
+          toast.success("Conta criada. Confirme pelo link que enviamos para o seu e-mail.", { duration: 8000 });
+        } else {
+          toast.success("Conta criada.");
+        }
       }
     } catch (error: any) {
-      toast.error(error.message || "Erro na autenticação");
+      toast.error(erroDeAcesso(error?.message));
     } finally {
       setLoading(false);
     }
@@ -54,7 +76,7 @@ export function AuthForm({ description }: AuthFormProps) {
 
   return (
     <div className="mx-auto w-full max-w-[440px]">
-      <div className="rounded-[28px] border border-border bg-card p-7 shadow-card sm:p-9">
+      <div className="rounded-3xl border border-border bg-card p-7 sm:p-9">
         <div className="mb-7">
           <h2 className="font-display text-[32px] leading-tight text-foreground">
             {isLogin ? "Entre na sua conta" : "Crie sua conta"}
@@ -62,7 +84,7 @@ export function AuthForm({ description }: AuthFormProps) {
           <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
             {isLogin
               ? description ?? "Acesse sua conta para gerenciar seus agendamentos."
-              : "Cadastre-se para agendar seus procedimentos."}
+              : descricaoCadastro ?? "Cadastre-se para agendar seus procedimentos."}
           </p>
         </div>
 
@@ -148,19 +170,6 @@ export function AuthForm({ description }: AuthFormProps) {
             {loading ? "Aguarde…" : isLogin ? "Entrar" : "Criar conta"}
           </Button>
 
-          {isLogin && typeof window !== "undefined" && /lovable\.app|localhost/.test(window.location.hostname) && (
-            <button
-              type="button"
-              onClick={() => {
-                setEmail("teste@institutomaio.com");
-                setPassword("Maio@2026");
-                toast.info("Login de teste preenchido. Clique em Entrar.");
-              }}
-              className="w-full rounded-lg py-1 text-xs text-muted-foreground underline underline-offset-4 transition-colors hover:text-primary"
-            >
-              Preencher login de teste (dev)
-            </button>
-          )}
         </form>
 
         <div className="mt-6 border-t border-border pt-5 text-center text-sm text-muted-foreground">

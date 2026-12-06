@@ -5,9 +5,11 @@ import { QueryCache, MutationCache, QueryClient, QueryClientProvider } from "@ta
 import { toast } from "sonner";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
+import { MotionConfig } from "framer-motion";
 import Index from "./pages/Index";
 import CompletarCadastro from "./pages/CompletarCadastro";
 import Onboarding from "./pages/Onboarding";
+import ParaClinicas from "./pages/ParaClinicas";
 import NotFound from "./pages/NotFound";
 import ProfissionalPortal from "./pages/ProfissionalPortal";
 
@@ -24,6 +26,8 @@ const queryClient = new QueryClient({
 
 const App = () => (
   <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+    {/* Com "reduzir movimento" ligado no sistema, as animações viram só fade */}
+    <MotionConfig reducedMotion="user">
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
@@ -31,8 +35,12 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
+            {/* Endereço público de cada clínica: catálogo e agendamento só dela */}
+            <Route path="/c/:slug" element={<Index />} />
             <Route path="/completar-cadastro" element={<CompletarCadastro />} />
             <Route path="/onboarding" element={<Onboarding />} />
+            {/* Página de vendas: clínicas conhecem os planos e criam a conta */}
+            <Route path="/para-clinicas" element={<ParaClinicas />} />
             <Route path="/profissional" element={<ProfissionalPortal />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
@@ -40,6 +48,7 @@ const App = () => (
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>
+    </MotionConfig>
   </ThemeProvider>
 );
 
