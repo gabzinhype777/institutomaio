@@ -10,6 +10,7 @@ export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
     port: 8080,
+    allowedHosts: ["sb-1xugg8zn8dsr.vercel.run"],
     hmr: {
       overlay: false,
     },
