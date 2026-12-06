@@ -152,6 +152,10 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    html:has(.sales-page) { scroll-behavior: smooth; }
+  }
+
   body {
     @apply bg-background text-foreground font-body antialiased;
     font-size: 16px;

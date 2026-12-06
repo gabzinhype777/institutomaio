@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Check, MessageCircle } from "lucide-react";
+import { ArrowDown, ArrowRight, CalendarDays, Check, Clock3, MessageCircle, Sparkles } from "lucide-react";
+import { SalesDashboard } from "@/components/SalesDashboard";
 import { useAuth } from "@/hooks/useAuth";
 import { descontoAnual, usePlanos } from "@/hooks/useAssinatura";
 import { CicloToggle, PlanosGrid, type Ciclo } from "@/components/PlanosGrid";
@@ -10,80 +11,6 @@ import { EASE_SAIDA } from "@/components/PageTransition";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { CONTATO_LOTADA, linkWhatsAppLotada } from "@/lib/brand";
-
-/* Agenda da semana que vai lotando: a ilustração do que o produto faz. */
-const DIAS = ["Seg 7", "Ter 8", "Qua 9", "Qui 10", "Sex 11", "Sáb 12"];
-const HORAS = ["08h", "09h", "10h", "11h", "14h", "15h", "16h"];
-const PROCEDIMENTOS = [
-  { nome: "Limpeza", cat: 2 },
-  { nome: "Resina", cat: 3 },
-  { nome: "Avaliação", cat: 6 },
-  { nome: "Botox", cat: 5 },
-  { nome: "Canal", cat: 1 },
-  { nome: "Lentes", cat: 8 },
-  { nome: "Aparelho", cat: 7 },
-  { nome: "Peeling", cat: 4 },
-];
-// [dia, hora] livres no fim da animação: a semana fica quase lotada, não cheia demais
-const LIVRES = new Set(["0-6", "2-0", "3-5", "5-4", "5-5", "5-6"]);
-// Ordem em que os horários vão sendo marcados (embaralhada, sempre a mesma)
-const CELULAS = DIAS.flatMap((_, d) => HORAS.map((__, h) => ({ d, h })))
-  .filter(({ d, h }) => !LIVRES.has(`${d}-${h}`))
-  .map((c, i) => ({ ...c, proc: PROCEDIMENTOS[(c.d * 3 + c.h * 5) % PROCEDIMENTOS.length], ordem: (i * 17) % 36 }));
-
-function AgendaLotando() {
-  return (
-    <div className="rounded-[28px] border border-border bg-card p-4 sm:p-5" aria-hidden="true">
-      <div className="mb-4 flex items-baseline justify-between gap-3 px-1">
-        <p className="font-display text-[20px] leading-tight text-foreground sm:text-[22px]">Agenda</p>
-        <p className="whitespace-nowrap text-[13px] text-muted-foreground">7 a 12 de dezembro</p>
-      </div>
-      {/* Enche uma vez, quando a agenda aparece na tela (no celular ela fica abaixo da dobra) */}
-      <motion.div
-        initial="vazia"
-        whileInView="cheia"
-        viewport={{ once: true, amount: 0.35 }}
-        className="grid grid-cols-[34px_repeat(4,minmax(0,1fr))] gap-1.5 sm:grid-cols-[38px_repeat(6,minmax(0,1fr))]"
-      >
-        <span />
-        {DIAS.map((dia, d) => (
-          <span key={dia} className={`pb-1 text-center text-[12px] font-semibold text-muted-foreground ${d >= 4 ? "hidden sm:block" : ""}`}>
-            {dia}
-          </span>
-        ))}
-        {HORAS.map((hora, h) => (
-          <div key={hora} className="contents">
-            <span className="flex items-center text-[11px] font-medium text-muted-foreground tabular-nums">{hora}</span>
-            {DIAS.map((dia, d) => {
-              const cel = CELULAS.find((c) => c.d === d && c.h === h);
-              return (
-                <div key={`${dia}-${hora}`} className={`relative h-9 rounded-[10px] border border-dashed border-border sm:h-10 ${d >= 4 ? "hidden sm:block" : ""}`}>
-                  {cel && (
-                    <motion.span
-                      custom={cel.ordem}
-                      variants={{
-                        vazia: { opacity: 0, scale: 0.85 },
-                        cheia: (ordem: number) => ({
-                          opacity: 1,
-                          scale: 1,
-                          transition: { delay: 0.2 + ordem * 0.05, duration: 0.32, ease: EASE_SAIDA },
-                        }),
-                      }}
-                      className="absolute -inset-px flex items-center truncate rounded-[10px] px-2 text-[11px] font-semibold"
-                      style={{ backgroundColor: `hsl(var(--cat-${cel.proc.cat}))`, color: `hsl(var(--cat-${cel.proc.cat}-fg))` }}
-                    >
-                      {cel.proc.nome}
-                    </motion.span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        ))}
-      </motion.div>
-    </div>
-  );
-}
 
 const PASSOS = (host: string) => [
   {
@@ -148,7 +75,7 @@ const PERGUNTAS = [
 export default function ParaClinicas() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { data: planos = [] } = usePlanos();
+  const { data: planos = [], isLoading: planosCarregando, isError: planosErro, refetch: recarregarPlanos } = usePlanos();
   const [ciclo, setCiclo] = useState<Ciclo>("mensal");
   const desconto = planos[0] ? descontoAnual(planos[0]) : 0;
   const whatsapp = linkWhatsAppLotada("Olá! Quero saber mais sobre a Lotada para a minha clínica.");
@@ -162,55 +89,69 @@ export default function ParaClinicas() {
   const testar = () => navigate("/onboarding");
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="mx-auto flex max-w-[1180px] items-center justify-between gap-4 px-[18px] py-5 sm:px-7">
-        <Link to="/para-clinicas" className="inline-flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Lotada">
-          <LotadaMark className="h-8 w-8" />
-          <LotadaLogo className="h-[18px] text-foreground" />
-        </Link>
-        <nav aria-label="Página" className="flex items-center gap-1 sm:gap-2">
-          <a href="#planos" className="hidden rounded-full px-3 py-2 text-sm font-medium text-foreground/80 hover:text-foreground sm:inline-block">Planos</a>
-          <a href="#perguntas" className="hidden rounded-full px-3 py-2 text-sm font-medium text-foreground/80 hover:text-foreground sm:inline-block">Dúvidas</a>
-          {user ? (
-            <Button asChild variant="outline" className="h-10">
-              <Link to="/">Abrir painel</Link>
-            </Button>
-          ) : (
-            <Button asChild variant="ghost" className="h-10">
-              <Link to="/onboarding?entrar=1">Entrar</Link>
-            </Button>
-          )}
-        </nav>
+    <div className="sales-page min-h-screen bg-background text-foreground">
+      <header className="sticky top-0 z-40 border-b border-border bg-background">
+        <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-4 px-[18px] py-4 sm:px-7">
+          <Link to="/para-clinicas" className="inline-flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Lotada, início">
+            <LotadaMark className="h-8 w-8" />
+            <LotadaLogo className="h-[18px] text-foreground" />
+          </Link>
+          <nav aria-label="Navegação principal" className="hidden items-center gap-8 text-sm font-medium text-muted-foreground md:flex">
+            <a href="#recursos" className="transition-colors hover:text-foreground">Recursos</a>
+            <a href="#como-funciona" className="transition-colors hover:text-foreground">Como funciona</a>
+            <a href="#planos" className="transition-colors hover:text-foreground">Planos</a>
+            <a href="#perguntas" className="transition-colors hover:text-foreground">Dúvidas</a>
+          </nav>
+          <div className="flex items-center gap-2">
+            <Button asChild variant="ghost" className="h-10"><Link to={user ? "/" : "/onboarding?entrar=1"}>{user ? "Abrir painel" : "Entrar"}</Link></Button>
+            <Button type="button" className="hidden h-10 sm:inline-flex" onClick={testar}>Começar grátis <ArrowRight aria-hidden="true" /></Button>
+          </div>
+        </div>
       </header>
 
       <main>
         {/* Abertura */}
-        <section className="mx-auto grid max-w-[1180px] items-center gap-10 px-[18px] pb-16 pt-6 sm:px-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:gap-12 md:pb-24 md:pt-12">
+        <section className="mx-auto grid max-w-[1280px] items-center gap-12 px-[18px] pb-16 pt-14 sm:px-7 md:grid-cols-2 md:gap-12 md:pb-24 md:pt-20 lg:gap-20">
           <div className="min-w-0">
-            <h1 className="max-w-[10ch] font-display text-[52px] leading-[0.98] text-foreground sm:text-[68px] lg:text-[84px]">
-              Agenda cheia no automático.
+            <p className="text-sm font-semibold text-primary">Gestão e agendamento para clínicas</p>
+            <h1 className="mt-5 max-w-[12ch] text-balance font-display text-[48px] leading-[1.05] text-foreground sm:text-[64px] lg:text-[76px]">
+              Mais cuidado. Menos rotina.
             </h1>
-            <p className="mt-6 max-w-[33rem] text-[17px] leading-relaxed text-muted-foreground md:text-lg">
-              A Lotada dá à sua clínica um link de agendamento com catálogo e preços. O paciente marca sozinho, a qualquer
-              hora, e você acompanha tudo num painel.
+            <p className="mt-6 max-w-[31rem] text-[17px] leading-relaxed text-muted-foreground md:text-lg">
+              Sua clínica mais organizada, seus pacientes mais próximos. Agendamentos, equipe e gestão em um só lugar — para você dedicar mais tempo ao que importa.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Button type="button" size="lg" className="h-[52px] px-7 text-base" onClick={testar}>
-                Testar grátis por 14 dias
+              <Button type="button" size="lg" className="h-[54px] px-7 text-base" onClick={testar}>
+                Começar meu teste grátis <ArrowRight aria-hidden="true" />
               </Button>
-              <Button asChild size="lg" variant="ghost" className="h-[52px] px-5 text-base">
-                <a href="#planos">Ver planos e preços</a>
+              <Button asChild size="lg" variant="ghost" className="h-[54px] px-5 text-base">
+                <a href="#recursos">Conhecer a Lotada <ArrowDown aria-hidden="true" /></a>
               </Button>
             </div>
-            <p className="mt-4 text-sm text-muted-foreground">Sem cartão para testar. Cancele quando quiser.</p>
+            <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground"><span className="flex items-center gap-1.5"><Check className="size-4 text-primary" /> 14 dias grátis</span><span className="flex items-center gap-1.5"><Check className="size-4 text-primary" /> Sem cartão para começar</span></p>
           </div>
-          <AgendaLotando />
+          <SalesDashboard />
+        </section>
+
+        <section id="recursos" aria-labelledby="recursos-titulo" className="scroll-mt-24 border-y border-border bg-card">
+          <div className="mx-auto max-w-[1280px] px-[18px] py-16 sm:px-7 md:py-24">
+            <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
+              <h2 id="recursos-titulo" className="max-w-[15ch] text-balance font-display text-[36px] leading-tight md:text-[48px]">Tudo o que sua rotina precisa, junto.</h2>
+              <p className="max-w-[38ch] text-base leading-relaxed text-muted-foreground">Do primeiro contato à organização da agenda, a Lotada conecta os detalhes para sua clínica funcionar melhor.</p>
+            </div>
+            <div className="mt-10 grid gap-4 md:grid-cols-3">
+              <article className="rounded-3xl bg-background p-6 md:p-8"><CalendarDays className="size-7 text-primary" aria-hidden="true" /><h3 className="mt-8 font-display text-2xl">Agenda sempre aberta</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">Compartilhe seu link e deixe o paciente escolher procedimento, profissional e horário disponível.</p></article>
+              <article className="rounded-3xl bg-background p-6 md:p-8"><MessageCircle className="size-7 text-primary" aria-hidden="true" /><h3 className="mt-8 font-display text-2xl">Conversas que avançam</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">Nos planos Profissional e Clínica+, confirmações e lembretes pelo WhatsApp ajudam a organizar o atendimento.</p></article>
+              <article className="rounded-3xl bg-background p-6 md:p-8"><Sparkles className="size-7 text-primary" aria-hidden="true" /><h3 className="mt-8 font-display text-2xl">Sua clínica em perspectiva</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">Acompanhe clientes, profissionais, atendimentos e financeiro sem espalhar sua rotina em várias ferramentas.</p></article>
+            </div>
+          </div>
         </section>
 
         {/* Como funciona */}
-        <section aria-labelledby="como-funciona" className="border-y border-border bg-card">
-          <div className="mx-auto max-w-[1180px] px-[18px] py-16 sm:px-7 md:py-20">
-            <h2 id="como-funciona" className="font-display text-[36px] leading-tight md:text-[44px]">Como funciona</h2>
+        <section aria-labelledby="como-funciona" className="bg-background">
+          <div className="mx-auto max-w-[1180px] px-[18px] py-16 sm:px-7 md:py-24">
+            <p className="text-sm font-semibold text-primary">Simples desde o primeiro passo</p>
+            <h2 id="como-funciona" className="mt-3 scroll-mt-24 text-balance font-display text-[36px] leading-tight md:text-[48px]">Sua clínica online em três passos.</h2>
             <ol className="mt-10 grid gap-8 md:grid-cols-3 md:gap-10">
               {PASSOS(window.location.host).map((passo, i) => (
                 <li key={passo.titulo} className="min-w-0">
@@ -255,7 +196,7 @@ export default function ParaClinicas() {
         </section>
 
         {/* Planos */}
-        <section id="planos" aria-labelledby="planos-titulo" className="scroll-mt-6 border-t border-border">
+        <section id="planos" aria-labelledby="planos-titulo" className="scroll-mt-24 border-t border-border">
           <div className="mx-auto max-w-[1180px] px-[18px] py-16 sm:px-7 md:py-24">
             <div className="flex flex-wrap items-end justify-between gap-5">
               <div>
@@ -267,19 +208,24 @@ export default function ParaClinicas() {
               <CicloToggle ciclo={ciclo} onChange={setCiclo} desconto={desconto} />
             </div>
             <div className="mt-10">
-              {planos.length === 0 ? (
-                <div className="grid gap-3 md:grid-cols-3 md:gap-4" aria-hidden="true">
+              {planosCarregando ? (
+                <div className="grid gap-3 md:grid-cols-3 md:gap-4" aria-label="Carregando planos" aria-busy="true">
                   {[0, 1, 2].map((i) => <div key={i} className="h-[460px] animate-pulse rounded-3xl bg-muted" />)}
                 </div>
+              ) : planosErro || planos.length === 0 ? (
+                <div className="rounded-3xl border border-border bg-card p-6 text-card-foreground" role="status">
+                  <p>Não foi possível mostrar os planos agora. Tente novamente para consultar os valores atualizados.</p>
+                  <Button type="button" variant="outline" className="mt-4" onClick={() => void recarregarPlanos()}>Tentar novamente</Button>
+                </div>
               ) : (
-                <PlanosGrid planos={planos} ciclo={ciclo} rotuloBotao={() => "Testar grátis"} onEscolher={testar} />
+                <PlanosGrid planos={planos} ciclo={ciclo} rotuloBotao={() => "Começar teste grátis"} onEscolher={testar} />
               )}
             </div>
           </div>
         </section>
 
         {/* Dúvidas */}
-        <section id="perguntas" aria-labelledby="perguntas-titulo" className="mx-auto max-w-[860px] scroll-mt-6 px-[18px] py-16 sm:px-7 md:py-24">
+        <section id="perguntas" aria-labelledby="perguntas-titulo" className="mx-auto max-w-[860px] scroll-mt-24 px-[18px] py-16 sm:px-7 md:py-24">
           <h2 id="perguntas-titulo" className="font-display text-[36px] leading-tight md:text-[44px]">Dúvidas</h2>
           <Accordion type="single" collapsible className="mt-8">
             {PERGUNTAS.map(({ p, r }) => (
@@ -294,7 +240,7 @@ export default function ParaClinicas() {
         {/* Fechamento */}
         <section className="mx-auto max-w-[1180px] px-[18px] pb-20 sm:px-7">
           <div className="flex flex-col items-start justify-between gap-6 rounded-[32px] bg-deep p-8 text-deep-foreground md:flex-row md:items-center md:p-12">
-            <h2 className="max-w-[16ch] font-display text-[34px] leading-tight md:text-[44px]">Sua agenda online pode estar no ar hoje.</h2>
+            <div><p className="flex items-center gap-2 text-sm text-deep-foreground/80"><Clock3 className="size-4" aria-hidden="true" /> Uma rotina mais leve começa aqui</p><h2 className="mt-4 max-w-[17ch] text-balance font-display text-[34px] leading-tight md:text-[44px]">Sua clínica merece mais tempo para cuidar.</h2><p className="mt-4 max-w-[44ch] text-sm leading-relaxed text-deep-foreground/80">Experimente a Lotada por 14 dias. Sem cartão para começar e com liberdade para decidir depois.</p></div>
             <div className="flex flex-wrap gap-3">
               <Button type="button" size="lg" className="h-[52px] bg-mint px-7 text-base text-mint-foreground hover:bg-mint/90" onClick={testar}>
                 Testar grátis por 14 dias
