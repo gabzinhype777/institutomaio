@@ -34,6 +34,7 @@
     --border: 155 11% 84%;
     --input: 155 10% 78%;
     --ring: 164 66% 17%;
+    --chart-1: hsl(var(--primary));
     --radius: 0.75rem;
 
     --deep: 164 70% 13%;
@@ -189,6 +190,11 @@
 }
 
 @layer utilities {
+  .sales-hero-emphasis {
+    background-image: linear-gradient(transparent 68%, hsl(var(--mint)) 68%);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
   .font-display {
     font-family: var(--font-display);
     font-synthesis: none;

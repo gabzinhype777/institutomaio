@@ -120,7 +120,7 @@ export default function ParaClinicas() {
           <SalesReveal className="min-w-0">
             <p className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-mint/50 px-4 py-2 text-sm font-semibold text-primary"><span className="size-2 rounded-full bg-primary" aria-hidden="true" /> Gestão e agendamento para clínicas</p>
             <h1 className="mt-5 max-w-[12ch] text-balance font-display text-[48px] leading-[1.05] text-foreground sm:text-[64px] lg:text-[76px]">
-              Mais tempo para cuidar. Menos tempo para organizar.
+              Mais tempo para <span className="sales-hero-emphasis">cuidar.</span> <span className="text-primary/70">Menos tempo para organizar.</span>
             </h1>
             <p className="mt-6 max-w-[31rem] text-[17px] leading-relaxed text-muted-foreground md:text-lg">
               Sua clínica mais organizada, seus pacientes mais próximos. Agendamentos, equipe e gestão em um só lugar — para você dedicar mais tempo ao que importa.
@@ -198,31 +198,21 @@ export default function ParaClinicas() {
 
         {/* Paciente e clínica */}
         <section aria-labelledby="dois-lados" className="mx-auto max-w-[1180px] px-[18px] py-16 sm:px-7 md:py-24">
-          <h2 id="dois-lados" className="max-w-[18ch] font-display text-[36px] leading-tight md:text-[44px]">
-            Feito para quem marca e para quem atende
-          </h2>
-          <div className="mt-10 grid gap-4 md:grid-cols-2">
-            <div className="rounded-3xl bg-peach p-6 text-peach-foreground md:p-8">
-              <h3 className="font-display text-[28px] leading-tight">O paciente</h3>
-              <ul className="mt-5 space-y-3 text-[16px]">
-                {PACIENTE.map((t) => (
-                  <li key={t} className="flex gap-2.5"><Check className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />{t}</li>
-                ))}
-              </ul>
-            </div>
-            <div className="rounded-3xl bg-mint p-6 text-mint-foreground md:p-8">
-              <h3 className="font-display text-[28px] leading-tight">A clínica</h3>
-              <ul className="mt-5 space-y-3 text-[16px]">
-                {CLINICA.map((t) => (
-                  <li key={t} className="flex gap-2.5"><Check className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />{t}</li>
-                ))}
-              </ul>
-            </div>
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <h2 id="dois-lados" className="max-w-[18ch] font-display text-[36px] leading-tight md:text-[44px]">Uma experiência melhor <span className="text-primary/70">dos dois lados.</span></h2>
+            <p className="max-w-[34ch] text-base leading-relaxed text-muted-foreground">Mais praticidade para quem agenda. Mais tranquilidade para quem cuida.</p>
           </div>
-          <p className="mt-6 max-w-[62ch] text-[15px] leading-relaxed text-muted-foreground">
-            Nos planos Profissional e Clínica+, o WhatsApp da clínica também confirma, lembra e agenda sozinho, e um assistente
-            com IA ajuda o paciente a achar o procedimento certo no catálogo.
-          </p>
+          <div className="mt-10 grid gap-4 md:grid-cols-2">
+            {[{ titulo: "Para o paciente", descricao: "Uma forma mais simples de cuidar de si.", itens: PACIENTE, icon: CalendarDays }, { titulo: "Para a clínica", descricao: "Tudo em ordem para cuidar melhor.", itens: CLINICA, icon: Sparkles }].map(({ titulo, descricao, itens, icon: Icon }) => (
+              <SalesReveal key={titulo} className="h-full">
+                <article className="group h-full rounded-3xl border border-border bg-card p-6 text-card-foreground transition-colors duration-300 hover:border-primary/40 md:p-8">
+                  <div className="flex items-start justify-between gap-4"><div><h3 className="font-display text-[28px] leading-tight">{titulo}</h3><p className="mt-2 text-sm text-muted-foreground">{descricao}</p></div><span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-mint text-mint-foreground transition-transform duration-300 group-hover:-translate-y-1"><Icon className="size-5" aria-hidden="true" /></span></div>
+                  <ul className="mt-7 flex flex-col gap-1 text-[15px]">{itens.map((item) => <li key={item} className="flex items-start gap-3 rounded-xl px-3 py-3 transition-colors duration-200 hover:bg-secondary"><Check className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" /><span>{item}</span></li>)}</ul>
+                </article>
+              </SalesReveal>
+            ))}
+          </div>
+          <p className="mt-6 max-w-[62ch] text-[15px] leading-relaxed text-muted-foreground">Nos planos Profissional e Clínica+, o WhatsApp da clínica também confirma, lembra e agenda sozinho, e um assistente com IA ajuda o paciente a achar o procedimento certo no catálogo.</p>
         </section>
 
         {/* Planos */}

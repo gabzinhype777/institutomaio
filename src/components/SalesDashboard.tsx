@@ -31,7 +31,7 @@ export function SalesDashboard() {
         <div className="flex min-h-[350px] flex-col sm:flex-row">
           <nav aria-label="Explorar demonstração" className="flex gap-1 border-b border-border p-2 sm:w-16 sm:shrink-0 sm:flex-col sm:items-center sm:border-b-0 sm:border-r sm:py-5">
             {views.map(({ id, label, icon: Icon }) => (
-              <button key={id} type="button" aria-label={label} aria-pressed={active === id} onClick={() => setActive(id)} className={cn("flex h-10 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-xs font-medium transition-colors sm:size-10 sm:flex-none sm:p-0", active === id ? "bg-mint text-mint-foreground" : "text-muted-foreground hover:bg-secondary hover:text-foreground")}>
+              <button key={id} type="button" aria-label={label} aria-pressed={active === id} onClick={() => setActive(id)} className={cn("flex h-10 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-xs font-medium transition-all duration-200 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring sm:size-10 sm:flex-none sm:p-0", active === id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-mint hover:text-mint-foreground")}>
                 <Icon className="size-4 shrink-0" aria-hidden="true" /><span className="sm:sr-only">{label}</span>
               </button>
             ))}
@@ -47,7 +47,7 @@ export function SalesDashboard() {
                 {active === "agenda" && <div className="mt-6 rounded-2xl bg-background p-4"><p className="text-xs text-muted-foreground">Agenda de hoje</p><p className="mt-1 text-sm font-semibold">Seus próximos horários, em uma só visão</p></div>}
                 {active === "pacientes" && <div className="mt-6 rounded-2xl bg-background p-4"><p className="text-xs text-muted-foreground">Relacionamento com pacientes</p><p className="mt-1 text-sm font-semibold">Histórico e próximos atendimentos</p></div>}
                 <div className="mt-2 divide-y divide-border">
-                  {consultas.map((consulta) => <div key={consulta.hora} className="flex items-center gap-3 py-3"><span className="text-xs font-semibold tabular-nums text-muted-foreground">{active === "pacientes" ? consulta.nome.split(" ").map((n) => n[0]).join("") : consulta.hora}</span><span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold">{consulta.nome}</span><span className="block text-xs text-muted-foreground">{consulta.procedimento}</span></span><span className="hidden items-center gap-1 rounded-full bg-mint px-2 py-1 text-[11px] font-medium text-mint-foreground sm:flex"><Check className="size-3" aria-hidden="true" />{consulta.status}</span></div>)}
+                  {consultas.map((consulta) => <div key={consulta.hora} className="flex items-center gap-3 rounded-xl px-2 py-3 transition-colors duration-200 hover:bg-secondary"><span className="text-xs font-semibold tabular-nums text-muted-foreground">{active === "pacientes" ? consulta.nome.split(" ").map((n) => n[0]).join("") : consulta.hora}</span><span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold">{consulta.nome}</span><span className="block text-xs text-muted-foreground">{consulta.procedimento}</span></span><span className="hidden items-center gap-1 rounded-full bg-mint px-2 py-1 text-[11px] font-medium text-mint-foreground sm:flex"><Check className="size-3" aria-hidden="true" />{consulta.status}</span></div>)}
                 </div>
               </motion.div>
             </AnimatePresence>
