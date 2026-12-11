@@ -12,7 +12,7 @@ export function SalesExperience() {
     let lenis: Lenis | undefined;
     const update = () => {
       lenis?.destroy();
-      lenis = preference.matches ? undefined : new Lenis({ autoRaf: true, duration: 1.05, anchors: true });
+      lenis = preference.matches ? undefined : new Lenis({ autoRaf: true, duration: 1.25, lerp: 0.085, anchors: { offset: -88 } });
     };
     update();
     preference.addEventListener("change", update);

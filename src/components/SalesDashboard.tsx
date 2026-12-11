@@ -31,7 +31,8 @@ export function SalesDashboard() {
         <div className="flex min-h-[350px] flex-col sm:flex-row">
           <nav aria-label="Explorar demonstração" className="flex gap-1 border-b border-border p-2 sm:w-16 sm:shrink-0 sm:flex-col sm:items-center sm:border-b-0 sm:border-r sm:py-5">
             {views.map(({ id, label, icon: Icon }) => (
-              <button key={id} type="button" aria-label={label} aria-pressed={active === id} onClick={() => setActive(id)} className={cn("flex h-10 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-xs font-medium transition-all duration-200 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring sm:size-10 sm:flex-none sm:p-0", active === id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-mint hover:text-mint-foreground")}>
+              <button key={id} type="button" aria-label={label} aria-pressed={active === id} onClick={() => setActive(id)} className={cn("relative isolate flex h-10 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-xs font-medium transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:size-10 sm:flex-none sm:p-0", active === id ? "text-primary-foreground" : "text-muted-foreground hover:bg-mint hover:text-mint-foreground")}>
+                {active === id && <motion.span layoutId="sales-hero-active" className="absolute inset-0 -z-10 rounded-xl bg-primary" transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }} />}
                 <Icon className="size-4 shrink-0" aria-hidden="true" /><span className="sm:sr-only">{label}</span>
               </button>
             ))}
