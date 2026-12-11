@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowDownLeft, ArrowRight, CalendarDays, Check, ChevronRight, CircleDollarSign, Clock3, UsersRound } from "lucide-react";
+import { ArrowDownLeft, ArrowRight, CalendarDays, Check, ChevronRight, CircleDollarSign, Clock3, Pause, Play, UsersRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SalesRevenueChart } from "@/components/SalesRevenueChart";
+import { useSalesDemo } from "@/hooks/useSalesDemo";
 
 const days = [
   { day: "Seg", date: "12" }, { day: "Ter", date: "13" }, { day: "Qua", date: "14" },
@@ -24,15 +25,25 @@ type Tab = (typeof tabs)[number]["id"];
 
 function Agenda() {
   const [selectedDay, setSelectedDay] = useState(1);
+  const { ref, step, paused, setPaused, reducedMotion } = useSalesDemo();
+  const newAppointments = [
+    { name: "Sofia Almeida", service: "Primeira consulta", time: "13:00" },
+    { name: "Laura Ribeiro", service: "Avaliação", time: "16:30" },
+  ];
+  const added = step === 0 ? [] : step === 1 ? newAppointments.slice(0, 1) : newAppointments;
+  const dayAppointments = [...appointments[selectedDay], ...added].sort((a, b) => a.time.localeCompare(b.time));
+
   return (
-    <div>
+    <div ref={ref}>
       <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-sm text-muted-foreground">Sua semana de atendimentos</p><h3 className="mt-1 font-display text-2xl sm:text-3xl">Agenda da clínica</h3></div><span className="rounded-full bg-mint px-3 py-1.5 text-sm font-medium text-mint-foreground">12 a 16 de maio</span></div>
       <div className="mt-6 grid grid-cols-5 gap-1.5 sm:gap-3" aria-label="Selecione um dia da agenda">
-        {days.map((day, index) => <button type="button" key={day.day} onClick={() => setSelectedDay(index)} aria-pressed={selectedDay === index} aria-label={`${day.day}, ${day.date} de maio`} className={cn("rounded-xl border p-2 text-center transition-colors sm:p-3", selectedDay === index ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-card-foreground hover:bg-secondary")}><span className="block text-xs sm:text-sm">{day.day}</span><span className="block text-lg font-semibold tabular-nums sm:text-xl">{day.date}</span><span className="block text-[10px] sm:text-xs">5 horários</span></button>)}
+        {days.map((day, index) => <button type="button" key={day.day} onClick={() => setSelectedDay(index)} aria-pressed={selectedDay === index} aria-label={`${day.day}, ${day.date} de maio`} className={cn("rounded-xl border p-2 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-3", selectedDay === index ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-card-foreground hover:bg-secondary")}><span className="block text-xs sm:text-sm">{day.day}</span><span className="block text-lg font-semibold tabular-nums sm:text-xl">{day.date}</span><span className="block text-[10px] sm:text-xs">{index === selectedDay ? dayAppointments.length : 5} horários</span></button>)}
       </div>
-      <div className="mt-5 flex items-center justify-between gap-3"><p className="text-sm font-semibold">{days[selectedDay].day}, {days[selectedDay].date} de maio</p><span className="text-sm text-muted-foreground">5 atendimentos</span></div>
-      <div className="mt-2 divide-y divide-border">
-        {appointments[selectedDay].map((item, index) => <div key={item.name} className="flex items-center gap-3 rounded-xl px-2 py-3 transition-colors duration-200 hover:bg-secondary"><span className="w-12 shrink-0 text-sm font-semibold tabular-nums text-muted-foreground">{item.time}</span><span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl text-xs font-semibold", index % 2 ? "bg-peach text-peach-foreground" : "bg-mint text-mint-foreground")}>{item.name.split(" ").slice(0, 2).map(part => part[0]).join("")}</span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{item.name}</span><span className="block truncate text-xs text-muted-foreground">{item.service}</span></span><span className="hidden rounded-full bg-mint px-2.5 py-1 text-xs font-medium text-mint-foreground sm:block">Confirmado</span><ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" /></div>)}
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-semibold">{days[selectedDay].day}, {days[selectedDay].date} de maio</p><p className="mt-1 text-xs text-muted-foreground">{dayAppointments.length} atendimentos · simulação</p></div>{!reducedMotion && <button type="button" onClick={() => setPaused(!paused)} className="inline-flex items-center gap-1.5 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={paused ? "Retomar animação da agenda" : "Pausar animação da agenda"}>{paused ? <Play className="size-3" aria-hidden="true" /> : <Pause className="size-3" aria-hidden="true" />}{paused ? "Retomar" : "Pausar"}</button>}</div>
+      <div className="mt-2 divide-y divide-border" aria-label="Atendimentos ilustrativos">
+        <AnimatePresence initial={false} mode="popLayout">
+          {dayAppointments.map((item, index) => <motion.div layout={!reducedMotion} key={`${selectedDay}-${item.name}`} initial={reducedMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={reducedMotion ? undefined : { opacity: 0, y: -8 }} transition={{ duration: 0.3 }} className="flex items-center gap-3 rounded-xl px-2 py-3 transition-colors duration-200 hover:bg-secondary"><span className="w-12 shrink-0 text-sm font-semibold tabular-nums text-muted-foreground">{item.time}</span><span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl text-xs font-semibold", index % 2 ? "bg-secondary text-secondary-foreground" : "bg-mint text-mint-foreground")}>{item.name.split(" ").slice(0, 2).map(part => part[0]).join("")}</span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{item.name}</span><span className="block truncate text-xs text-muted-foreground">{item.service}</span></span><span className="rounded-full bg-mint px-2.5 py-1 text-xs font-medium text-mint-foreground">{added.some((addedItem) => addedItem.name === item.name) ? "Novo" : "Confirmado"}</span><ChevronRight className="hidden size-4 shrink-0 text-muted-foreground sm:block" aria-hidden="true" /></motion.div>)}
+        </AnimatePresence>
       </div>
     </div>
   );

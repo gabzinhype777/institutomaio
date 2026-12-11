@@ -106,7 +106,7 @@ export default function ParaClinicas() {
           </nav>
           <div className="flex items-center gap-2">
             <Button asChild variant="ghost" className="h-10"><Link to={user ? "/" : "/onboarding?entrar=1"}>{user ? "Abrir painel" : "Entrar"}</Link></Button>
-            <Button type="button" className="hidden h-10 sm:inline-flex" onClick={testar}>Começar grátis <ArrowRight aria-hidden="true" /></Button>
+            <Button type="button" className="h-10 px-3 sm:px-4" onClick={testar}>Começar grátis <ArrowRight className="hidden sm:block" aria-hidden="true" /></Button>
           </div>
         </div>
         <nav aria-label="Navegação móvel" className="flex justify-between gap-4 overflow-x-auto border-t border-border px-5 py-3 text-sm font-medium text-muted-foreground md:hidden">
@@ -116,14 +116,14 @@ export default function ParaClinicas() {
 
       <main>
         {/* Abertura */}
-        <section className="mx-auto grid max-w-[1280px] items-center gap-12 px-[18px] pb-16 pt-14 sm:px-7 md:grid-cols-2 md:gap-12 md:pb-24 md:pt-20 lg:gap-20">
+        <section className="mx-auto grid max-w-[1280px] items-center gap-12 px-[18px] pb-20 pt-14 sm:px-7 md:grid-cols-2 md:gap-12 md:pb-28 md:pt-24 lg:gap-20">
           <SalesReveal className="min-w-0">
             <p className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-mint/50 px-4 py-2 text-sm font-semibold text-primary"><span className="size-2 rounded-full bg-primary" aria-hidden="true" /> Gestão e agendamento para clínicas</p>
             <h1 className="mt-5 max-w-[12ch] text-balance font-display text-[48px] leading-[1.05] text-foreground sm:text-[64px] lg:text-[76px]">
               Mais tempo para <span className="sales-hero-emphasis">cuidar.</span> <span className="text-primary/70">Menos tempo para organizar.</span>
             </h1>
             <p className="mt-6 max-w-[31rem] text-[17px] leading-relaxed text-muted-foreground md:text-lg">
-              Sua clínica mais organizada, seus pacientes mais próximos. Agendamentos, equipe e gestão em um só lugar — para você dedicar mais tempo ao que importa.
+Uma experiência mais simples para seus pacientes. Uma rotina mais leve para você. Sua agenda, equipe e gestão conectadas em um só lugar.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Button type="button" size="lg" className="group h-[54px] px-7 text-base shadow-hover transition-transform duration-300 hover:-translate-y-1" onClick={testar}>
@@ -141,9 +141,9 @@ export default function ParaClinicas() {
         <section id="demonstracao" aria-labelledby="demonstracao-titulo" className="scroll-mt-36 bg-deep px-[18px] py-16 text-deep-foreground sm:px-7 md:scroll-mt-24 md:py-24">
           <div className="mx-auto grid max-w-[1180px] items-center gap-10 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
             <SalesReveal>
-              <p className="text-sm font-semibold text-deep-foreground/75">Uma prévia da sua nova rotina</p>
+              <p className="inline-flex items-center gap-2 text-sm font-semibold text-deep-foreground/80"><span className="size-2 rounded-full bg-mint" aria-hidden="true" /> Conheça a Lotada por dentro</p>
               <h2 id="demonstracao-titulo" className="mt-4 max-w-[15ch] text-balance font-display text-[36px] leading-tight md:text-[48px]">Sua clínica inteira, em uma tela.</h2>
-              <p className="mt-5 max-w-[40ch] text-base leading-relaxed text-deep-foreground/80">Uma agenda organizada, seus pacientes por perto e o financeiro à vista. Explore o painel e veja como tudo se conecta.</p>
+              <p className="mt-5 max-w-[40ch] text-base leading-relaxed text-deep-foreground/80">Veja sua rotina ganhar forma. Novos agendamentos chegam, os horários se organizam e você acompanha tudo de um só lugar.</p>
               <ul className="mt-7 flex flex-col gap-4 text-sm sm:text-base">
                 <li className="flex items-start gap-3"><Check className="mt-1 size-4 shrink-0 text-deep-foreground" aria-hidden="true" /> Veja os atendimentos de cada dia</li>
                 <li className="flex items-start gap-3"><Check className="mt-1 size-4 shrink-0 text-deep-foreground" aria-hidden="true" /> Acompanhe recebimentos e valores previstos</li>
